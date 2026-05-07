@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitalis AI – Înregistrare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/register.css">
+</head>
+<body>
+
+<!-- ========================= NAVBAR ========================= -->
+<header class="navbar-container">
+    <div class="navbar">
+        <a href="index.html" class="logo">Vitalis<span>AI</span></a>
+        <button class="nav-toggle" id="navToggle" aria-label="Deschide meniul">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="nav-pills" id="navPills">
+            <ul>
+                <li><a href="index.html">Acasă</a></li>
+                <li><a href="index.html#features">Funcționalități</a></li>
+                <li><a href="index.html#how-it-works">Cum funcționează</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons">
+            <a href="login.html" class="btn-book">Conectare <span class="arrow">↗</span></a>
+        </div>
+    </div>
+</header>
+<!-- ======================== /NAVBAR ========================= -->
+
+
+<!-- ===================== FORMULAR ÎNREGISTRARE ===================== -->
+<main class="auth-wrapper">
+    <div class="auth-card" id="authCard">
+
+        <!-- Header -->
+        <div class="auth-header">
+            <div class="auth-logo">Vitalis<span>AI</span></div>
+            <h1>Creează-ți contul</h1>
+            <p>Alătură-te comunității VitalisAI</p>
+            <div class="auth-divider"></div>
+        </div>
+
+        <!-- ── Indicator pași ── -->
+        <div class="progress-steps" aria-label="Progres înregistrare">
+            <div class="prog-step prog-step--active" id="progStep1">
+                <div class="prog-dot" id="progDot1">1</div>
+                <span>Date cont</span>
+            </div>
+            <div class="prog-connector" id="progConnector"></div>
+            <div class="prog-step" id="progStep2">
+                <div class="prog-dot" id="progDot2">2</div>
+                <span>Profil fizic</span>
+            </div>
+        </div>
+
+        <!-- novalidate — validarea este complet controlată prin JS -->
+        <form id="registerForm" novalidate autocomplete="off">
+
+            <!-- ══════════════════════════════════════════════════
+                 PASUL 1: Date cont (Nume, Email, Parolă)
+                 ══════════════════════════════════════════════════ -->
+            <div class="form-step active" id="step1">
+
+                <!-- Câmp: Nume complet -->
+                <div class="form-group">
+                    <label for="fullName">Nume complet</label>
+                    <div class="input-wrapper" id="wrapper-fullName">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <input type="text" id="fullName" name="fullName"
+                               placeholder="Ion Popescu"
+                               autocomplete="name" required
+                               aria-describedby="fullName-error">
+                        <span class="input-check" id="check-fullName" aria-hidden="true">✓</span>
+                    </div>
+                    <span class="error-msg" id="fullName-error" role="alert"></span>
+                </div>
+
+                <!-- Câmp: Email -->
+                <div class="form-group">
+                    <label for="email">Adresă de email</label>
+                    <div class="input-wrapper" id="wrapper-email">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        <input type="email" id="email" name="email"
+                               placeholder="email@exemplu.com"
+                               autocomplete="email" required
+                               aria-describedby="email-error">
+                        <span class="input-check" id="check-email" aria-hidden="true">✓</span>
+                    </div>
+                    <span class="error-msg" id="email-error" role="alert"></span>
+                </div>
+
+                <!-- Câmp: Parolă + Cerințe în timp real -->
+                <div class="form-group">
+                    <label for="password">Parolă</label>
+                    <div class="input-wrapper" id="wrapper-password">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <input type="password" id="password" name="password"
+                               placeholder="Minim 8 caractere"
+                               autocomplete="new-password" required
+                               aria-describedby="password-error password-requirements">
+                        <button type="button" class="toggle-password"
+                                id="togglePassword" aria-label="Afișează/Ascunde parola">
+                            <svg id="eyeIcon1" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="error-msg" id="password-error" role="alert"></span>
+
+                    <!-- Bară + criteriile parolei (apar la prima tastare) -->
+                    <div class="password-strength-box" id="strengthBox" hidden>
+
+                        <!-- Bara vizuală cu 4 segmente -->
+                        <div class="strength-track" aria-hidden="true">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <span class="strength-text" id="strengthText"></span>
+
+                        <!-- Lista de cerințe — actualizată în timp real -->
+                        <ul class="req-list" id="reqList" aria-label="Cerințe parolă">
+                            <li class="req-item" id="req-length">
+                                <span class="req-icon">✕</span> Minim 8 caractere
+                            </li>
+                            <li class="req-item" id="req-upper">
+                                <span class="req-icon">✕</span> O literă mare (A–Z)
+                            </li>
+                            <li class="req-item" id="req-number">
+                                <span class="req-icon">✕</span> O cifră (0–9)
+                            </li>
+                            <li class="req-item" id="req-special">
+                                <span class="req-icon">✕</span> Caracter special (!@#$…)
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Câmp: Confirmare parolă -->
+                <div class="form-group">
+                    <label for="confirmPassword">Confirmă parola</label>
+                    <div class="input-wrapper" id="wrapper-confirmPassword">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                        <input type="password" id="confirmPassword" name="confirmPassword"
+                               placeholder="Repetă parola"
+                               autocomplete="new-password" required
+                               aria-describedby="confirmPassword-error">
+                        <button type="button" class="toggle-password"
+                                id="toggleConfirm" aria-label="Afișează/Ascunde confirmarea parolei">
+                            <svg id="eyeIcon2" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                        <span class="input-check" id="check-confirmPassword" aria-hidden="true">✓</span>
+                    </div>
+                    <span class="error-msg" id="confirmPassword-error" role="alert"></span>
+                </div>
+
+                <!-- Buton: trece la pasul 2 -->
+                <button type="button" class="btn-auth" id="nextBtn">
+                    Continuă <span class="circle">→</span>
+                </button>
+
+            </div>
+            <!-- ══ /PASUL 1 ══ -->
+
+
+            <!-- ══════════════════════════════════════════════════
+                 PASUL 2: Profil fizic (opțional)
+                 ══════════════════════════════════════════════════ -->
+            <div class="form-step" id="step2">
+
+                <p class="step-hint">
+                    Aceste date ne ajută să personalizăm planul tău nutritiv.
+                    Sunt <strong>opționale</strong> — le poți adăuga oricând din profil.
+                </p>
+
+                <!-- Înălțime + Greutate, side-by-side -->
+                <div class="field-row">
+
+                    <div class="form-group">
+                        <label for="height">Înălțime</label>
+                        <div class="input-wrapper" id="wrapper-height">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="12" y1="2" x2="12" y2="22"/>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                            <input type="number" id="height" name="height"
+                                   placeholder="175"
+                                   min="100" max="250" step="1"
+                                   aria-describedby="height-error">
+                            <span class="input-unit">cm</span>
+                        </div>
+                        <span class="error-msg" id="height-error" role="alert"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weight">Greutate</label>
+                        <div class="input-wrapper" id="wrapper-weight">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M8 12h8M12 8v8"/>
+                            </svg>
+                            <input type="number" id="weight" name="weight"
+                                   placeholder="70"
+                                   min="30" max="300" step="0.1"
+                                   aria-describedby="weight-error">
+                            <span class="input-unit">kg</span>
+                        </div>
+                        <span class="error-msg" id="weight-error" role="alert"></span>
+                    </div>
+
+                </div>
+
+                <!-- Vârstă -->
+                <div class="form-group">
+                    <label for="age">Vârstă <span class="label-optional">(opțional)</span></label>
+                    <div class="input-wrapper" id="wrapper-age">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8"  y1="2" x2="8"  y2="6"/>
+                            <line x1="3"  y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <input type="number" id="age" name="age"
+                               placeholder="25"
+                               min="10" max="120" step="1"
+                               aria-describedby="age-error">
+                        <span class="input-unit">ani</span>
+                    </div>
+                    <span class="error-msg" id="age-error" role="alert"></span>
+                </div>
+
+                <!-- Gen -->
+                <div class="form-group">
+                    <label>Gen <span class="label-optional">(opțional)</span></label>
+                    <div class="gender-options" role="radiogroup" aria-label="Selectează genul">
+                        <label class="gender-opt">
+                            <input type="radio" name="gender" value="masculin">
+                            <span>Masculin</span>
+                        </label>
+                        <label class="gender-opt">
+                            <input type="radio" name="gender" value="feminin">
+                            <span>Feminin</span>
+                        </label>
+                        <label class="gender-opt">
+                            <input type="radio" name="gender" value="altul">
+                            <span>Altul</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Buton principal: creează cont -->
+                <button type="submit" class="btn-auth" id="submitBtn">
+                    Creează cont <span class="circle">↗</span>
+                </button>
+
+                <!-- Link de skip: sare peste datele fizice -->
+                <button type="button" class="btn-skip" id="skipBtn">
+                    Completez mai târziu
+                </button>
+
+                <!-- Înapoi la pasul 1 -->
+                <button type="button" class="btn-back" id="backBtn">
+                    ← Înapoi
+                </button>
+
+            </div>
+            <!-- ══ /PASUL 2 ══ -->
+
+        </form>
+
+        <div class="auth-footer-divider"></div>
+        <div class="auth-footer">
+            <p>Ai deja un cont? <a href="login.html">Conectează-te</a></p>
+        </div>
+
+    </div>
+</main>
+<!-- ==================== /FORMULAR ÎNREGISTRARE ==================== -->
+
+
+<script>
+/* =========================================================
+   REGISTER.JS — Validare completă formular în doi pași
+   ========================================================= */
+
+/* ----------------------------------------------------------
+   1. CONSTANTE DE VALIDARE
+   ---------------------------------------------------------- */
+const RULES = {
+    name:    { minLen: 3 },
+    /* RFC 5322 simplificat: local@domeniu.tld (min 2 litere TLD) */
+    email:   { regex: /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/ },
+    password: {
+        minLen:  8,
+        upper:   /[A-Z]/,
+        number:  /[0-9]/,
+        special: /[^A-Za-z0-9]/,
+    },
+    height: { min: 100, max: 250 },
+    weight: { min: 30,  max: 300  },
+    age:    { min: 10,  max: 120  },
+};
+
+/* ----------------------------------------------------------
+   2. FUNCȚII UTILITARE — UI feedback
+   ---------------------------------------------------------- */
+
+/** Marchează un câmp cu eroare și afișează mesajul */
+function showError(wrapId, errId, msg) {
+    const wrap = document.getElementById(wrapId);
+    const err  = document.getElementById(errId);
+    wrap.classList.add('error');
+    wrap.classList.remove('success');
+    hideCheck(wrapId);
+    if (err) err.textContent = msg;
+}
+
+/** Șterge eroarea și marchează câmpul ca valid */
+function showSuccess(wrapId, errId) {
+    const wrap = document.getElementById(wrapId);
+    const err  = errId ? document.getElementById(errId) : null;
+    wrap.classList.remove('error');
+    wrap.classList.add('success');
+    showCheck(wrapId);
+    if (err) err.textContent = '';
+}
+
+/** Resetează un câmp la starea neutră */
+function clearState(wrapId, errId) {
+    const wrap = document.getElementById(wrapId);
+    const err  = errId ? document.getElementById(errId) : null;
+    wrap.classList.remove('error', 'success');
+    hideCheck(wrapId);
+    if (err) err.textContent = '';
+}
+
+function showCheck(wrapId) {
+    const chk = document.getElementById('check-' + wrapId.replace('wrapper-', ''));
+    if (chk) chk.classList.add('visible');
+}
+function hideCheck(wrapId) {
+    const chk = document.getElementById('check-' + wrapId.replace('wrapper-', ''));
+    if (chk) chk.classList.remove('visible');
+}
+
+/* ----------------------------------------------------------
+   3. CALCUL PUTERE PAROLĂ
+   ---------------------------------------------------------- */
+
+/**
+ * Returnează un obiect cu scorul (0–4) și starea fiecărui criteriu.
+ * @param {string} val — valoarea câmpului de parolă
+ */
+function getPasswordScore(val) {
+    const criteria = {
+        length:  val.length >= RULES.password.minLen,
+        upper:   RULES.password.upper.test(val),
+        number:  RULES.password.number.test(val),
+        special: RULES.password.special.test(val),
+    };
+    const score = Object.values(criteria).filter(Boolean).length;
+    return { score, criteria };
+}
+
+/** Actualizează bara vizuală și lista de cerințe */
+function updateStrengthUI(val) {
+    const box  = document.getElementById('strengthBox');
+    const fill = document.getElementById('strengthFill');
+    const text = document.getElementById('strengthText');
+
+    if (!val) {
+        box.hidden = true;
+        return;
+    }
+    box.hidden = false;
+
+    const { score, criteria } = getPasswordScore(val);
+
+    /* Bara de putere — lățime și culoare */
+    const widthMap = ['0%', '25%', '50%', '75%', '100%'];
+    const colorMap = ['', '#e74c3c', '#f39c12', '#f39c12', '#27ae60'];
+    const labelMap = ['', 'Slabă', 'Medie', 'Bună', 'Puternică'];
+
+    fill.style.width      = widthMap[score];
+    fill.style.background = colorMap[score] || 'transparent';
+    text.textContent      = labelMap[score] || '';
+    text.style.color      = colorMap[score] || 'transparent';
+
+    /* Actualizăm fiecare criteriu individual */
+    updateReqItem('req-length',  criteria.length,  'Minim 8 caractere');
+    updateReqItem('req-upper',   criteria.upper,   'O literă mare (A–Z)');
+    updateReqItem('req-number',  criteria.number,  'O cifră (0–9)');
+    updateReqItem('req-special', criteria.special, 'Caracter special (!@#$…)');
+}
+
+function updateReqItem(id, met, label) {
+    const el   = document.getElementById(id);
+    const icon = el.querySelector('.req-icon');
+    el.classList.toggle('met',   met);
+    el.classList.toggle('unmet', !met);
+    icon.textContent = met ? '✓' : '✕';
+}
+
+/* ----------------------------------------------------------
+   4. FUNCȚII DE VALIDARE PER CÂMP (returnează true/false)
+   ---------------------------------------------------------- */
+
+function validateName() {
+    const val = document.getElementById('fullName').value.trim();
+    if (!val) {
+        showError('wrapper-fullName', 'fullName-error', 'Completează numele.');
+        return false;
+    }
+    if (val.length < RULES.name.minLen) {
+        showError('wrapper-fullName', 'fullName-error', 'Minim 3 caractere.');
+        return false;
+    }
+    showSuccess('wrapper-fullName', 'fullName-error');
+    return true;
+}
+
+function validateEmail() {
+    const val = document.getElementById('email').value.trim();
+    if (!val) {
+        showError('wrapper-email', 'email-error', 'Completează adresa de email.');
+        return false;
+    }
+    if (!RULES.email.regex.test(val)) {
+        showError('wrapper-email', 'email-error', 'Format invalid (ex: nume@domeniu.ro).');
+        return false;
+    }
+    showSuccess('wrapper-email', 'email-error');
+    return true;
+}
+
+function validatePassword() {
+    const val = document.getElementById('password').value;
+    if (!val) {
+        showError('wrapper-password', 'password-error', 'Completează parola.');
+        return false;
+    }
+    const { criteria } = getPasswordScore(val);
+    if (!criteria.length) {
+        showError('wrapper-password', 'password-error', 'Parola trebuie să aibă minim 8 caractere.');
+        return false;
+    }
+    if (!criteria.upper) {
+        showError('wrapper-password', 'password-error', 'Adaugă cel puțin o literă mare (A–Z).');
+        return false;
+    }
+    if (!criteria.number) {
+        showError('wrapper-password', 'password-error', 'Adaugă cel puțin o cifră (0–9).');
+        return false;
+    }
+    showSuccess('wrapper-password', 'password-error');
+    return true;
+}
+
+function validateConfirm() {
+    const pw  = document.getElementById('password').value;
+    const cpw = document.getElementById('confirmPassword').value;
+    if (!cpw) {
+        showError('wrapper-confirmPassword', 'confirmPassword-error', 'Confirmă parola.');
+        return false;
+    }
+    if (pw !== cpw) {
+        showError('wrapper-confirmPassword', 'confirmPassword-error', 'Parolele nu coincid.');
+        return false;
+    }
+    showSuccess('wrapper-confirmPassword', 'confirmPassword-error');
+    return true;
+}
+
+/** Validează câmpurile numerice opționale din pasul 2. */
+function validateOptionalNumber(fieldId, wrapperId, errorId, rule, label) {
+    const val = document.getElementById(fieldId).value.trim();
+    if (val === '') return true; // opțional — gol e OK
+
+    const num = parseFloat(val);
+    if (isNaN(num) || num < rule.min || num > rule.max) {
+        showError(wrapperId, errorId,
+            `${label} trebuie să fie între ${rule.min} și ${rule.max}.`);
+        return false;
+    }
+    clearState(wrapperId, errorId);
+    return true;
+}
+
+/* ----------------------------------------------------------
+   5. NAVIGARE ÎNTRE PAȘI
+   ---------------------------------------------------------- */
+
+/** Trece la pasul 2 dacă toate câmpurile din pasul 1 sunt valide. */
+function goToStep2() {
+    const valid = [validateName(), validateEmail(), validatePassword(), validateConfirm()]
+        .every(Boolean);
+
+    if (!valid) {
+        shakeCard();
+        return;
+    }
+
+    /* Animăm tranziția */
+    const s1 = document.getElementById('step1');
+    const s2 = document.getElementById('step2');
+    s1.classList.add('slide-out');
+
+    s1.addEventListener('animationend', function handler() {
+        s1.classList.remove('active', 'slide-out');
+        s2.classList.add('active');
+        s1.removeEventListener('animationend', handler);
+    }, { once: true });
+
+    /* Actualizăm indicatorul de progres */
+    document.getElementById('progStep1').classList.add('prog-step--completed');
+    document.getElementById('progStep1').classList.remove('prog-step--active');
+    document.getElementById('progDot1').textContent = '✓';
+    document.getElementById('progStep2').classList.add('prog-step--active');
+    document.getElementById('progConnector').classList.add('filled');
+}
+
+/** Revine la pasul 1. */
+function goToStep1() {
+    const s1 = document.getElementById('step1');
+    const s2 = document.getElementById('step2');
+    s2.classList.remove('active');
+    s1.classList.add('active', 'slide-in-back');
+    s1.addEventListener('animationend', () =>
+        s1.classList.remove('slide-in-back'), { once: true });
+
+    /* Resetăm indicatorul */
+    document.getElementById('progStep1').classList.add('prog-step--active');
+    document.getElementById('progStep1').classList.remove('prog-step--completed');
+    document.getElementById('progDot1').textContent = '1';
+    document.getElementById('progStep2').classList.remove('prog-step--active');
+    document.getElementById('progConnector').classList.remove('filled');
+}
+
+/* ----------------------------------------------------------
+   6. SUBMIT FORMULAR
+   ---------------------------------------------------------- */
+
+/** Validează pasul 2 și trimite formularul. */
+async function submitForm() {
+    const hOk = validateOptionalNumber('height', 'wrapper-height', 'height-error', RULES.height, 'Înălțimea');
+    const wOk = validateOptionalNumber('weight', 'wrapper-weight', 'weight-error', RULES.weight, 'Greutatea');
+    const aOk = validateOptionalNumber('age',    'wrapper-age',    'age-error',    RULES.age,    'Vârsta');
+
+    if (!hOk || !wOk || !aOk) {
+        shakeCard();
+        return;
+    }
+
+    const gender = document.querySelector('input[name="gender"]:checked');
+
+    await trimiteLaServer({
+        height: document.getElementById('height').value || null,
+        weight: document.getElementById('weight').value || null,
+        age:    document.getElementById('age').value    || null,
+        gender: gender ? gender.value : null,
+    });
+}
+
+async function trimiteLaServer(dateOptionale = {}) {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = 'Se creează contul... <span class="circle">⟳</span>';
+
+    try {
+        const resp = await fetch('/api/auth/register', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                fullName: document.getElementById('fullName').value.trim(),
+                email:    document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value,
+                ...dateOptionale,
+            }),
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok) {
+            /* Afișăm eroarea pe câmpul email dacă emailul e duplicat */
+            const msg = data.eroare
+                || (data.erori && data.erori[0]?.msg)
+                || 'Eroare la înregistrare.';
+            showError('wrapper-email', 'email-error', msg);
+            /* Înapoi la pasul 1 ca să vadă eroarea */
+            goToStep1();
+            shakeCard();
+            btn.disabled = false;
+            btn.innerHTML = 'Creează cont <span class="circle">↗</span>';
+            return;
+        }
+
+        localStorage.setItem('vitalis_token', data.token);
+        localStorage.setItem('vitalis_user',  JSON.stringify(data.utilizator));
+        window.location.href = 'dashboard.html';
+
+    } catch {
+        showError('wrapper-email', 'email-error', 'Eroare de rețea. Încearcă din nou.');
+        goToStep1();
+        btn.disabled = false;
+        btn.innerHTML = 'Creează cont <span class="circle">↗</span>';
+    }
+}
+
+function shakeCard() {
+    const card = document.getElementById('authCard');
+    card.classList.remove('shake');
+    void card.offsetWidth; // forțăm reflow pentru a reporni animația
+    card.classList.add('shake');
+}
+
+/* ----------------------------------------------------------
+   7. EVENT LISTENERS
+   ---------------------------------------------------------- */
+
+/* Navbar mobil */
+document.getElementById('navToggle').addEventListener('click', () =>
+    document.getElementById('navPills').classList.toggle('open'));
+
+/* Toggle vizibilitate parolă */
+setupToggle('togglePassword', 'password', 'eyeIcon1');
+setupToggle('toggleConfirm',  'confirmPassword', 'eyeIcon2');
+
+function setupToggle(btnId, inputId, iconId) {
+    document.getElementById(btnId).addEventListener('click', function () {
+        const input  = document.getElementById(inputId);
+        const hidden = input.type === 'password';
+        input.type   = hidden ? 'text' : 'password';
+        document.getElementById(iconId).innerHTML = hidden
+            ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8
+                       a18.45 18.45 0 0 1 5.06-5.94"/>
+               <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8
+                       a18.5 18.5 0 0 1-2.16 3.19"/>
+               <line x1="1" y1="1" x2="23" y2="23"/>`
+            : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+               <circle cx="12" cy="12" r="3"/>`;
+    });
+}
+
+/* Actualizare în timp real — putere parolă */
+document.getElementById('password').addEventListener('input', function () {
+    updateStrengthUI(this.value);
+    /* Revalidăm confirmarea dacă deja are text */
+    if (document.getElementById('confirmPassword').value) validateConfirm();
+});
+
+/* Validare la pierderea focusului (blur) */
+document.getElementById('fullName').addEventListener('blur', validateName);
+document.getElementById('email').addEventListener('blur', validateEmail);
+document.getElementById('password').addEventListener('blur', validatePassword);
+document.getElementById('confirmPassword').addEventListener('blur', validateConfirm);
+
+/* Validare opționale la blur */
+document.getElementById('height').addEventListener('blur', () =>
+    validateOptionalNumber('height', 'wrapper-height', 'height-error', RULES.height, 'Înălțimea'));
+document.getElementById('weight').addEventListener('blur', () =>
+    validateOptionalNumber('weight', 'wrapper-weight', 'weight-error', RULES.weight, 'Greutatea'));
+document.getElementById('age').addEventListener('blur', () =>
+    validateOptionalNumber('age', 'wrapper-age', 'age-error', RULES.age, 'Vârsta'));
+
+/* Buton Continuă → Pasul 2 */
+document.getElementById('nextBtn').addEventListener('click', goToStep2);
+
+/* Buton Înapoi → Pasul 1 */
+document.getElementById('backBtn').addEventListener('click', goToStep1);
+
+/* Buton Skip — sare pasul 2 și trimite fără date fizice */
+document.getElementById('skipBtn').addEventListener('click', () => trimiteLaServer());
+
+/* Submit formular (butonul "Creează cont") */
+document.getElementById('registerForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitForm();
+});
+</script>
+
+</body>
+</html>

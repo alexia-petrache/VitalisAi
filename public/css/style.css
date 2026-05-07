@@ -1,0 +1,917 @@
+/* ============================================
+   STYLE.CSS — Stiluri principale VitalisAI
+   ============================================ */
+
+/* --- 1. VARIABILE & RESET --- */
+:root {
+    --primary:      #27ae60;
+    --primary-dark: #1e8449;
+    --primary-glow: rgba(39, 174, 96, 0.25);
+    --secondary:    #2c3e50;
+    --white:        #ffffff;
+    --bg-light:     #f8fafc;
+    --bg-card:      #f1f5f9;
+    --text-muted:   #64748b;
+    --border:       rgba(0, 0, 0, 0.07);
+    --shadow-sm:    0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-md:    0 8px 24px rgba(0, 0, 0, 0.10);
+    --shadow-lg:    0 20px 50px rgba(0, 0, 0, 0.14);
+    --transition:   all 0.3s ease;
+    --radius:       20px;
+}
+
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-light);
+    color: #1e293b;
+    line-height: 1.65;
+    overflow-x: hidden;
+}
+
+img { display: block; max-width: 100%; }
+a   { text-decoration: none; }
+
+/* ============================================
+   2. NAVBAR
+   ============================================ */
+.navbar-container {
+    position: fixed;
+    top: 20px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    z-index: 1000;
+    padding: 0 5%;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    padding: 10px 24px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50px;
+    transition: var(--transition);
+}
+.navbar:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -0.3px;
+}
+.logo span { color: var(--primary); }
+
+.nav-pills ul {
+    display: flex;
+    list-style: none;
+    gap: 4px;
+    align-items: center;
+}
+.nav-pills ul li a {
+    color: rgba(255, 255, 255, 0.78);
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+.nav-pills ul li a.active,
+.nav-pills ul li a:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--white);
+}
+
+/* Grup butoane auth */
+.auth-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-login {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border-radius: 30px;
+    transition: var(--transition);
+}
+.btn-login:hover {
+    color: var(--white);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-book {
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--white);
+    padding: 9px 18px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: var(--transition);
+}
+.btn-book:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.7);
+}
+.btn-book .arrow {
+    background: var(--white);
+    color: var(--secondary);
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    transition: var(--transition);
+}
+.btn-book:hover .arrow { transform: rotate(45deg) translate(2px, -2px); }
+
+/* ============================================
+   3. HERO — LAYOUT ÎN DOUĂ COLOANE
+   ============================================ */
+.hero-complex {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('../assets/hero-banner.jpg') no-repeat center center / cover;
+    /* overflow: visible — necesar pentru efectul 3D al caruselului */
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 0.65) 0%,
+        rgba(0, 0, 0, 0.35) 60%,
+        rgba(39, 174, 96, 0.15) 100%
+    );
+    z-index: 1;
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1200px;
+    padding: 160px 5% 80px;
+    display: flex;
+    align-items: center;
+    gap: 5rem;
+}
+
+/* --- Coloana text (stânga) --- */
+.hero-content {
+    flex: 1;
+    color: var(--white);
+    animation: fadeInLeft 0.9s ease-out both;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(39, 174, 96, 0.15);
+    border: 1px solid rgba(39, 174, 96, 0.4);
+    padding: 6px 16px;
+    border-radius: 30px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(6px);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Punctul verde animat ("live indicator") */
+.badge-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--primary);
+    border-radius: 50%;
+    animation: pulseDot 2s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+.hero-content h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 4rem);
+    line-height: 1.08;
+    margin-bottom: 1.2rem;
+    letter-spacing: -2px;
+}
+.hero-content h1 span { color: var(--primary); }
+
+.hero-subtitle {
+    font-size: 1.05rem;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 480px;
+    margin-bottom: 2.2rem;
+    font-weight: 300;
+    line-height: 1.7;
+}
+
+/* Butoane hero */
+.hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--primary);
+    color: var(--white);
+    padding: 10px 10px 10px 26px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: none;
+    transition: background 0.3s ease, transform 0.25s ease, box-shadow 0.3s ease;
+}
+.btn-main:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(39, 174, 96, 0.45);
+}
+.btn-main .circle {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    flex-shrink: 0;
+}
+.btn-main:hover .circle { transform: rotate(45deg) scale(1.1); }
+
+.btn-ghost {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: var(--transition);
+}
+.btn-ghost:hover {
+    color: var(--white);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Statistici de încredere */
+.hero-stats {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.stat-item strong {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1;
+}
+.stat-item span {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-weight: 400;
+}
+.stat-divider {
+    width: 1px;
+    height: 30px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* --- Coloana carusel (dreapta) --- */
+.hero-visual {
+    flex: 0 0 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeInRight 0.9s 0.2s ease-out both;
+}
+
+/* ============================================
+   4. SWIPER — EFFECT: CARDS
+   ============================================ */
+.mySwiper {
+    width: 320px;
+    height: 420px;
+}
+
+.swiper-slide {
+    border-radius: 24px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    position: relative;
+}
+
+/* Gradient de fundal pentru fiecare card */
+.slide-diet    { background: linear-gradient(145deg, #1a6b3c 0%, #27ae60 100%); }
+.slide-ai      { background: linear-gradient(145deg, #1a2a3a 0%, #34495e 100%); }
+.slide-consult { background: linear-gradient(145deg, #0d5c4f 0%, #1abc9c 100%); }
+
+/* Decor geometric subtil în colțul cardului */
+.swiper-slide::after {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 140px;
+    height: 140px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.slide-icon-wrap {
+    width: 52px;
+    height: 52px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.slide-icon-wrap svg {
+    width: 26px;
+    height: 26px;
+    color: var(--white);
+}
+
+.slide-tag {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 0.75rem;
+}
+
+.slide-body h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.5px;
+}
+.slide-body p {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.slide-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 1rem;
+}
+.slide-stat {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 500;
+}
+
+/* Pagination dots */
+.swiper-pagination {
+    position: relative !important;
+    margin-top: 1.2rem;
+}
+.swiper-pagination-bullet {
+    background: rgba(255, 255, 255, 0.4) !important;
+    width: 6px !important;
+    height: 6px !important;
+    opacity: 1 !important;
+    transition: var(--transition);
+}
+.swiper-pagination-bullet-active {
+    background: var(--primary) !important;
+    width: 20px !important;
+    border-radius: 3px !important;
+}
+
+/* Indicator scroll jos în hero */
+.scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 500;
+}
+.scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent);
+    animation: scrollBounce 1.8s ease-in-out infinite;
+}
+
+/* ============================================
+   5. SECȚIUNEA FEATURES
+   ============================================ */
+.features-section {
+    padding: 7rem 5%;
+    background-color: var(--white);
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.section-label {
+    display: inline-block;
+    background: rgba(39, 174, 96, 0.1);
+    color: var(--primary-dark);
+    border: 1px solid rgba(39, 174, 96, 0.25);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+}
+
+.section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 800;
+    color: var(--secondary);
+    letter-spacing: -1px;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+}
+
+.section-subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    font-weight: 400;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(39, 174, 96, 0.3);
+}
+
+/* Cardul din mijloc are accent vizual */
+.feature-card--accent {
+    background: var(--secondary);
+    border-color: transparent;
+}
+.feature-card--accent .feature-icon-wrap { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); }
+.feature-card--accent .feature-icon-wrap svg { color: var(--primary); }
+.feature-card--accent h3 { color: var(--white); }
+.feature-card--accent p { color: rgba(255,255,255,0.65); }
+.feature-card--accent .feature-link { color: var(--primary); }
+.feature-card--accent .feature-link:hover { color: #2ecc71; }
+.feature-card--accent:hover { box-shadow: 0 20px 50px rgba(44, 62, 80, 0.35); }
+
+.feature-icon-wrap {
+    width: 52px;
+    height: 52px;
+    background: rgba(39, 174, 96, 0.1);
+    border: 1px solid rgba(39, 174, 96, 0.2);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+.feature-icon-wrap svg {
+    width: 24px;
+    height: 24px;
+    color: var(--primary);
+}
+.feature-card:hover .feature-icon-wrap { background: var(--primary); border-color: var(--primary); }
+.feature-card:hover .feature-icon-wrap svg { color: var(--white); }
+
+.feature-content { flex: 1; }
+.feature-content h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--secondary);
+    margin-bottom: 0.6rem;
+}
+.feature-content p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.65;
+}
+
+.feature-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: auto;
+    transition: gap 0.2s ease, color 0.2s ease;
+}
+.feature-link svg { width: 14px; height: 14px; transition: transform 0.2s ease; }
+.feature-link:hover { color: var(--primary-dark); }
+.feature-link:hover svg { transform: translateX(3px); }
+
+/* ============================================
+   6. SECȚIUNEA STEPS (CUM FUNCȚIONEAZĂ)
+   ============================================ */
+.steps-section {
+    padding: 7rem 5%;
+    background-color: var(--bg-light);
+}
+
+.steps-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+    margin-top: 4rem;
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Linie orizontală conectoare (vizibilă doar pe desktop) */
+.steps-connector {
+    position: absolute;
+    top: 52px; /* aliniată cu centrul iconurilor */
+    left: 16%;
+    right: 16%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.step {
+    flex: 1;
+    min-width: 200px;
+    max-width: 260px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.step-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 1px;
+    background: rgba(39, 174, 96, 0.08);
+    border: 1px solid rgba(39, 174, 96, 0.2);
+    padding: 3px 10px;
+    border-radius: 20px;
+}
+
+.step-icon-wrap {
+    width: 64px;
+    height: 64px;
+    background: var(--white);
+    border: 2px solid rgba(39, 174, 96, 0.2);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+.step-icon-wrap svg {
+    width: 26px;
+    height: 26px;
+    color: var(--primary);
+}
+.step:hover .step-icon-wrap {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 6px rgba(39, 174, 96, 0.08);
+    transform: translateY(-4px);
+}
+
+.step h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--secondary);
+}
+.step p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* ============================================
+   7. SECȚIUNEA CTA (CALL TO ACTION)
+   ============================================ */
+.cta-section {
+    padding: 7rem 5%;
+    background: linear-gradient(135deg, var(--secondary) 0%, #1a252f 100%);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Cerc decorativ în fundal */
+.cta-section::before {
+    content: '';
+    position: absolute;
+    top: -120px;
+    right: -120px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(39,174,96,0.12) 0%, transparent 70%);
+    pointer-events: none;
+}
+.cta-section::after {
+    content: '';
+    position: absolute;
+    bottom: -100px;
+    left: -100px;
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(39,174,96,0.08) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.cta-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.cta-section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+}
+.cta-section p {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 1rem;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+}
+
+.cta-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* Varianta ghost pentru fundaluri întunecate */
+.btn-ghost--dark {
+    color: rgba(255, 255, 255, 0.7);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+.btn-ghost--dark:hover {
+    color: var(--white);
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* ============================================
+   8. FOOTER
+   ============================================ */
+.footer {
+    background-color: #0f172a;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4.5rem 5% 3rem;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+}
+
+.footer-brand .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 1rem;
+}
+.footer-brand .footer-logo span { color: var(--primary); }
+.footer-brand p {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    max-width: 260px;
+}
+
+.footer-col h4 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.35);
+    margin-bottom: 1.2rem;
+}
+.footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.footer-col ul li a {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.88rem;
+    transition: color 0.2s;
+}
+.footer-col ul li a:hover { color: var(--white); }
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 1.5rem 5%;
+    text-align: center;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.25);
+}
+
+/* ============================================
+   9. ANIMAȚII
+   ============================================ */
+@keyframes fadeInLeft {
+    from { opacity: 0; transform: translateX(-30px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeInRight {
+    from { opacity: 0; transform: translateX(30px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.4; transform: scale(1.4); }
+}
+
+@keyframes scrollBounce {
+    0%, 100% { transform: scaleY(1); transform-origin: top; }
+    50%       { transform: scaleY(0.5); transform-origin: top; }
+}
+
+/* ============================================
+   10. RESPONSIVE
+   ============================================ */
+
+/* Tablete (≤ 1024px) */
+@media (max-width: 1024px) {
+    .hero-inner { gap: 3rem; padding: 140px 5% 60px; }
+    .hero-visual { flex: 0 0 300px; }
+    .mySwiper { width: 280px; height: 390px; }
+
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+    .footer-brand { grid-column: 1 / -1; }
+}
+
+/* Tablete mici (≤ 768px) */
+@media (max-width: 768px) {
+    /* Hero: trecem la layout stivuit */
+    .hero-inner {
+        flex-direction: column;
+        text-align: center;
+        padding: 130px 5% 60px;
+        gap: 2.5rem;
+    }
+    .hero-content { align-items: center; }
+    .hero-subtitle { margin-left: auto; margin-right: auto; }
+    .hero-stats { justify-content: center; }
+    .hero-actions { justify-content: center; }
+
+    .hero-visual { flex: none; width: 100%; max-width: 320px; }
+
+    /* Navbar: ascundem meniu pe mobil */
+    .nav-pills { display: none; }
+
+    .steps-connector { display: none; }
+    .steps-wrapper { gap: 2rem; }
+
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    .footer-brand { grid-column: 1 / -1; }
+}
+
+/* Telefoane (≤ 520px) */
+@media (max-width: 520px) {
+    .navbar-container { top: 12px; padding: 0 12px; }
+    .navbar { padding: 10px 16px; }
+    .nav-pills { display: none; }
+
+    .hero-inner { padding: 110px 5% 50px; }
+    .mySwiper { width: 280px; height: 370px; }
+
+    .features-section,
+    .steps-section,
+    .cta-section { padding: 5rem 5%; }
+
+    .cta-actions { flex-direction: column; align-items: stretch; }
+    .cta-actions .btn-main,
+    .cta-actions .btn-ghost { justify-content: center; }
+
+    .footer-inner { grid-template-columns: 1fr; gap: 2rem; padding: 3rem 5% 2rem; }
+    .footer-brand { grid-column: auto; }
+
+    .auth-buttons .btn-book .arrow { display: none; }
+    .auth-buttons .btn-book { padding: 8px 14px; }
+    .auth-buttons .btn-login { display: none; }
+}

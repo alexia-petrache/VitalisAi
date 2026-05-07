@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ro" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Forum Comunitate — VitalisAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+<style>
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1e2430;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;--primary:#27ae60;--primary-dim:rgba(39,174,96,.15);
+  --red:#e74c3c;--red-dim:rgba(231,76,60,.15);--yellow:#f39c12;--yellow-dim:rgba(243,156,18,.15);
+  --purple:#9b59b6;--blue:#3498db;
+  --radius:12px;--shadow:0 4px 24px rgba(0,0,0,.45);
+  --font:'Inter',sans-serif;--heading:'Syne',sans-serif;
+  --nav-h:60px;--side-w:240px;
+}
+[data-theme="light"]{
+  --bg:#f0f4f8;--surface:#fff;--surface2:#f6f8fa;--border:#d0d7de;
+  --text:#1c2128;--text2:#57606a;--shadow:0 4px 20px rgba(0,0,0,.1);
+  --primary-dim:rgba(39,174,96,.12);--red-dim:rgba(231,76,60,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;outline:none;font-family:var(--font)}
+textarea,input,select{font-family:var(--font)}
+.hidden{display:none!important}
+
+/* AUTH */
+.auth-overlay{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;z-index:1000;padding:1rem;
+}
+.auth-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:2.5rem;width:100%;max-width:440px;box-shadow:var(--shadow);
+}
+.auth-logo{font-family:var(--heading);font-size:1.6rem;color:var(--primary);margin-bottom:.25rem}
+.auth-subtitle{color:var(--text2);font-size:.9rem;margin-bottom:1.75rem}
+.auth-card label{display:block;font-size:.85rem;font-weight:500;color:var(--text2);margin-bottom:.4rem}
+.auth-card input[type="text"]{
+  width:100%;padding:.75rem 1rem;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.95rem;transition:border-color .2s;
+}
+.auth-card input:focus{border-color:var(--primary);outline:none}
+.avatar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-top:.5rem}
+.avatar-opt{
+  -webkit-appearance:none;appearance:none;
+  width:44px;height:44px;border-radius:50%;border:2px solid var(--border);
+  background:var(--surface2);display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;cursor:pointer;transition:border-color .2s,transform .2s;padding:0;
+}
+.avatar-opt:hover{border-color:var(--primary);transform:scale(1.1)}
+.avatar-opt.selected{border-color:var(--primary);background:var(--primary-dim)}
+.auth-btn{
+  width:100%;margin-top:1.5rem;padding:.85rem;background:var(--primary);
+  color:#fff;border-radius:10px;font-size:1rem;font-weight:600;transition:opacity .2s;
+}
+.auth-btn:hover{opacity:.85}
+.auth-divider{border:none;border-top:1px solid var(--border);margin:1.25rem 0}
+
+/* TOPNAV */
+.topnav{
+  position:fixed;top:0;left:0;right:0;height:var(--nav-h);
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:.75rem;padding:0 1rem;z-index:100;
+}
+.nav-brand{font-family:var(--heading);font-size:1.1rem;color:var(--primary);white-space:nowrap}
+.nav-search{flex:1;max-width:360px;position:relative}
+.nav-search input{
+  width:100%;padding:.5rem .75rem .5rem 2.25rem;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.875rem;
+}
+.nav-search input:focus{border-color:var(--primary);outline:none}
+.nav-search .bi{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:var(--text2)}
+.nav-actions{margin-left:auto;display:flex;align-items:center;gap:.5rem}
+.icon-btn{
+  width:38px;height:38px;border-radius:8px;background:transparent;
+  border:1px solid var(--border);color:var(--text2);font-size:1.1rem;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative;
+}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+.notif-badge{
+  position:absolute;top:4px;right:4px;width:8px;height:8px;
+  border-radius:50%;background:var(--red);display:none;
+}
+.notif-badge.show{display:block}
+.user-chip{
+  display:flex;align-items:center;gap:.5rem;padding:.35rem .75rem;
+  background:var(--surface2);border:1px solid var(--border);border-radius:20px;
+  cursor:pointer;transition:all .2s;
+}
+.user-chip:hover{background:var(--primary-dim);border-color:var(--primary)}
+.user-chip .uname{font-size:.85rem;font-weight:500}
+
+/* LAYOUT */
+.layout{display:flex;padding-top:var(--nav-h);min-height:100vh}
+.sidebar{
+  position:fixed;top:var(--nav-h);left:0;bottom:0;width:var(--side-w);
+  background:var(--surface);border-right:1px solid var(--border);
+  padding:1rem .75rem;display:flex;flex-direction:column;gap:.25rem;
+  overflow-y:auto;z-index:90;
+}
+.side-item{
+  display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;
+  border-radius:8px;color:var(--text2);font-size:.9rem;cursor:pointer;
+  transition:all .2s;border:none;background:none;width:100%;text-align:left;
+}
+.side-item:hover{background:var(--surface2);color:var(--text)}
+.side-item.active{background:var(--primary-dim);color:var(--primary);font-weight:600}
+.side-sep{border:none;border-top:1px solid var(--border);margin:.5rem 0}
+.main-content{margin-left:var(--side-w);padding:1.5rem;flex:1;max-width:calc(var(--side-w) + 860px)}
+
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.sec-title{font-family:var(--heading);font-size:1.4rem;flex:1}
+.filter-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.filter-btn{
+  padding:.4rem .85rem;border-radius:20px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text2);font-size:.82rem;cursor:pointer;transition:all .2s;
+}
+.filter-btn:hover,.filter-btn.active{background:var(--primary-dim);border-color:var(--primary);color:var(--primary)}
+
+/* POST CARDS */
+.post-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:.875rem;transition:box-shadow .2s;
+}
+.post-card:hover{box-shadow:var(--shadow)}
+.post-header{display:flex;align-items:flex-start;gap:.75rem;padding:1rem 1rem .5rem}
+.post-avatar{font-size:1.5rem;line-height:1}
+.post-meta{flex:1;min-width:0}
+.post-author{font-weight:600;font-size:.9rem}
+.post-info{font-size:.78rem;color:var(--text2);display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.15rem}
+.post-group-tag{background:var(--primary-dim);color:var(--primary);padding:.1rem .5rem;border-radius:10px;font-size:.72rem;font-weight:600}
+.type-badge{padding:.1rem .5rem;border-radius:10px;font-size:.72rem;font-weight:600}
+.type-badge.advice{background:var(--yellow-dim);color:var(--yellow)}
+.type-badge.normal{display:none}
+.post-actions-top{display:flex;gap:.5rem;flex-shrink:0}
+.post-act-btn{
+  width:30px;height:30px;border-radius:6px;background:transparent;
+  border:1px solid var(--border);color:var(--text2);font-size:.8rem;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.post-act-btn:hover{background:var(--surface2)}
+.post-act-btn.danger:hover{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.post-body{padding:.25rem 1rem}
+.post-title{font-size:1rem;font-weight:600;margin-bottom:.35rem}
+.post-content{font-size:.875rem;color:var(--text2);line-height:1.6;word-break:break-word}
+.post-content a{color:var(--primary)}
+.post-content strong{color:var(--text);font-weight:600}
+.post-content em{font-style:italic}
+.mention{color:var(--blue);font-weight:500}
+.post-footer{
+  display:flex;align-items:center;gap:.5rem;padding:.75rem 1rem 1rem;
+  border-top:1px solid var(--border);margin-top:.75rem;
+}
+.like-btn,.comment-btn{
+  display:flex;align-items:center;gap:.35rem;padding:.35rem .75rem;
+  border-radius:20px;border:1px solid var(--border);background:transparent;
+  color:var(--text2);font-size:.82rem;transition:all .2s;
+}
+.like-btn:hover,.like-btn.liked{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.comment-btn:hover{background:var(--surface2);color:var(--text)}
+
+/* COMMENTS */
+.comments-section{border-top:1px solid var(--border);padding:1rem}
+.comment-item{display:flex;gap:.6rem;margin-bottom:.75rem}
+.comment-avatar{font-size:1.1rem;line-height:1;padding-top:.1rem;flex-shrink:0}
+.comment-bubble{background:var(--surface2);border-radius:10px;padding:.5rem .75rem;flex:1;min-width:0}
+.comment-author{font-size:.78rem;font-weight:600;margin-bottom:.15rem}
+.comment-text{font-size:.84rem;color:var(--text2);word-break:break-word}
+.comment-form{display:flex;gap:.5rem;margin-top:.75rem}
+.comment-input{
+  flex:1;padding:.5rem .75rem;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.85rem;
+}
+.comment-input:focus{border-color:var(--primary);outline:none}
+.comment-submit{
+  padding:.5rem .9rem;background:var(--primary);color:#fff;
+  border-radius:8px;font-size:.85rem;font-weight:600;transition:opacity .2s;flex-shrink:0;
+}
+.comment-submit:hover{opacity:.85}
+
+/* CREATE POST TRIGGER */
+.create-post-trigger{
+  display:flex;align-items:center;gap:.75rem;padding:.875rem 1rem;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  cursor:pointer;margin-bottom:1rem;transition:all .2s;width:100%;
+}
+.create-post-trigger:hover{border-color:var(--primary);background:var(--primary-dim)}
+.trigger-text{color:var(--text2);font-size:.9rem}
+
+/* GROUP CARDS */
+.groups-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.group-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;transition:box-shadow .2s;
+}
+.group-card:hover{box-shadow:var(--shadow)}
+.group-cover{height:80px;display:flex;align-items:flex-end;padding:.75rem 1rem}
+.group-cover-name{font-family:var(--heading);font-size:1rem;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);line-height:1.2}
+.group-body{padding:1rem}
+.group-desc{font-size:.83rem;color:var(--text2);margin-bottom:.75rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.group-stats{display:flex;gap:.75rem;font-size:.78rem;color:var(--text2);margin-bottom:.75rem}
+.group-stat{display:flex;align-items:center;gap:.3rem}
+.group-footer{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.group-type-badge{padding:.15rem .5rem;border-radius:10px;font-size:.72rem;font-weight:600}
+.group-type-badge.public{background:var(--primary-dim);color:var(--primary)}
+.group-type-badge.private{background:var(--purple);color:#fff}
+.group-role{font-size:.78rem;font-weight:600;color:var(--yellow)}
+.join-btn,.leave-btn{padding:.35rem .85rem;border-radius:8px;font-size:.82rem;font-weight:600;transition:all .2s}
+.join-btn{background:var(--primary);color:#fff}
+.join-btn:hover{opacity:.85}
+.leave-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text2)}
+.leave-btn:hover{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+
+/* MODALS */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;z-index:200;padding:1rem;
+}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow);
+}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);
+}
+.modal-title{font-family:var(--heading);font-size:1.1rem}
+.modal-close{
+  width:32px;height:32px;border-radius:8px;background:transparent;
+  border:1px solid var(--border);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:1rem;
+}
+.modal-close:hover{background:var(--surface2)}
+.modal-body{padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:.5rem;justify-content:flex-end}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group label{font-size:.85rem;font-weight:500;color:var(--text2)}
+.form-input,.form-select,.form-textarea{
+  padding:.65rem .875rem;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:.9rem;width:100%;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--primary);outline:none}
+.form-textarea{resize:vertical;min-height:100px}
+.form-select option{background:var(--surface)}
+.type-toggle{display:flex;gap:.5rem}
+.type-toggle-btn{
+  flex:1;padding:.55rem;border-radius:8px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text2);font-size:.85rem;font-weight:500;transition:all .2s;
+}
+.type-toggle-btn.active{background:var(--primary-dim);border-color:var(--primary);color:var(--primary)}
+
+/* RICH TEXT TOOLBAR */
+.rte-toolbar{
+  display:flex;gap:.35rem;padding:.5rem .6rem;background:var(--surface2);
+  border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;
+}
+.rte-btn{
+  padding:.25rem .5rem;border-radius:4px;border:1px solid transparent;
+  background:transparent;color:var(--text2);font-size:.85rem;font-weight:600;transition:all .2s;
+}
+.rte-btn:hover{background:var(--border);color:var(--text)}
+.rte-area{border-radius:0 0 8px 8px!important}
+
+/* NOTIFICATION PANEL */
+.notif-panel{
+  position:fixed;top:var(--nav-h);right:0;width:320px;bottom:0;
+  background:var(--surface);border-left:1px solid var(--border);
+  z-index:95;transform:translateX(100%);transition:transform .3s ease;
+  display:flex;flex-direction:column;
+}
+.notif-panel.open{transform:translateX(0)}
+.notif-panel-header{display:flex;align-items:center;gap:.5rem;padding:1rem;border-bottom:1px solid var(--border)}
+.notif-panel-title{font-weight:600;flex:1;font-size:.95rem}
+.notif-list{flex:1;overflow-y:auto}
+.notif-item{padding:.75rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s}
+.notif-item:hover{background:var(--surface2)}
+.notif-item.unread{background:var(--primary-dim)}
+.notif-text{font-size:.84rem;line-height:1.45}
+.notif-time{font-size:.75rem;color:var(--text2);margin-top:.25rem}
+.notif-empty{color:var(--text2);font-size:.875rem;padding:2rem;text-align:center}
+
+/* PROFILE */
+.profile-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-bottom:1rem}
+.profile-hero{display:flex;align-items:center;gap:1.25rem;margin-bottom:1.5rem}
+.profile-avatar-big{font-size:3.5rem;line-height:1}
+.profile-name{font-family:var(--heading);font-size:1.4rem}
+.profile-joined{font-size:.83rem;color:var(--text2);margin-top:.25rem}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.profile-stat{text-align:center}
+.profile-stat-value{font-family:var(--heading);font-size:1.5rem;color:var(--primary)}
+.profile-stat-label{font-size:.78rem;color:var(--text2)}
+.bio-textarea{
+  width:100%;padding:.75rem;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:.875rem;min-height:80px;resize:none;
+}
+.bio-textarea:focus{border-color:var(--primary);outline:none}
+
+/* MEMBERS */
+.members-list{display:flex;flex-direction:column;gap:.5rem}
+.member-row{display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;background:var(--surface2);border-radius:8px}
+.member-name{flex:1;font-size:.875rem}
+.member-role-tag{font-size:.75rem;font-weight:600;color:var(--yellow)}
+.member-actions{display:flex;gap:.35rem}
+
+/* COLOR PICKER */
+.color-grid{display:flex;gap:.5rem;flex-wrap:wrap}
+.color-opt{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .2s,border-color .2s}
+.color-opt:hover{transform:scale(1.15)}
+.color-opt.selected{border-color:var(--text)}
+
+/* BUTTONS */
+.btn{padding:.55rem 1.1rem;border-radius:8px;font-size:.875rem;font-weight:600;transition:all .2s;border:none;display:inline-flex;align-items:center;gap:.4rem}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text2)}
+.btn-ghost:hover{color:var(--text);background:var(--border)}
+.btn-danger{background:var(--red-dim);border:1px solid var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-sm{padding:.35rem .75rem;font-size:.8rem}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem}
+.toast{
+  padding:.75rem 1.25rem;border-radius:10px;font-size:.875rem;font-weight:500;
+  box-shadow:var(--shadow);animation:slideIn .3s ease;min-width:220px;
+  background:var(--surface);border:1px solid var(--border);
+}
+.toast.success{border-color:var(--primary);color:var(--primary)}
+.toast.error{border-color:var(--red);color:var(--red)}
+@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text2)}
+.empty-state .bi{font-size:2.5rem;margin-bottom:.75rem;display:block}
+.empty-state p{font-size:.9rem;line-height:1.6}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  :root{--side-w:0px}
+  .sidebar{display:none}
+  .main-content{margin-left:0;padding:1rem}
+  .groups-grid{grid-template-columns:1fr}
+  .profile-stats{grid-template-columns:repeat(3,1fr)}
+  .notif-panel{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH OVERLAY -->
+<div id="authOverlay" class="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-logo">VitalisAI Forum</div>
+    <p class="auth-subtitle">Alătură-te comunității fitness &amp; wellness</p>
+    <div class="form-group">
+      <label>Numele tău</label>
+      <input type="text" id="authName" placeholder="ex: Maria F." maxlength="30"/>
+    </div>
+    <hr class="auth-divider"/>
+    <div class="form-group">
+      <label>Alege avatarul</label>
+      <div class="avatar-grid" id="avatarGrid"></div>
+    </div>
+    <div class="form-group" style="margin-top:1rem">
+      <label>Bio scurt <span style="color:var(--text2)">(opțional)</span></label>
+      <input type="text" id="authBio" placeholder="Pasionat de fitness și viață sănătoasă!" maxlength="80"/>
+    </div>
+    <button type="button" class="auth-btn" id="loginBtn">Intră în comunitate</button>
+    <hr class="auth-divider"/>
+    <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap">
+      <button type="button" class="btn btn-ghost btn-sm" id="demo0">👀 Intră ca Maria F.</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="demo1">👀 Intră ca Alex P.</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="demo2">👀 Intră ca Ioana M.</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+
+  <!-- TOPNAV -->
+  <nav class="topnav">
+    <a href="dashboard.html" class="nav-brand">VitalisAI</a>
+    <div class="nav-search">
+      <i class="bi bi-search"></i>
+      <input type="text" id="searchInput" placeholder="Caută postări sau grupuri..." oninput="onSearch(this.value)"/>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="notifBtn" title="Notificări" onclick="toggleNotifPanel()">
+        <i class="bi bi-bell"></i>
+        <span class="notif-badge" id="notifBadge"></span>
+      </button>
+      <button class="icon-btn" title="Schimbă tema" onclick="toggleTheme()">
+        <i class="bi bi-circle-half"></i>
+      </button>
+      <div class="user-chip" onclick="showSection('profile')">
+        <span id="navAvatar">😊</span>
+        <span class="uname" id="navName">User</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <button class="side-item active" id="si-feed" onclick="showSection('feed')"><i class="bi bi-house"></i> Feed</button>
+    <button class="side-item" id="si-mygroups" onclick="showSection('mygroups')"><i class="bi bi-people"></i> Grupurile mele</button>
+    <button class="side-item" id="si-allgroups" onclick="showSection('allgroups')"><i class="bi bi-globe2"></i> Descoperă grupuri</button>
+    <button class="side-item" id="si-create" onclick="showSection('create')"><i class="bi bi-plus-circle"></i> Creează grup</button>
+    <hr class="side-sep"/>
+    <button class="side-item" id="si-profile" onclick="showSection('profile')"><i class="bi bi-person"></i> Profilul meu</button>
+    <hr class="side-sep"/>
+    <button class="side-item" style="color:var(--red)" onclick="confirmLogout()"><i class="bi bi-box-arrow-left"></i> Schimbă utilizator</button>
+    <button class="side-item" style="color:var(--red)" onclick="confirmReset()"><i class="bi bi-trash3"></i> Resetează date</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="layout">
+    <main class="main-content">
+
+      <!-- FEED -->
+      <section id="sec-feed">
+        <div class="sec-header">
+          <div class="sec-title">Feed</div>
+          <div class="filter-bar">
+            <button class="filter-btn active" onclick="setPostFilter('all',this)">Toate</button>
+            <button class="filter-btn" onclick="setPostFilter('advice',this)">Cereri sfaturi</button>
+            <select id="groupFilterSel" class="form-select" style="padding:.35rem .6rem;font-size:.82rem;width:auto" onchange="setGroupFilter(this.value)">
+              <option value="">Toate grupurile</option>
+            </select>
+          </div>
+        </div>
+        <button class="create-post-trigger" onclick="openPostModal()">
+          <span style="font-size:1.5rem" id="triggerAvatar">😊</span>
+          <span class="trigger-text">Ce vrei să împărtășești azi?</span>
+          <i class="bi bi-pencil-square" style="margin-left:auto;color:var(--primary)"></i>
+        </button>
+        <div id="feedList"></div>
+      </section>
+
+      <!-- MY GROUPS -->
+      <section id="sec-mygroups" class="hidden">
+        <div class="sec-header">
+          <div class="sec-title">Grupurile mele</div>
+          <button class="btn btn-primary btn-sm" onclick="showSection('create')"><i class="bi bi-plus"></i> Grup nou</button>
+        </div>
+        <div id="myGroupsList" class="groups-grid"></div>
+      </section>
+
+      <!-- ALL GROUPS -->
+      <section id="sec-allgroups" class="hidden">
+        <div class="sec-header">
+          <div class="sec-title">Descoperă grupuri</div>
+        </div>
+        <div id="allGroupsList" class="groups-grid"></div>
+      </section>
+
+      <!-- CREATE GROUP -->
+      <section id="sec-create" class="hidden">
+        <div class="sec-header"><div class="sec-title">Creează un grup nou</div></div>
+        <div class="profile-card">
+          <div class="form-group">
+            <label>Numele grupului *</label>
+            <input type="text" id="gName" class="form-input" placeholder="ex: Alergători Activi" maxlength="50"/>
+          </div>
+          <div class="form-group" style="margin-top:1rem">
+            <label>Descriere *</label>
+            <textarea id="gDesc" class="form-textarea" placeholder="Despre ce este grupul tău?" maxlength="200"></textarea>
+          </div>
+          <div class="form-group" style="margin-top:1rem">
+            <label>Tip grup</label>
+            <div class="type-toggle">
+              <button class="type-toggle-btn active" id="gtPublic" onclick="selectGroupType('public')"><i class="bi bi-globe2"></i> Public</button>
+              <button class="type-toggle-btn" id="gtPrivate" onclick="selectGroupType('private')"><i class="bi bi-lock"></i> Privat</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:1rem">
+            <label>Culoare copertă</label>
+            <div class="color-grid" id="colorGrid"></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:1.5rem;width:100%" onclick="submitCreateGroup()">
+            <i class="bi bi-plus-circle"></i> Creează grupul
+          </button>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="sec-profile" class="hidden">
+        <div class="sec-header"><div class="sec-title">Profilul meu</div></div>
+        <div class="profile-card">
+          <div class="profile-hero">
+            <div class="profile-avatar-big" id="profileAvatar">😊</div>
+            <div>
+              <div class="profile-name" id="profileName">User</div>
+              <div class="profile-joined" id="profileJoined">Membru din —</div>
+            </div>
+          </div>
+          <div class="profile-stats">
+            <div class="profile-stat">
+              <div class="profile-stat-value" id="psPosts">0</div>
+              <div class="profile-stat-label">Postări</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-value" id="psGroups">0</div>
+              <div class="profile-stat-label">Grupuri</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-value" id="psLikes">0</div>
+              <div class="profile-stat-label">Aprecieri primite</div>
+            </div>
+          </div>
+          <hr class="side-sep"/>
+          <div class="form-group" style="margin-top:1rem">
+            <label>Bio</label>
+            <textarea class="bio-textarea" id="bioInput" maxlength="120" placeholder="Spune ceva despre tine..."></textarea>
+            <button class="btn btn-primary btn-sm" style="margin-top:.5rem;align-self:flex-start" onclick="saveBio()">Salvează bio</button>
+          </div>
+        </div>
+        <div style="font-family:var(--heading);font-size:1.1rem;margin-bottom:.75rem" id="myPostsLabel"></div>
+        <div id="myPostsList"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-panel-header">
+    <span class="notif-panel-title">Notificări</span>
+    <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Marchează toate</button>
+    <button class="icon-btn" style="margin-left:.5rem" onclick="toggleNotifPanel()"><i class="bi bi-x"></i></button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+</div>
+
+<!-- CREATE POST MODAL -->
+<div class="modal-overlay hidden" id="postModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Postare nouă</span>
+      <button class="modal-close" onclick="closePostModal()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Tip postare</label>
+        <div class="type-toggle">
+          <button class="type-toggle-btn active" id="ptNormal" onclick="selectPostType('normal')"><i class="bi bi-chat-text"></i> Normal</button>
+          <button class="type-toggle-btn" id="ptAdvice" onclick="selectPostType('advice')"><i class="bi bi-question-circle"></i> Cer sfat</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Grup *</label>
+        <select id="postGroupSel" class="form-select"></select>
+      </div>
+      <div class="form-group">
+        <label>Titlu *</label>
+        <input type="text" id="postTitle" class="form-input" placeholder="Titlul postării..." maxlength="100"/>
+      </div>
+      <div class="form-group">
+        <label>Conținut *</label>
+        <div class="rte-toolbar">
+          <button class="rte-btn" title="Bold" onclick="rteWrap('**','**')"><b>B</b></button>
+          <button class="rte-btn" title="Italic" onclick="rteWrap('*','*')"><i>I</i></button>
+          <button class="rte-btn" title="Link" onclick="rteLink()"><i class="bi bi-link-45deg"></i> Link</button>
+          <span style="color:var(--text2);font-size:.75rem;margin-left:.5rem;align-self:center">@ pentru mențiuni</span>
+        </div>
+        <textarea id="postContent" class="form-textarea rte-area" placeholder="Scrie conținutul postării..." maxlength="1000"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closePostModal()">Anulează</button>
+      <button class="btn btn-primary" onclick="submitPost()"><i class="bi bi-send"></i> Publică</button>
+    </div>
+  </div>
+</div>
+
+<!-- GROUP DETAIL MODAL -->
+<div class="modal-overlay hidden" id="groupModal">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header">
+      <span class="modal-title" id="gmTitle">Grup</span>
+      <button class="modal-close" onclick="closeGroupModal()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body" id="gmBody"></div>
+    <div class="modal-footer" id="gmFooter"></div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay hidden" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <span class="modal-title" id="cmTitle">Confirmare</span>
+      <button class="modal-close" onclick="closeConfirm()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <p id="cmMsg" style="color:var(--text2);font-size:.9rem;line-height:1.5"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Anulează</button>
+      <button class="btn btn-danger" id="cmOk">Confirmă</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ── THEME ── */
+(function(){
+  const t = localStorage.getItem('vitalis_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('vitalis_theme', next);
+}
+
+/* ── CONSTANTS ── */
+const KEYS = {
+  user: 'forumCurrentUser',
+  groups: 'forumGroups',
+  posts: 'forumPosts',
+  memberships: 'forumMemberships',
+  notifs: 'forumNotifications'
+};
+const AVATARS = ['🏃‍♀️','💪','🧘‍♀️','🚴‍♂️','🏋️‍♀️','🥗','⚽','🏊‍♀️','🎯','🌿','🔥','😊'];
+const COLORS = ['#27ae60','#e74c3c','#9b59b6','#3498db','#f39c12','#1abc9c','#e67e22','#2c3e50','#e91e63','#00bcd4'];
+
+/* ── STATE ── */
+let currentUser = null;
+let groups = [], posts = [], memberships = [], notifications = [];
+let postTypeFilter = 'all', groupFilter = '', searchQuery = '';
+let selectedGroupType = 'public', selectedColor = COLORS[0], selectedPostType = 'normal';
+let confirmCallback = null;
+
+/* ── DEMO DATA ── */
+const DEMO_USERS = [
+  { id:'u1', name:'Maria F.', avatar:'🏃‍♀️', bio:'Alergătoare pasionată, 5k în 25 min!', joinedAt:'2025-01-15' },
+  { id:'u2', name:'Alex P.', avatar:'💪', bio:'Antrenament de forță 4x/săptămână.', joinedAt:'2025-02-01' },
+  { id:'u3', name:'Ioana M.', avatar:'🧘‍♀️', bio:'Yoga & meditație zilnică.', joinedAt:'2025-03-10' }
+];
+
+function seedDemo() {
+  groups = [
+    { id:'g1', name:'Alergători Activi', description:'Grup pentru pasionații de alergare — share-uiți trasee, timpi și motivație!', type:'public', createdBy:'u1', createdAt:'2025-01-20', coverColor:'#27ae60' },
+    { id:'g2', name:'Fitness & Forță', description:'Antrenamente de forță, nutriție optimă și motivație zilnică pentru toți.', type:'public', createdBy:'u2', createdAt:'2025-02-05', coverColor:'#e74c3c' },
+    { id:'g3', name:'Mindfulness Club', description:'Meditație, yoga și echilibru mental. Grup privat pentru membri selectați.', type:'private', createdBy:'u3', createdAt:'2025-03-15', coverColor:'#9b59b6' }
+  ];
+  posts = [
+    {
+      id:'p1', groupId:'g1', authorId:'u1',
+      title:'Primul meu 10K — reușit!',
+      content:'Tocmai am terminat primul meu 10K în 52 de minute! 🎉 Am urmat planul de antrenament **3 luni** și a meritat din plin. Vă mulțumesc pentru suport!',
+      type:'normal', likes:['u2','u3'], comments:[
+        {id:'c1', authorId:'u2', content:'Felicitări Maria! Ești un exemplu pentru noi toți!', createdAt:'2025-04-01T10:30:00Z'}
+      ], createdAt:'2025-04-01T09:00:00Z', reported:false
+    },
+    {
+      id:'p2', groupId:'g1', authorId:'u2',
+      title:'Sfat: ce mănânc înainte de cursă?',
+      content:'Am nevoie de sfaturi despre ce să mănânc cu 2 ore înainte de o cursă de 5K. Ce funcționează pentru voi? Carbohidrați simpli sau complecși?',
+      type:'advice', likes:['u1'], comments:[
+        {id:'c2', authorId:'u3', content:'Eu prefer banane și ovăz cu 90 min înainte — energie constantă!', createdAt:'2025-04-02T08:00:00Z'},
+        {id:'c3', authorId:'u1', content:'@Alex P. Și eu la fel, plus multă apă cu electroliți!', createdAt:'2025-04-02T09:00:00Z'}
+      ], createdAt:'2025-04-02T07:00:00Z', reported:false
+    },
+    {
+      id:'p3', groupId:'g2', authorId:'u2',
+      title:'PR nou la deadlift: 120kg! 🏋️',
+      content:'Azi am atins un *personal record* la deadlift: **120kg**! Programul de 5x5 funcționează incredibil după 12 săptămâni. Vă recomand tuturor!',
+      type:'normal', likes:['u1','u3'], comments:[], createdAt:'2025-04-03T18:00:00Z', reported:false
+    },
+    {
+      id:'p4', groupId:'g2', authorId:'u3',
+      title:'Cum slăbesc și măresc masa musculară simultan?',
+      content:'Știu că e dificil dar vă rog să îmi dați sfaturi concrete. Am 70kg, 165cm și vreau să fiu mai tonifiată fără să pierd prea mult din forță.',
+      type:'advice', likes:['u2'], comments:[
+        {id:'c4', authorId:'u2', content:'Recomand deficit caloric mic (200-300 kcal) și proteină ridicată (1.8-2g/kg). Funcționează!', createdAt:'2025-04-04T10:00:00Z'}
+      ], createdAt:'2025-04-04T09:00:00Z', reported:false
+    },
+    {
+      id:'p5', groupId:'g3', authorId:'u3',
+      title:'30 zile de meditație dimineața',
+      content:'**20 minute meditație** + *30 minute yoga yin* în fiecare dimineață, 30 de zile consecutive. Nivelul de stres s-a redus vizibil și energia zilei s-a triplat. Recomand oricui!',
+      type:'normal', likes:['u1','u2'], comments:[], createdAt:'2025-04-05T07:30:00Z', reported:false
+    },
+    {
+      id:'p6', groupId:'g1', authorId:'u3',
+      title:'Tehnica de respirație la alergare?',
+      content:'Mereu rămân fără aer după 2km chiar dacă merg la ritm ușor. Cineva poate să îmi explice tehnica corectă de respirație pentru alergat?',
+      type:'advice', likes:[], comments:[
+        {id:'c5', authorId:'u1', content:'Încearcă ritmic: 3 pași inspir, 2 pași expir. Ajută enorm la menținerea unui ritm constant!', createdAt:'2025-04-06T11:00:00Z'}
+      ], createdAt:'2025-04-06T10:00:00Z', reported:false
+    }
+  ];
+  memberships = [
+    { userId:'u1', groupId:'g1', role:'admin', joinedAt:'2025-01-20' },
+    { userId:'u1', groupId:'g3', role:'member', joinedAt:'2025-03-20' },
+    { userId:'u2', groupId:'g1', role:'member', joinedAt:'2025-01-25' },
+    { userId:'u2', groupId:'g2', role:'admin', joinedAt:'2025-02-05' },
+    { userId:'u3', groupId:'g2', role:'member', joinedAt:'2025-02-10' },
+    { userId:'u3', groupId:'g3', role:'admin', joinedAt:'2025-03-15' }
+  ];
+  notifications = [];
+  saveAll();
+}
+
+/* ── STORAGE ── */
+function loadAll() {
+  try {
+    const g = localStorage.getItem(KEYS.groups); if (g) groups = JSON.parse(g);
+    const p = localStorage.getItem(KEYS.posts); if (p) posts = JSON.parse(p);
+    const m = localStorage.getItem(KEYS.memberships); if (m) memberships = JSON.parse(m);
+    const n = localStorage.getItem(KEYS.notifs); if (n) notifications = JSON.parse(n);
+  } catch(e) { seedDemo(); }
+}
+function saveAll() {
+  localStorage.setItem(KEYS.groups, JSON.stringify(groups));
+  localStorage.setItem(KEYS.posts, JSON.stringify(posts));
+  localStorage.setItem(KEYS.memberships, JSON.stringify(memberships));
+  localStorage.setItem(KEYS.notifs, JSON.stringify(notifications));
+}
+
+/* ── AUTH ── */
+function buildAvatarGrid() {
+  const grid = document.getElementById('avatarGrid');
+  if (!grid) return;
+  grid.innerHTML = AVATARS.map((a, i) =>
+    `<button type="button" class="avatar-opt${i===0?' selected':''}" data-idx="${i}">${a}</button>`
+  ).join('');
+  grid.addEventListener('click', function(e) {
+    const btn = e.target.closest('.avatar-opt');
+    if (!btn) return;
+    grid.querySelectorAll('.avatar-opt').forEach(function(el){ el.classList.remove('selected'); });
+    btn.classList.add('selected');
+  });
+}
+function getSelectedAvatar() {
+  const sel = document.querySelector('.avatar-opt.selected');
+  if (!sel) return '😊';
+  const idx = parseInt(sel.dataset.idx, 10);
+  return (idx >= 0 && idx < AVATARS.length) ? AVATARS[idx] : '😊';
+}
+function doLogin() {
+  const name = document.getElementById('authName').value.trim();
+  if (!name) { showToast('Introdu un nume!', 'error'); return; }
+  const avatar = getSelectedAvatar();
+  const bio = document.getElementById('authBio').value.trim();
+  loginUser(name, avatar, bio, null);
+}
+function loginAsDemo(idx) {
+  const u = DEMO_USERS[idx];
+  loginUser(u.name, u.avatar, u.bio, u.id);
+}
+function loginUser(name, avatar, bio, existingId) {
+  const id = existingId || ('u' + Date.now());
+  currentUser = { id, name, avatar, bio: bio || '', joinedAt: new Date().toISOString().split('T')[0] };
+  localStorage.setItem(KEYS.user, JSON.stringify(currentUser));
+  startApp();
+}
+function startApp() {
+  document.getElementById('authOverlay').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  updateNavUser();
+  updateNotifBadge();
+  showSection('feed');
+}
+function confirmLogout() {
+  showConfirm('Schimbi utilizatorul?', 'Vei fi deconectat și vei putea intra cu alt cont.', () => {
+    localStorage.removeItem(KEYS.user);
+    currentUser = null;
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('authOverlay').classList.remove('hidden');
+    document.getElementById('authName').value = '';
+    document.getElementById('authBio').value = '';
+    document.querySelectorAll('.avatar-opt').forEach((e, i) => e.classList.toggle('selected', i === 0));
+  });
+}
+function confirmReset() {
+  showConfirm('Resetezi toate datele?', 'Toate postările, grupurile și membrii vor fi șterse. Datele demo vor fi restaurate.', () => {
+    seedDemo();
+    showToast('Date resetate cu succes!');
+    showSection('feed');
+  });
+}
+
+/* ── NAVIGATION ── */
+const SECTIONS = ['feed','mygroups','allgroups','create','profile'];
+function showSection(id) {
+  SECTIONS.forEach(s => {
+    document.getElementById('sec-' + s).classList.toggle('hidden', s !== id);
+    const si = document.getElementById('si-' + s);
+    if (si) si.classList.toggle('active', s === id);
+  });
+  if (id === 'feed') renderFeed();
+  if (id === 'mygroups') renderMyGroups();
+  if (id === 'allgroups') renderAllGroups();
+  if (id === 'create') initCreateGroup();
+  if (id === 'profile') renderProfile();
+}
+function updateNavUser() {
+  if (!currentUser) return;
+  document.getElementById('navAvatar').textContent = currentUser.avatar;
+  document.getElementById('navName').textContent = currentUser.name;
+  document.getElementById('triggerAvatar').textContent = currentUser.avatar;
+}
+
+/* ── FEED ── */
+function setPostFilter(type, btn) {
+  postTypeFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFeed();
+}
+function setGroupFilter(val) { groupFilter = val; renderFeed(); }
+function onSearch(q) { searchQuery = q.trim().toLowerCase(); renderFeed(); }
+
+function getVisiblePosts() {
+  const myGroupIds = memberships.filter(m => m.userId === currentUser.id).map(m => m.groupId);
+  const publicGroupIds = groups.filter(g => g.type === 'public').map(g => g.id);
+  const visibleIds = [...new Set([...myGroupIds, ...publicGroupIds])];
+  let visible = posts.filter(p => visibleIds.includes(p.groupId));
+  if (postTypeFilter !== 'all') visible = visible.filter(p => p.type === postTypeFilter);
+  if (groupFilter) visible = visible.filter(p => p.groupId === groupFilter);
+  if (searchQuery) visible = visible.filter(p =>
+    p.title.toLowerCase().includes(searchQuery) ||
+    p.content.toLowerCase().includes(searchQuery)
+  );
+  return visible.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+}
+
+function renderFeed() {
+  if (!currentUser) return;
+  const myGroupIds = memberships.filter(m => m.userId === currentUser.id).map(m => m.groupId);
+  const publicGroupIds = groups.filter(g => g.type === 'public').map(g => g.id);
+  const visibleIds = [...new Set([...myGroupIds, ...publicGroupIds])];
+  const visibleGroups = groups.filter(g => visibleIds.includes(g.id));
+  const sel = document.getElementById('groupFilterSel');
+  sel.innerHTML = '<option value="">Toate grupurile</option>' +
+    visibleGroups.map(g => `<option value="${g.id}"${g.id === groupFilter ? ' selected' : ''}>${esc(g.name)}</option>`).join('');
+  const visible = getVisiblePosts();
+  const container = document.getElementById('feedList');
+  if (!visible.length) {
+    container.innerHTML = `<div class="empty-state"><i class="bi bi-chat-dots"></i><p>Nu există postări${searchQuery ? ' pentru căutarea ta' : ''}.<br>Fii primul care postează sau alătură-te unui grup!</p></div>`;
+    return;
+  }
+  container.innerHTML = visible.map(p => renderPostCard(p)).join('');
+}
+
+/* ── POST CARD ── */
+function getUserById(id) {
+  if (currentUser && currentUser.id === id) return currentUser;
+  return DEMO_USERS.find(u => u.id === id) || { name: 'Utilizator', avatar: '👤' };
+}
+function getGroupById(id) {
+  return groups.find(g => g.id === id) || { name: 'Grup necunoscut', coverColor: '#555' };
+}
+
+function renderPostCard(post) {
+  const author = getUserById(post.authorId);
+  const group = getGroupById(post.groupId);
+  const liked = post.likes.includes(currentUser.id);
+  const isOwn = post.authorId === currentUser.id;
+  const isAdminOfGroup = memberships.some(m => m.userId === currentUser.id && m.groupId === post.groupId && m.role === 'admin');
+  const canDelete = isOwn || isAdminOfGroup;
+  const commentsOpen = post._showComments;
+
+  return `<div class="post-card" id="post-${post.id}">
+    <div class="post-header">
+      <div class="post-avatar">${author.avatar}</div>
+      <div class="post-meta">
+        <div class="post-author">${esc(author.name)}</div>
+        <div class="post-info">
+          <span class="post-group-tag">${esc(group.name)}</span>
+          ${post.type === 'advice' ? '<span class="type-badge advice">Cer sfat</span>' : ''}
+          <span>${timeAgo(post.createdAt)}</span>
+        </div>
+      </div>
+      <div class="post-actions-top">
+        ${!isOwn && !post.reported ? `<button class="post-act-btn" title="Raportează postarea" onclick="reportPost('${post.id}')"><i class="bi bi-flag"></i></button>` : ''}
+        ${post.reported ? `<button class="post-act-btn" title="Raportat" style="color:var(--red);cursor:default" disabled><i class="bi bi-flag-fill"></i></button>` : ''}
+        ${canDelete ? `<button class="post-act-btn danger" title="Șterge postarea" onclick="deletePost('${post.id}')"><i class="bi bi-trash3"></i></button>` : ''}
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="post-title">${esc(post.title)}</div>
+      <div class="post-content">${formatContent(post.content)}</div>
+    </div>
+    <div class="post-footer">
+      <button class="like-btn${liked ? ' liked' : ''}" onclick="likePost('${post.id}')">
+        <i class="bi bi-heart${liked ? '-fill' : ''}"></i> ${post.likes.length}
+      </button>
+      <button class="comment-btn" onclick="toggleComments('${post.id}')">
+        <i class="bi bi-chat"></i> ${post.comments.length} comentarii
+      </button>
+    </div>
+    ${commentsOpen ? `<div class="comments-section">${renderCommentsInner(post)}</div>` : ''}
+  </div>`;
+}
+
+function renderCommentsInner(post) {
+  const list = post.comments.map(c => {
+    const a = getUserById(c.authorId);
+    return `<div class="comment-item">
+      <div class="comment-avatar">${a.avatar}</div>
+      <div class="comment-bubble">
+        <div class="comment-author">${esc(a.name)}</div>
+        <div class="comment-text">${formatContent(c.content)}</div>
+      </div>
+    </div>`;
+  }).join('');
+  return list + `<div class="comment-form">
+    <input class="comment-input" id="ci-${post.id}"
+      placeholder="Comentariu... (@Nume pentru mențiuni)" maxlength="300"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addComment('${post.id}')}"/>
+    <button class="comment-submit" onclick="addComment('${post.id}')">Trimite</button>
+  </div>`;
+}
+
+function refreshPostCard(post) {
+  const el = document.getElementById('post-' + post.id);
+  if (el) el.outerHTML = renderPostCard(post);
+}
+
+function toggleComments(postId) {
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+  post._showComments = !post._showComments;
+  refreshPostCard(post);
+}
+
+function likePost(postId) {
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+  const idx = post.likes.indexOf(currentUser.id);
+  if (idx >= 0) {
+    post.likes.splice(idx, 1);
+  } else {
+    post.likes.push(currentUser.id);
+    if (post.authorId !== currentUser.id) {
+      addNotification(post.authorId,
+        `${currentUser.avatar} ${currentUser.name} a apreciat postarea ta "${post.title}"`, 'like');
+    }
+  }
+  saveAll();
+  refreshPostCard(post);
+}
+
+function addComment(postId) {
+  const input = document.getElementById('ci-' + postId);
+  if (!input) return;
+  const content = input.value.trim();
+  if (!content) return;
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+  const comment = { id: 'c' + Date.now(), authorId: currentUser.id, content, createdAt: new Date().toISOString() };
+  post.comments.push(comment);
+  post._showComments = true;
+  if (post.authorId !== currentUser.id) {
+    addNotification(post.authorId,
+      `${currentUser.avatar} ${currentUser.name} a comentat la postarea ta: "${content.slice(0,50)}"`, 'comment');
+  }
+  const mentions = content.match(/@([A-Za-zÀ-ÿ\s.]+?)(?=[,!?\s]|$)/g) || [];
+  mentions.forEach(m => {
+    const mName = m.slice(1).trim();
+    const mentioned = DEMO_USERS.find(u => u.name === mName);
+    if (mentioned && mentioned.id !== currentUser.id && mentioned.id !== post.authorId) {
+      addNotification(mentioned.id,
+        `${currentUser.avatar} ${currentUser.name} te-a menționat: "${content.slice(0,60)}"`, 'mention');
+    }
+  });
+  saveAll();
+  refreshPostCard(post);
+}
+
+function deletePost(postId) {
+  showConfirm('Ștergi postarea?', 'Această acțiune nu poate fi anulată.', () => {
+    posts = posts.filter(p => p.id !== postId);
+    saveAll();
+    const el = document.getElementById('post-' + postId);
+    if (el) el.remove();
+    showToast('Postare ștearsă.');
+  });
+}
+
+function reportPost(postId) {
+  const post = posts.find(p => p.id === postId);
+  if (!post || post.reported) return;
+  post.reported = true;
+  saveAll();
+  refreshPostCard(post);
+  showToast('Postare raportată. Mulțumim!');
+}
+
+/* ── MY GROUPS ── */
+function renderMyGroups() {
+  const myIds = memberships.filter(m => m.userId === currentUser.id).map(m => m.groupId);
+  const myG = groups.filter(g => myIds.includes(g.id));
+  const container = document.getElementById('myGroupsList');
+  if (!myG.length) {
+    container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><i class="bi bi-people"></i><p>Nu ești în niciun grup încă.<br><button class="btn btn-primary btn-sm" style="margin-top:.75rem" onclick="showSection('allgroups')">Descoperă grupuri</button></p></div>`;
+    return;
+  }
+  container.innerHTML = myG.map(g => renderGroupCard(g)).join('');
+}
+
+/* ── ALL GROUPS ── */
+function renderAllGroups() {
+  const container = document.getElementById('allGroupsList');
+  if (!groups.length) {
+    container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><i class="bi bi-globe2"></i><p>Nu există grupuri. Creează primul!</p></div>`;
+    return;
+  }
+  container.innerHTML = groups.map(g => renderGroupCard(g)).join('');
+}
+
+function renderGroupCard(group) {
+  const memberCount = memberships.filter(m => m.groupId === group.id).length;
+  const postCount = posts.filter(p => p.groupId === group.id).length;
+  const myM = memberships.find(m => m.userId === currentUser.id && m.groupId === group.id);
+  const isMember = !!myM;
+  const isAdmin = myM?.role === 'admin';
+
+  return `<div class="group-card">
+    <div class="group-cover" style="background:linear-gradient(135deg,${group.coverColor},${group.coverColor}99)">
+      <div class="group-cover-name">${esc(group.name)}</div>
+    </div>
+    <div class="group-body">
+      <div class="group-desc">${esc(group.description)}</div>
+      <div class="group-stats">
+        <div class="group-stat"><i class="bi bi-people"></i> ${memberCount} membri</div>
+        <div class="group-stat"><i class="bi bi-chat"></i> ${postCount} postări</div>
+      </div>
+      <div class="group-footer">
+        <span class="group-type-badge ${group.type}">${group.type === 'public' ? 'Public' : '🔒 Privat'}</span>
+        ${isMember && isAdmin ? `<span class="group-role">Admin</span>` : ''}
+        ${isMember && !isAdmin ? `<span class="group-role" style="color:var(--text2)">Membru</span>` : ''}
+        ${isMember ? `<button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openGroupModal('${group.id}')"><i class="bi bi-gear"></i></button>
+          <button class="leave-btn" onclick="leaveGroup('${group.id}')">Ieși</button>` : ''}
+        ${!isMember && group.type === 'public' ? `<button class="join-btn" style="margin-left:auto" onclick="joinGroup('${group.id}')">Alătură-te</button>` : ''}
+        ${!isMember && group.type === 'private' ? `<span style="color:var(--text2);font-size:.78rem;margin-left:auto">Grup privat</span>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function joinGroup(groupId) {
+  const group = groups.find(g => g.id === groupId);
+  if (!group || group.type === 'private') return;
+  if (memberships.some(m => m.userId === currentUser.id && m.groupId === groupId)) return;
+  memberships.push({ userId: currentUser.id, groupId, role: 'member', joinedAt: new Date().toISOString().split('T')[0] });
+  saveAll();
+  showToast(`Te-ai alăturat grupului "${group.name}"!`);
+  renderAllGroups();
+}
+
+function leaveGroup(groupId) {
+  const group = groups.find(g => g.id === groupId);
+  showConfirm('Ieși din grup?', `Vei pierde accesul la postările din "${group?.name}".`, () => {
+    memberships = memberships.filter(m => !(m.userId === currentUser.id && m.groupId === groupId));
+    saveAll();
+    showToast('Ai ieșit din grup.');
+    renderMyGroups();
+    renderAllGroups();
+  });
+}
+
+/* ── GROUP MODAL ── */
+function openGroupModal(groupId) {
+  const group = groups.find(g => g.id === groupId);
+  if (!group) return;
+  const myM = memberships.find(m => m.userId === currentUser.id && m.groupId === groupId);
+  const isAdmin = myM?.role === 'admin';
+  const members = memberships.filter(m => m.groupId === groupId);
+
+  document.getElementById('gmTitle').textContent = group.name;
+
+  const body = document.getElementById('gmBody');
+  body.innerHTML = `
+    <p style="color:var(--text2);font-size:.875rem;line-height:1.5">${esc(group.description)}</p>
+    <hr class="side-sep"/>
+    <div style="font-size:.85rem;font-weight:600;margin-bottom:.75rem">Membri (${members.length})</div>
+    <div class="members-list">
+      ${members.map(m => {
+        const u = getUserById(m.userId);
+        const canManage = isAdmin && m.userId !== currentUser.id;
+        return `<div class="member-row">
+          <span style="font-size:1.2rem">${u.avatar}</span>
+          <span class="member-name">${esc(u.name)}</span>
+          ${m.role === 'admin' ? `<span class="member-role-tag">Admin</span>` : ''}
+          ${canManage ? `<div class="member-actions">
+            ${m.role !== 'admin' ? `<button class="btn btn-ghost btn-sm" onclick="makeAdmin('${m.userId}','${groupId}')">Promovează</button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="kickMember('${m.userId}','${groupId}')">Elimină</button>
+          </div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  const footer = document.getElementById('gmFooter');
+  footer.innerHTML = `
+    ${isAdmin && group.createdBy === currentUser.id ? `<button class="btn btn-danger" onclick="deleteGroup('${groupId}')"><i class="bi bi-trash3"></i> Șterge grupul</button>` : ''}
+    <button class="btn btn-ghost" style="margin-left:auto" onclick="closeGroupModal()">Închide</button>`;
+
+  document.getElementById('groupModal').classList.remove('hidden');
+}
+function closeGroupModal() { document.getElementById('groupModal').classList.add('hidden'); }
+
+function makeAdmin(userId, groupId) {
+  const m = memberships.find(m => m.userId === userId && m.groupId === groupId);
+  if (m) { m.role = 'admin'; saveAll(); openGroupModal(groupId); showToast('Utilizator promovat la Admin!'); }
+}
+function kickMember(userId, groupId) {
+  showConfirm('Elimini membrul?', 'Membrul va pierde accesul la grup.', () => {
+    memberships = memberships.filter(m => !(m.userId === userId && m.groupId === groupId));
+    saveAll();
+    closeGroupModal();
+    showToast('Membru eliminat.');
+    renderMyGroups();
+  });
+}
+function deleteGroup(groupId) {
+  const group = groups.find(g => g.id === groupId);
+  showConfirm('Ștergi grupul?', `Grupul "${group?.name}", toate postările și toți membrii vor fi eliminați definitiv.`, () => {
+    groups = groups.filter(g => g.id !== groupId);
+    posts = posts.filter(p => p.groupId !== groupId);
+    memberships = memberships.filter(m => m.groupId !== groupId);
+    saveAll();
+    closeGroupModal();
+    showToast('Grup șters.');
+    showSection('mygroups');
+  });
+}
+
+/* ── CREATE GROUP ── */
+function initCreateGroup() {
+  selectedGroupType = 'public';
+  selectedColor = COLORS[0];
+  document.getElementById('gtPublic').classList.add('active');
+  document.getElementById('gtPrivate').classList.remove('active');
+  const cg = document.getElementById('colorGrid');
+  cg.innerHTML = COLORS.map(c =>
+    `<div class="color-opt${c === selectedColor ? ' selected' : ''}" style="background:${c}" onclick="selectColor(this,'${c}')"></div>`
+  ).join('');
+}
+function selectGroupType(type) {
+  selectedGroupType = type;
+  document.getElementById('gtPublic').classList.toggle('active', type === 'public');
+  document.getElementById('gtPrivate').classList.toggle('active', type === 'private');
+}
+function selectColor(el, c) {
+  selectedColor = c;
+  document.querySelectorAll('.color-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function submitCreateGroup() {
+  const name = document.getElementById('gName').value.trim();
+  const desc = document.getElementById('gDesc').value.trim();
+  if (!name || !desc) { showToast('Completează numele și descrierea!', 'error'); return; }
+  const group = {
+    id: 'g' + Date.now(), name, description: desc, type: selectedGroupType,
+    createdBy: currentUser.id, createdAt: new Date().toISOString().split('T')[0], coverColor: selectedColor
+  };
+  groups.push(group);
+  memberships.push({ userId: currentUser.id, groupId: group.id, role: 'admin', joinedAt: new Date().toISOString().split('T')[0] });
+  saveAll();
+  document.getElementById('gName').value = '';
+  document.getElementById('gDesc').value = '';
+  showToast(`Grupul "${name}" a fost creat!`);
+  showSection('mygroups');
+}
+
+/* ── CREATE POST MODAL ── */
+function openPostModal() {
+  const myGroupIds = memberships.filter(m => m.userId === currentUser.id).map(m => m.groupId);
+  const myGroups = groups.filter(g => myGroupIds.includes(g.id));
+  if (!myGroups.length) {
+    showToast('Alătură-te unui grup mai întâi!', 'error');
+    showSection('allgroups');
+    return;
+  }
+  const sel = document.getElementById('postGroupSel');
+  sel.innerHTML = myGroups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  selectedPostType = 'normal';
+  document.getElementById('ptNormal').classList.add('active');
+  document.getElementById('ptAdvice').classList.remove('active');
+  document.getElementById('postTitle').value = '';
+  document.getElementById('postContent').value = '';
+  document.getElementById('postModal').classList.remove('hidden');
+}
+function closePostModal() { document.getElementById('postModal').classList.add('hidden'); }
+function selectPostType(type) {
+  selectedPostType = type;
+  document.getElementById('ptNormal').classList.toggle('active', type === 'normal');
+  document.getElementById('ptAdvice').classList.toggle('active', type === 'advice');
+}
+function submitPost() {
+  const groupId = document.getElementById('postGroupSel').value;
+  const title = document.getElementById('postTitle').value.trim();
+  const content = document.getElementById('postContent').value.trim();
+  if (!title || !content) { showToast('Completează titlul și conținutul!', 'error'); return; }
+  const post = {
+    id: 'p' + Date.now(), groupId, authorId: currentUser.id,
+    title, content, type: selectedPostType,
+    likes: [], comments: [], createdAt: new Date().toISOString(), reported: false
+  };
+  posts.unshift(post);
+  saveAll();
+  closePostModal();
+  showToast('Postare publicată!');
+  renderFeed();
+}
+
+/* ── RICH TEXT ── */
+function rteWrap(before, after) {
+  const ta = document.getElementById('postContent');
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.slice(s, e) || 'text';
+  ta.value = ta.value.slice(0, s) + before + sel + after + ta.value.slice(e);
+  ta.focus();
+  ta.setSelectionRange(s + before.length, s + before.length + sel.length);
+}
+function rteLink() {
+  const ta = document.getElementById('postContent');
+  const s = ta.selectionStart, e = ta.selectionEnd;
+  const sel = ta.value.slice(s, e) || 'text';
+  const ins = `[${sel}](https://)`;
+  ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
+  ta.focus();
+  ta.setSelectionRange(s + sel.length + 3, s + ins.length - 1);
+}
+
+/* ── NOTIFICATIONS ── */
+function addNotification(userId, message, type) {
+  notifications.unshift({ id: 'n' + Date.now(), userId, message, type, read: false, createdAt: new Date().toISOString() });
+  saveAll();
+  if (userId === currentUser.id) updateNotifBadge();
+}
+function updateNotifBadge() {
+  const unread = notifications.filter(n => n.userId === currentUser.id && !n.read).length;
+  document.getElementById('notifBadge').classList.toggle('show', unread > 0);
+}
+function toggleNotifPanel() {
+  const panel = document.getElementById('notifPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) renderNotifPanel();
+}
+function renderNotifPanel() {
+  const myNotifs = notifications.filter(n => n.userId === currentUser.id);
+  const list = document.getElementById('notifList');
+  if (!myNotifs.length) {
+    list.innerHTML = `<div class="notif-empty"><i class="bi bi-bell-slash" style="font-size:2rem;display:block;margin-bottom:.5rem"></i>Nicio notificare momentan</div>`;
+    return;
+  }
+  list.innerHTML = myNotifs.map(n => `
+    <div class="notif-item${n.read ? '' : ' unread'}" onclick="readNotif('${n.id}')">
+      <div class="notif-text">${esc(n.message)}</div>
+      <div class="notif-time">${timeAgo(n.createdAt)}</div>
+    </div>`).join('');
+}
+function readNotif(id) {
+  const n = notifications.find(n => n.id === id);
+  if (n) { n.read = true; saveAll(); renderNotifPanel(); updateNotifBadge(); }
+}
+function markAllRead() {
+  notifications.filter(n => n.userId === currentUser.id).forEach(n => n.read = true);
+  saveAll(); renderNotifPanel(); updateNotifBadge();
+}
+
+/* ── PROFILE ── */
+function renderProfile() {
+  if (!currentUser) return;
+  document.getElementById('profileAvatar').textContent = currentUser.avatar;
+  document.getElementById('profileName').textContent = currentUser.name;
+  document.getElementById('profileJoined').textContent = `Membru din ${currentUser.joinedAt}`;
+  document.getElementById('bioInput').value = currentUser.bio || '';
+  const myPosts = posts.filter(p => p.authorId === currentUser.id);
+  const myGroupCount = memberships.filter(m => m.userId === currentUser.id).length;
+  const receivedLikes = myPosts.reduce((sum, p) => sum + p.likes.length, 0);
+  document.getElementById('psPosts').textContent = myPosts.length;
+  document.getElementById('psGroups').textContent = myGroupCount;
+  document.getElementById('psLikes').textContent = receivedLikes;
+  const sorted = myPosts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const lbl = document.getElementById('myPostsLabel');
+  const container = document.getElementById('myPostsList');
+  if (!sorted.length) {
+    lbl.textContent = '';
+    container.innerHTML = `<div class="empty-state"><i class="bi bi-pencil-square"></i><p>Nu ai publicat nicio postare încă.</p></div>`;
+    return;
+  }
+  lbl.textContent = 'Postările mele';
+  container.innerHTML = sorted.map(p => renderPostCard(p)).join('');
+}
+function saveBio() {
+  currentUser.bio = document.getElementById('bioInput').value.trim();
+  localStorage.setItem(KEYS.user, JSON.stringify(currentUser));
+  showToast('Bio salvat!');
+}
+
+/* ── CONFIRM MODAL ── */
+function showConfirm(title, msg, cb) {
+  document.getElementById('cmTitle').textContent = title;
+  document.getElementById('cmMsg').textContent = msg;
+  confirmCallback = cb;
+  document.getElementById('confirmModal').classList.remove('hidden');
+}
+function closeConfirm() {
+  document.getElementById('confirmModal').classList.add('hidden');
+  confirmCallback = null;
+}
+document.getElementById('cmOk').addEventListener('click', () => {
+  if (confirmCallback) { confirmCallback(); closeConfirm(); }
+});
+
+/* ── TOAST ── */
+function showToast(msg, type = 'success') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+/* ── FORMATTING ── */
+function formatContent(raw) {
+  let h = esc(raw);
+  h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  h = h.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  h = h.replace(/\[(.+?)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  h = h.replace(/@([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s.]{1,28}?)(?=[,!?\s]|$)/g, '<span class="mention">@$1</span>');
+  return h;
+}
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function timeAgo(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return 'acum';
+  if (min < 60) return `acum ${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `acum ${h}h`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `acum ${d} zile`;
+  return new Date(iso).toLocaleDateString('ro-RO');
+}
+
+/* ── INIT ── */
+function init() {
+  buildAvatarGrid();
+
+  var loginBtn = document.getElementById('loginBtn');
+  if (loginBtn) loginBtn.addEventListener('click', doLogin);
+  var d0 = document.getElementById('demo0');
+  if (d0) d0.addEventListener('click', function(){ loginAsDemo(0); });
+  var d1 = document.getElementById('demo1');
+  if (d1) d1.addEventListener('click', function(){ loginAsDemo(1); });
+  var d2 = document.getElementById('demo2');
+  if (d2) d2.addEventListener('click', function(){ loginAsDemo(2); });
+
+  try { loadAll(); } catch(e) { /* ignore */ }
+  if (!groups.length) { try { seedDemo(); } catch(e) { /* ignore */ } }
+
+  var stored = localStorage.getItem(KEYS.user);
+  if (stored) {
+    try {
+      currentUser = JSON.parse(stored);
+      startApp();
+    } catch(e) { localStorage.removeItem(KEYS.user); }
+  }
+}
+init();
+</script>
+</body>
+</html>

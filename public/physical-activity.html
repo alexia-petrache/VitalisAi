@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activitate Fizică — VitalisAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="js/theme.js"></script>
+<style>
+/* ================================================================
+   VITALISAI — Activitate Fizică
+   Self-contained styles (dark/light via data-theme on <html>)
+   ================================================================ */
+
+:root {
+    --primary:       #27ae60;
+    --primary-glow:  rgba(39,174,96,.18);
+    /* Activity ring accent colors */
+    --ring-cal:      #a78bfa;
+    --ring-cal2:     #7c3aed;
+    --ring-step:     #06b6d4;
+    --ring-step2:    #0891b2;
+    /* Surfaces (dark default, matches dashboard) */
+    --bg:            #0d1117;
+    --surface:       rgba(255,255,255,.04);
+    --surface2:      rgba(255,255,255,.06);
+    --surface-hover: rgba(255,255,255,.07);
+    --border:        rgba(255,255,255,.08);
+    --border-hover:  rgba(255,255,255,.16);
+    --text:          #e8f0eb;
+    --text-muted:    rgba(232,240,235,.52);
+    --radius:        16px;
+    --radius-lg:     22px;
+    --shadow:        0 8px 32px rgba(0,0,0,.35);
+    --shadow-lg:     0 20px 60px rgba(0,0,0,.5);
+    --transition:    .25s ease;
+}
+
+/* Light mode overrides */
+[data-theme="light"] {
+    --bg:            #f0f4ff;
+    --surface:       #ffffff;
+    --surface2:      #f5f7ff;
+    --surface-hover: #eef0ff;
+    --border:        rgba(0,0,0,.08);
+    --border-hover:  rgba(0,0,0,.18);
+    --text:          #1a1a2e;
+    --text-muted:    #6b7280;
+    --shadow:        0 4px 20px rgba(0,0,0,.09);
+    --shadow-lg:     0 16px 48px rgba(0,0,0,.14);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background .3s, color .3s;
+}
+
+/* Ambient gradient background (same pattern as dashboard) */
+body::before {
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+        radial-gradient(ellipse 700px 500px at -5% -5%,  rgba(124,58,237,.07) 0%, transparent 60%),
+        radial-gradient(ellipse 500px 400px at 105% 30%, rgba(6,182,212,.05)  0%, transparent 60%),
+        radial-gradient(ellipse 600px 400px at 50% 110%, rgba(39,174,96,.04)  0%, transparent 60%);
+}
+
+/* ── TOPNAV ── */
+.topnav {
+    position:fixed; top:0; left:0; right:0; height:64px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 clamp(16px,4vw,48px);
+    background:rgba(13,17,23,.88);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    z-index:200; transition:background .3s;
+}
+[data-theme="light"] .topnav { background:rgba(240,244,255,.90); }
+
+.topnav-logo {
+    font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800;
+    color:var(--text); text-decoration:none; letter-spacing:-.5px;
+}
+.topnav-logo span { color:var(--primary); }
+.topnav-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+.btn-nav {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:7px 14px; border-radius:8px; font-size:.8rem; font-weight:600;
+    font-family:'Inter',sans-serif; text-decoration:none; cursor:pointer;
+    transition:var(--transition); border:1px solid var(--border);
+    background:transparent; color:var(--text-muted);
+}
+.btn-nav:hover { background:var(--surface-hover); border-color:var(--border-hover); color:var(--text); }
+.btn-nav.active { color:var(--ring-cal); border-color:rgba(167,139,250,.35); background:rgba(167,139,250,.08); }
+.btn-nav.logout:hover { border-color:#e74c3c; color:#e74c3c; background:rgba(231,76,60,.08); }
+
+#themeToggle {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:36px; height:36px; border-radius:50%;
+    border:1px solid var(--border); background:transparent;
+    color:var(--text-muted); cursor:pointer; transition:var(--transition); font-size:1rem;
+}
+#themeToggle:hover { background:var(--surface-hover); color:var(--text); }
+
+/* ── PAGE WRAPPER ── */
+.page-main {
+    padding-top:64px;
+    max-width:1200px; margin:0 auto;
+    padding-left:clamp(16px,4vw,48px);
+    padding-right:clamp(16px,4vw,48px);
+    padding-bottom:60px;
+    position:relative; z-index:1;
+}
+
+/* ── PAGE HERO ── */
+.page-hero {
+    padding:36px 0 28px;
+    display:flex; justify-content:space-between;
+    align-items:flex-end; flex-wrap:wrap; gap:14px;
+}
+.page-hero h1 {
+    font-family:'Syne',sans-serif;
+    font-size:clamp(1.8rem,4vw,2.8rem);
+    font-weight:800; letter-spacing:-.5px;
+}
+.page-hero h1 span { color:var(--ring-cal); }
+.page-hero p { color:var(--text-muted); font-size:.9rem; margin-top:4px; }
+
+.hero-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+
+.date-badge {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:50px; padding:8px 18px;
+    font-size:.82rem; font-weight:600; color:var(--text-muted); white-space:nowrap;
+}
+.streak-badge {
+    display:inline-flex; align-items:center; gap:6px;
+    background:linear-gradient(135deg,#f59e0b,#d97706);
+    color:#fff; font-weight:700; font-size:.8rem;
+    padding:7px 15px; border-radius:50px;
+}
+
+/* ================================================================
+   RINGS SECTION
+   ================================================================ */
+.rings-section {
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:36px; align-items:center;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:32px 36px;
+    margin-bottom:20px;
+    box-shadow:var(--shadow);
+}
+
+/* SVG ring container */
+.ring-container {
+    position:relative; width:268px; height:268px; flex-shrink:0;
+    transition:transform .3s;
+}
+.ring-container.goal-reached { animation:pulseRing 1.6s ease-in-out infinite; }
+
+@keyframes pulseRing {
+    0%,100% { transform:scale(1); }
+    50%      { transform:scale(1.04); }
+}
+
+.ring-svg { width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+
+/* Track (background circle) */
+.ring-track { fill:none; stroke:rgba(255,255,255,.07); }
+[data-theme="light"] .ring-track { stroke:rgba(0,0,0,.07); }
+
+/* Progress arcs */
+.ring-calories {
+    fill:none; stroke:url(#grad-calories); stroke-linecap:round;
+    transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);
+    filter:drop-shadow(0 0 7px rgba(167,139,250,.55));
+}
+.ring-steps {
+    fill:none; stroke:url(#grad-steps); stroke-linecap:round;
+    transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);
+    filter:drop-shadow(0 0 7px rgba(6,182,212,.55));
+}
+
+/* Center overlay */
+.ring-center {
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center; pointer-events:none;
+}
+.ring-center .c-val {
+    font-family:'Syne',sans-serif; font-size:2.6rem;
+    font-weight:800; line-height:1; letter-spacing:-1px;
+}
+.ring-center .c-lbl {
+    font-size:.72rem; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--text-muted); margin-top:5px;
+}
+.ring-center .c-pct {
+    font-size:.72rem; color:var(--ring-cal);
+    font-weight:700; margin-top:5px;
+}
+
+/* Ring info panel (right side) */
+.ring-info { display:flex; flex-direction:column; gap:16px; }
+.ring-info-title {
+    font-family:'Syne',sans-serif; font-size:1.05rem;
+    font-weight:700; margin-bottom:4px;
+}
+
+.ring-metric {
+    display:flex; align-items:center; gap:14px;
+    padding:14px 18px;
+    background:rgba(255,255,255,.03);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    transition:var(--transition);
+}
+[data-theme="light"] .ring-metric { background:var(--surface2); }
+.ring-metric:hover { border-color:var(--border-hover); }
+
+.ring-dot { width:13px; height:13px; border-radius:50%; flex-shrink:0; }
+.ring-dot.cal  { background:linear-gradient(135deg,var(--ring-cal),var(--ring-cal2)); }
+.ring-dot.step { background:linear-gradient(135deg,var(--ring-step),var(--ring-step2)); }
+
+.ring-metric-inner { flex:1; min-width:0; }
+.ring-metric-name {
+    font-size:.75rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:.07em; color:var(--text-muted);
+}
+.ring-metric-val {
+    font-family:'Syne',sans-serif; font-size:1.45rem;
+    font-weight:800; line-height:1.1; margin-top:2px;
+}
+.ring-metric-goal { font-size:.72rem; color:var(--text-muted); margin-top:2px; }
+
+.mini-bar-wrap {
+    background:rgba(255,255,255,.07); border-radius:50px;
+    height:5px; overflow:hidden; margin-top:7px;
+}
+[data-theme="light"] .mini-bar-wrap { background:rgba(0,0,0,.08); }
+.mini-bar { height:100%; border-radius:50px; transition:width 1s cubic-bezier(.4,0,.2,1); }
+.mini-bar.v { background:linear-gradient(90deg,var(--ring-cal2),var(--ring-cal)); }
+.mini-bar.c { background:linear-gradient(90deg,var(--ring-step2),var(--ring-step)); }
+
+.ring-pct {
+    font-family:'Syne',sans-serif; font-size:1rem; font-weight:800;
+    padding:5px 11px; border-radius:50px; white-space:nowrap;
+}
+.ring-pct.v { color:var(--ring-cal); background:rgba(167,139,250,.12); }
+.ring-pct.c { color:var(--ring-step); background:rgba(6,182,212,.12); }
+
+/* ================================================================
+   STATS GRID
+   ================================================================ */
+.stats-grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px; margin-bottom:20px;
+}
+
+.stat-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px;
+    display:flex; flex-direction:column; gap:5px;
+    transition:var(--transition); box-shadow:var(--shadow);
+}
+.stat-card:hover { border-color:var(--border-hover); transform:translateY(-2px); }
+
+.stat-icon {
+    width:40px; height:40px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.15rem; margin-bottom:4px;
+}
+.si-v { background:rgba(167,139,250,.15); }
+.si-c { background:rgba(6,182,212,.15); }
+.si-g { background:rgba(39,174,96,.15); }
+.si-a { background:rgba(245,158,11,.15); }
+
+.stat-label {
+    font-size:.72rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:.08em; color:var(--text-muted);
+}
+.stat-value {
+    font-family:'Syne',sans-serif; font-size:1.75rem;
+    font-weight:800; line-height:1; letter-spacing:-.5px;
+}
+.stat-unit { font-size:.8rem; font-weight:400; font-family:'Inter',sans-serif; color:var(--text-muted); }
+.stat-sub  { font-size:.72rem; color:var(--text-muted); margin-top:2px; }
+
+/* ================================================================
+   CONTENT GRID (2 col)
+   ================================================================ */
+.content-grid {
+    display:grid; grid-template-columns:1fr 1fr;
+    gap:18px; margin-bottom:18px;
+}
+
+.card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:26px;
+    box-shadow:var(--shadow);
+}
+.card-title {
+    font-family:'Syne',sans-serif; font-size:1.05rem;
+    font-weight:700; margin-bottom:18px;
+    display:flex; align-items:center; gap:9px;
+}
+
+/* Form elements */
+.form-group { margin-bottom:14px; }
+.form-label {
+    display:block; font-size:.75rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:.07em;
+    color:var(--text-muted); margin-bottom:6px;
+}
+.form-control {
+    width:100%; padding:10px 14px;
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--border);
+    border-radius:10px; color:var(--text);
+    font-size:.88rem; font-family:'Inter',sans-serif;
+    transition:var(--transition); outline:none;
+}
+[data-theme="light"] .form-control { background:#f5f7ff; }
+.form-control:focus { border-color:var(--ring-cal); box-shadow:0 0 0 3px rgba(167,139,250,.15); }
+.form-control::placeholder { color:var(--text-muted); }
+
+select.form-control {
+    cursor:pointer; appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238888aa' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 12px center;
+    padding-right:34px;
+}
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+/* Calorie preview */
+.cal-preview {
+    background:rgba(167,139,250,.1);
+    border:1px solid rgba(167,139,250,.22);
+    border-radius:10px; padding:11px 15px;
+    margin-bottom:14px; display:flex; align-items:center; gap:9px;
+    font-size:.88rem;
+}
+.cal-preview strong { font-family:'Syne',sans-serif; font-size:1.2rem; color:var(--ring-cal); }
+.cal-preview.hidden { display:none; }
+
+/* Buttons */
+.btn {
+    display:inline-flex; align-items:center; justify-content:center;
+    gap:7px; padding:11px 22px; border-radius:10px;
+    font-size:.88rem; font-weight:700; font-family:'Inter',sans-serif;
+    cursor:pointer; transition:var(--transition); border:none; text-decoration:none;
+}
+.btn-primary {
+    background:linear-gradient(135deg,var(--ring-cal),var(--ring-cal2));
+    color:#fff; box-shadow:0 4px 16px rgba(124,58,237,.28);
+}
+.btn-primary:hover { opacity:.9; transform:translateY(-1px); box-shadow:0 6px 20px rgba(124,58,237,.4); }
+.btn-green {
+    background:linear-gradient(135deg,var(--primary),#1e8449);
+    color:#fff; box-shadow:0 4px 16px var(--primary-glow);
+}
+.btn-green:hover { opacity:.9; transform:translateY(-1px); }
+.btn-outline {
+    background:transparent; border:1px solid var(--border);
+    color:var(--text); width:100%;
+}
+.btn-outline:hover { border-color:var(--border-hover); background:var(--surface-hover); }
+.btn-connect {
+    background:linear-gradient(135deg,var(--ring-step),var(--ring-step2));
+    color:#fff; box-shadow:0 4px 16px rgba(6,182,212,.22); width:100%;
+}
+.btn-connect:hover { opacity:.9; transform:translateY(-1px); }
+.btn-sim {
+    background:transparent; border:1px solid var(--border);
+    color:var(--text); width:100%;
+}
+.btn-sim:hover { border-color:var(--ring-step); color:var(--ring-step); background:rgba(6,182,212,.06); }
+.btn-sm   { padding:8px 15px; font-size:.8rem; border-radius:8px; }
+.btn-full { width:100%; }
+
+/* Activity log list */
+.act-list {
+    list-style:none; margin-top:14px;
+    max-height:210px; overflow-y:auto;
+    scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+}
+.act-item {
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px; border-radius:10px; margin-bottom:5px;
+    background:rgba(255,255,255,.03); border:1px solid var(--border);
+    font-size:.83rem; transition:var(--transition);
+}
+[data-theme="light"] .act-item { background:var(--surface2); }
+.act-item:hover { border-color:var(--border-hover); }
+.act-emoji { font-size:1.15rem; flex-shrink:0; }
+.act-info  { flex:1; }
+.act-name  { font-weight:600; }
+.act-meta  { color:var(--text-muted); font-size:.72rem; }
+.act-cal   { font-weight:700; color:var(--ring-cal); font-size:.82rem; }
+.act-del {
+    background:none; border:none; color:var(--text-muted);
+    cursor:pointer; font-size:.8rem; padding:4px; border-radius:6px;
+    transition:var(--transition);
+}
+.act-del:hover { color:#ef4444; background:rgba(239,68,68,.1); }
+
+.empty-log {
+    text-align:center; color:var(--text-muted); font-size:.83rem;
+    padding:22px; border:1px dashed var(--border); border-radius:10px;
+}
+
+/* Step input row */
+.step-row { display:flex; align-items:center; gap:10px; margin-top:6px; }
+.step-row .form-control { flex:1; }
+
+/* Divider */
+.divider { border-top:1px solid var(--border); padding-top:18px; margin-top:4px; }
+
+/* ================================================================
+   CONNECT CARD
+   ================================================================ */
+.connect-card {
+    background:var(--surface); border:1px solid rgba(6,182,212,.18);
+    border-radius:var(--radius-lg); padding:26px;
+    margin-bottom:18px; box-shadow:var(--shadow);
+}
+.connect-status {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:7px 16px; border-radius:50px;
+    font-size:.8rem; font-weight:600; margin-bottom:14px;
+}
+.cs-off { background:rgba(245,158,11,.1); color:#f59e0b; border:1px solid rgba(245,158,11,.2); }
+.cs-on  { background:rgba(39,174,96,.1); color:var(--primary); border:1px solid rgba(39,174,96,.22); }
+.cs-dot {
+    width:8px; height:8px; border-radius:50%;
+    background:currentColor; animation:blink 1.5s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+
+.connect-note {
+    background:rgba(6,182,212,.06); border:1px solid rgba(6,182,212,.14);
+    border-radius:10px; padding:14px; font-size:.8rem;
+    color:var(--text-muted); line-height:1.65; margin-top:12px;
+}
+.connect-note code {
+    background:rgba(255,255,255,.09); padding:2px 6px;
+    border-radius:4px; font-size:.78rem; color:var(--ring-step);
+}
+[data-theme="light"] .connect-note code { background:rgba(0,0,0,.06); }
+
+.connect-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;
+}
+
+.motion-badge {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.75rem; font-weight:600; padding:5px 12px;
+    border-radius:50px; background:rgba(39,174,96,.12); color:var(--primary);
+    margin-top:12px;
+}
+
+/* ================================================================
+   AWARDS SECTION
+   ================================================================ */
+.awards-section {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:26px;
+    margin-bottom:18px; box-shadow:var(--shadow);
+}
+.awards-header {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px; flex-wrap:wrap; gap:10px;
+}
+.awards-count {
+    font-size:.8rem; color:var(--text-muted);
+    background:var(--surface2); border:1px solid var(--border);
+    padding:6px 14px; border-radius:50px;
+}
+
+.badges-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:12px;
+}
+
+.badge-card {
+    border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px 14px; text-align:center;
+    transition:var(--transition); position:relative; overflow:hidden;
+}
+.badge-card.earned {
+    border-color:rgba(167,139,250,.3);
+    background:rgba(167,139,250,.06);
+}
+.badge-card.earned:hover {
+    border-color:rgba(167,139,250,.55);
+    transform:translateY(-3px);
+    box-shadow:0 8px 24px rgba(167,139,250,.18);
+}
+.badge-card.locked { opacity:.38; filter:grayscale(1); }
+.badge-card.locked:hover { opacity:.55; }
+
+.badge-emoji  { font-size:2.2rem; margin-bottom:7px; display:block; }
+.badge-name   { font-weight:700; font-size:.82rem; margin-bottom:4px; }
+.badge-desc   { font-size:.7rem; color:var(--text-muted); line-height:1.4; }
+.badge-new-tag {
+    position:absolute; top:9px; right:9px;
+    background:var(--ring-cal); color:#fff; font-size:.58rem;
+    font-weight:800; padding:2px 7px; border-radius:50px;
+    text-transform:uppercase; letter-spacing:.04em;
+}
+
+@keyframes badgePop {
+    0%   { transform:scale(0) rotate(-15deg); opacity:0; }
+    60%  { transform:scale(1.15) rotate(5deg); }
+    80%  { transform:scale(.95) rotate(-2deg); }
+    100% { transform:scale(1) rotate(0); opacity:1; }
+}
+.badge-card.animate-in { animation:badgePop .65s cubic-bezier(.34,1.56,.64,1) forwards; }
+
+/* ================================================================
+   TOAST
+   ================================================================ */
+.toast {
+    position:fixed; bottom:24px; left:50%;
+    transform:translateX(-50%) translateY(100px);
+    background:linear-gradient(135deg,var(--ring-cal),var(--ring-cal2));
+    color:#fff; padding:14px 26px; border-radius:50px;
+    font-weight:700; font-size:.9rem;
+    box-shadow:0 8px 32px rgba(124,58,237,.38);
+    z-index:9999; transition:transform .5s cubic-bezier(.34,1.56,.64,1);
+    display:flex; align-items:center; gap:10px;
+    max-width:90vw; text-align:center;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* Confetti canvas */
+#confetti-canvas {
+    position:fixed; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:9998; display:none;
+}
+
+/* Dist preview text */
+.dist-preview { font-size:.78rem; color:var(--text-muted); margin-top:5px; }
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media(max-width:1024px) {
+    .stats-grid { grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:820px) {
+    .rings-section { grid-template-columns:1fr; text-align:center; }
+    .ring-container { margin:0 auto; width:240px; height:240px; }
+    .ring-metric { text-align:left; }
+    .content-grid { grid-template-columns:1fr; }
+    .connect-grid { grid-template-columns:1fr; }
+}
+@media(max-width:480px) {
+    .stats-grid { grid-template-columns:1fr 1fr; }
+    .ring-container { width:200px; height:200px; }
+    .ring-center .c-val { font-size:2rem; }
+    .form-row { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Confetti overlay ── -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ── Goal toast ── -->
+<div class="toast" id="toast">
+    <span id="toast-icon">🎉</span>
+    <span id="toast-msg">Felicitări!</span>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TOPNAV
+     ══════════════════════════════════════════ -->
+<nav class="topnav">
+    <a href="dashboard.html" class="topnav-logo">Vitalis<span>AI</span></a>
+    <div class="topnav-right">
+        <a href="dashboard.html"         class="btn-nav">Dashboard</a>
+        <a href="food-journal.html"      class="btn-nav">Jurnal alimentar</a>
+        <a href="physical-activity.html" class="btn-nav active">Activitate fizică</a>
+        <a href="profile.html"           class="btn-nav">Profil</a>
+        <button id="themeToggle" title="Schimbă tema">🌙</button>
+        <a href="#" class="btn-nav logout" id="logoutBtn">Ieșire</a>
+    </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     MAIN
+     ══════════════════════════════════════════ -->
+<main class="page-main">
+
+    <!-- HERO -->
+    <div class="page-hero">
+        <div>
+            <h1>Activitate <span>Fizică</span></h1>
+            <p>Monitorizează-ți progresul zilnic și atinge-ți obiectivele</p>
+        </div>
+        <div class="hero-right">
+            <span class="streak-badge" id="streakBadge" hidden>
+                🔥 <span id="streakCount">0</span> zile la rând
+            </span>
+            <span class="date-badge" id="dateBadge">—</span>
+        </div>
+    </div>
+
+    <!-- ── RINGS ── -->
+    <div class="rings-section">
+        <div class="ring-container" id="ringContainer">
+            <svg class="ring-svg" viewBox="0 0 300 300" id="ringSvg">
+                <defs>
+                    <!-- Gradient for calories ring (violet) -->
+                    <linearGradient id="grad-calories" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%"   stop-color="#c4b5fd"/>
+                        <stop offset="100%" stop-color="#7c3aed"/>
+                    </linearGradient>
+                    <!-- Gradient for steps ring (cyan) -->
+                    <linearGradient id="grad-steps" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%"   stop-color="#67e8f9"/>
+                        <stop offset="100%" stop-color="#0891b2"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Outer ring: CALORIES — r=130, circumference≈817 -->
+                <circle class="ring-track"    cx="150" cy="150" r="130" stroke-width="14"/>
+                <circle class="ring-calories" cx="150" cy="150" r="130" stroke-width="14"
+                        id="ringCal"
+                        stroke-dasharray="817"
+                        stroke-dashoffset="817"/>
+
+                <!-- Inner ring: STEPS — r=100, circumference≈628 -->
+                <circle class="ring-track" cx="150" cy="150" r="100" stroke-width="14"/>
+                <circle class="ring-steps" cx="150" cy="150" r="100" stroke-width="14"
+                        id="ringStep"
+                        stroke-dasharray="628"
+                        stroke-dashoffset="628"/>
+            </svg>
+
+            <!-- Center text (sits above rotated SVG) -->
+            <div class="ring-center">
+                <div class="c-val" id="cVal">0</div>
+                <div class="c-lbl">pași azi</div>
+                <div class="c-pct" id="cPct">0% din obiectiv</div>
+            </div>
+        </div>
+
+        <!-- Ring info panel -->
+        <div class="ring-info">
+            <div class="ring-info-title">Progres zilnic</div>
+
+            <!-- Calories row -->
+            <div class="ring-metric">
+                <div class="ring-dot cal"></div>
+                <div class="ring-metric-inner">
+                    <div class="ring-metric-name">Calorii arse</div>
+                    <div class="ring-metric-val">
+                        <span id="infoCal">0</span>
+                        <span style="font-size:.85rem;font-weight:400;font-family:'Inter',sans-serif;"> kcal</span>
+                    </div>
+                    <div class="ring-metric-goal">din <span id="infoCalGoal">500</span> kcal obiectiv</div>
+                    <div class="mini-bar-wrap"><div class="mini-bar v" id="barCal" style="width:0%"></div></div>
+                </div>
+                <div class="ring-pct v" id="pctCal">0%</div>
+            </div>
+
+            <!-- Steps row -->
+            <div class="ring-metric">
+                <div class="ring-dot step"></div>
+                <div class="ring-metric-inner">
+                    <div class="ring-metric-name">Pași</div>
+                    <div class="ring-metric-val"><span id="infoStep">0</span></div>
+                    <div class="ring-metric-goal">din <span id="infoStepGoal">10.000</span> pași obiectiv</div>
+                    <div class="mini-bar-wrap"><div class="mini-bar c" id="barStep" style="width:0%"></div></div>
+                </div>
+                <div class="ring-pct c" id="pctStep">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── STATS GRID ── -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon si-v">👣</div>
+            <div class="stat-label">Pași azi</div>
+            <div class="stat-value" id="sSteps">0 <span class="stat-unit">pași</span></div>
+            <div class="stat-sub"  id="sStepsPct">0% din obiectiv</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-c">📍</div>
+            <div class="stat-label">Distanță</div>
+            <div class="stat-value" id="sDist">0 <span class="stat-unit">m</span></div>
+            <div class="stat-sub">lungime medie pas: 0,75 m</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-v">🔥</div>
+            <div class="stat-label">Calorii arse</div>
+            <div class="stat-value" id="sCal">0 <span class="stat-unit">kcal</span></div>
+            <div class="stat-sub"  id="sCalPct">0% din obiectiv</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-a">⏱</div>
+            <div class="stat-label">Minute active</div>
+            <div class="stat-value" id="sMins">0 <span class="stat-unit">min</span></div>
+            <div class="stat-sub"  id="sMinsDetail">—</div>
+        </div>
+    </div>
+
+    <!-- ── CONTENT GRID ── -->
+    <div class="content-grid">
+
+        <!-- ACTIVITY LOGGER -->
+        <div class="card">
+            <div class="card-title"><span>➕</span> Înregistrează activitate</div>
+
+            <div class="form-group">
+                <label class="form-label" for="actType">Tip activitate</label>
+                <!--
+                    MET (Metabolic Equivalent of Task) values per activity:
+                    Formula: kcal = MET × weight_kg × time_hours
+                -->
+                <select class="form-control" id="actType">
+                    <option value="">— Selectează —</option>
+                    <option value="alergare"    data-met="9.8" data-emoji="🏃">Alergare</option>
+                    <option value="mers"        data-met="3.5" data-emoji="🚶">Mers pe jos</option>
+                    <option value="ciclism"     data-met="7.5" data-emoji="🚴">Ciclism</option>
+                    <option value="inot"        data-met="8.0" data-emoji="🏊">Înot</option>
+                    <option value="antrenament" data-met="5.5" data-emoji="🏋️">Antrenament</option>
+                    <option value="yoga"        data-met="2.5" data-emoji="🧘">Yoga</option>
+                    <option value="dans"        data-met="4.5" data-emoji="💃">Dans</option>
+                    <option value="hiking"      data-met="6.0" data-emoji="🥾">Hiking</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="actDur">Durată (minute)</label>
+                    <input type="number" class="form-control" id="actDur"
+                           placeholder="ex: 30" min="1" max="480">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="actWeight">Greutate (kg)</label>
+                    <input type="number" class="form-control" id="actWeight"
+                           placeholder="ex: 70" min="30" max="300">
+                </div>
+            </div>
+
+            <!-- Live calorie preview -->
+            <div class="cal-preview hidden" id="calPreview">
+                <span>🔥</span>
+                <span>Calorii estimate: <strong id="calPreviewVal">—</strong> kcal</span>
+            </div>
+
+            <button class="btn btn-primary btn-full" id="btnAddAct">
+                ➕ Adaugă activitate
+            </button>
+
+            <!-- Today's activity log -->
+            <div style="margin-top:18px">
+                <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:7px;">
+                    Activități azi
+                </div>
+                <ul class="act-list" id="actList">
+                    <li class="empty-log">
+                        Nu ai înregistrat activități azi.<br>Adaugă prima ta activitate! 💪
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- GOALS + MANUAL STEPS -->
+        <div class="card">
+            <div class="card-title"><span>🎯</span> Obiective zilnice</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="goalStepsIn">Obiectiv pași</label>
+                    <input type="number" class="form-control" id="goalStepsIn"
+                           placeholder="10000" min="500" max="100000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="goalCalIn">Obiectiv calorii (kcal)</label>
+                    <input type="number" class="form-control" id="goalCalIn"
+                           placeholder="500" min="50" max="5000">
+                </div>
+            </div>
+
+            <button class="btn btn-green btn-full" id="btnSaveGoals" style="margin-bottom:20px;">
+                💾 Salvează obiectivele
+            </button>
+
+            <!-- Manual step input -->
+            <div class="divider">
+                <div class="card-title" style="font-size:.95rem;margin-bottom:12px;">
+                    <span>👟</span> Introdu pași manual
+                </div>
+                <!--
+                    Notă: Browserele nu pot accesa direct Google Fit / Apple HealthKit.
+                    Secțiunea "Conectare" de mai jos încearcă DeviceMotionEvent (accelerometru)
+                    care funcționează pe mobil. Aceasta este alternativa de introducere manuală.
+                -->
+                <div class="form-group">
+                    <label class="form-label" for="manualSteps">Număr de pași</label>
+                    <div class="step-row">
+                        <input type="number" class="form-control" id="manualSteps"
+                               placeholder="ex: 3000" min="1" max="100000">
+                        <button class="btn btn-primary btn-sm" id="btnAddSteps">Adaugă</button>
+                    </div>
+                    <div class="dist-preview" id="distPreview"></div>
+                </div>
+
+                <button class="btn btn-outline" id="btnResetDay" style="margin-top:8px;">
+                    🔄 Resetează datele de azi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── CONNECT SECTION ── -->
+    <div class="connect-card">
+        <div class="card-title">
+            <span>📱</span> Conectare la aplicația de fitness
+        </div>
+
+        <div class="connect-status cs-off" id="connectStatus">
+            <div class="cs-dot"></div>
+            <span id="connectTxt">Neconectat</span>
+        </div>
+
+        <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:4px;line-height:1.65;">
+            Încearcă accesul la senzorul de mișcare al dispozitivului pentru numărare automată
+            de pași. Pe iOS 13+ se solicită permisiunea explicit.
+        </p>
+
+        <div class="connect-grid">
+            <button class="btn btn-connect" id="btnConnect">
+                📡 Activează senzorul de mișcare
+            </button>
+            <button class="btn btn-sim" id="btnSim">
+                🎲 Simulează date fitness
+            </button>
+        </div>
+
+        <!--
+            NOTĂ TEHNICĂ — Integrare reală cu aplicații de fitness:
+
+            1. Google Fit (Android / Web)
+               - Necesită Google Cloud Project + activare Fitness API
+               - OAuth 2.0 cu scope: https://www.googleapis.com/auth/fitness.activity.read
+               - Endpoint: GET https://www.googleapis.com/fitness/v1/users/me/dataset:aggregate
+               - Client secret-ul TREBUIE păstrat pe server (nu în front-end)
+               - Documentație: https://developers.google.com/fit/rest/
+
+            2. Apple HealthKit (iOS)
+               - NU este accesibil din browser — necesită aplicație iOS nativă
+               - Framework: HealthKit (Swift/ObjC)
+               - Alternativă cross-platform: react-native-health, flutter_health
+               - Necesită entitlement "com.apple.developer.healthkit" în Xcode
+
+            3. DeviceMotionEvent (browser mobil — implementat mai jos)
+               - Android: disponibil fără permisiune
+               - iOS 13+: necesită DeviceMotionEvent.requestPermission() (user gesture)
+               - Acuratețe: ~70-85% față de un pedometru dedicat
+               - Algoritmul detectează vârfuri în magnitudinea accelerometrului
+        -->
+        <div class="connect-note" id="connectNote">
+            <strong>ℹ️ Notă tehnică:</strong> Browserele nu pot accesa direct
+            <code>Google Fit</code> sau <code>Apple HealthKit</code> fără un SDK nativ.
+            Butonul de mai sus utilizează <code>DeviceMotionEvent</code> (disponibil pe telefoane).
+            Pe desktop, senzorul este indisponibil — folosește introducerea manuală de mai sus.
+            O integrare reală ar necesita <code>Fitness REST API + OAuth 2.0</code> (Google Fit)
+            sau o aplicație iOS nativă cu <code>HealthKit</code> (Apple).
+        </div>
+
+        <div id="motionStatus" hidden>
+            <span class="motion-badge">🟢 Senzor activ — detectez pași în timp real</span>
+        </div>
+    </div>
+
+    <!-- ── AWARDS ── -->
+    <div class="awards-section">
+        <div class="awards-header">
+            <div class="card-title" style="margin:0;font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:9px;">
+                <span>🏆</span> Insigne &amp; Premii
+            </div>
+            <span class="awards-count" id="awardsCount">0 / 10 obținute</span>
+        </div>
+        <div class="badges-grid" id="badgesGrid">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+</main>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+     ══════════════════════════════════════════ -->
+<script>
+/* ================================================================
+   STATE MANAGEMENT
+   All data persisted in localStorage under two keys:
+   - vitalis_activity   : cumulative / persistent stats
+   - vitalis_day_YYYY-MM-DD : per-day stats (auto-isolated by date)
+   ================================================================ */
+
+const STORE_BASE = 'vitalis_activity';
+const STORE_DAY  = () => 'vitalis_day_' + new Date().toISOString().split('T')[0];
+
+function loadState() {
+    const b = JSON.parse(localStorage.getItem(STORE_BASE) || '{}');
+    const d = JSON.parse(localStorage.getItem(STORE_DAY()) || '{}');
+    return {
+        // ── Persistent (survives day reset) ──
+        goalSteps:    b.goalSteps    ?? 10000,
+        goalCal:      b.goalCal      ?? 500,
+        weight:       b.weight       ?? 70,
+        badges:       b.badges       ?? [],        // earned badge IDs
+        streak:       b.streak       ?? 0,
+        lastGoalDate: b.lastGoalDate ?? null,
+        totalSteps:   b.totalSteps   ?? 0,
+        totalCal:     b.totalCal     ?? 0,
+        totalGoalDays:b.totalGoalDays?? 0,
+        swimMin:      b.swimMin      ?? 0,
+        cycleMin:     b.cycleMin     ?? 0,
+        runMin:       b.runMin       ?? 0,
+        earlyBird:    b.earlyBird    ?? false,
+        // ── Today only ──
+        steps:      d.steps      ?? 0,
+        cal:        d.cal        ?? 0,
+        activeMin:  d.activeMin  ?? 0,
+        acts:       d.acts       ?? [],   // {type,emoji,dur,cal,time}
+        goalHit:    d.goalHit    ?? false,
+    };
+}
+
+function saveState() {
+    localStorage.setItem(STORE_BASE, JSON.stringify({
+        goalSteps: S.goalSteps, goalCal: S.goalCal, weight: S.weight,
+        badges: S.badges, streak: S.streak, lastGoalDate: S.lastGoalDate,
+        totalSteps: S.totalSteps, totalCal: S.totalCal, totalGoalDays: S.totalGoalDays,
+        swimMin: S.swimMin, cycleMin: S.cycleMin, runMin: S.runMin, earlyBird: S.earlyBird,
+    }));
+    localStorage.setItem(STORE_DAY(), JSON.stringify({
+        steps: S.steps, cal: S.cal, activeMin: S.activeMin,
+        acts: S.acts, goalHit: S.goalHit,
+    }));
+}
+
+let S = loadState();
+
+/* ================================================================
+   BADGE DEFINITIONS
+   check(state) returns true when the badge should be awarded.
+   ================================================================ */
+const BADGES = [
+    { id:'first_win',  icon:'🏆', name:'Prima victorie',   desc:'Obiectiv zilnic atins pentru prima dată!',             check: s => s.totalGoalDays >= 1 },
+    { id:'streak_3',   icon:'🔥', name:'Torent de foc',    desc:'3 zile consecutive cu obiectiv atins',                 check: s => s.streak >= 3 },
+    { id:'streak_7',   icon:'⚡', name:'Săptămâna activă', desc:'7 zile consecutive cu obiectiv atins!',                check: s => s.streak >= 7 },
+    { id:'steps_50k',  icon:'👟', name:'Maratonist',       desc:'50.000 pași totali înregistrați',                      check: s => s.totalSteps >= 50000 },
+    { id:'cal_5k',     icon:'💥', name:'Incendiator',      desc:'5.000 calorii arse în total',                          check: s => s.totalCal >= 5000 },
+    { id:'early_bird', icon:'🌅', name:'Dimineața devreme',desc:'Activitate înregistrată înainte de ora 8:00',          check: s => s.earlyBird },
+    { id:'swimmer',    icon:'🏊', name:'Delfin',           desc:'30+ minute de înot înregistrate',                      check: s => s.swimMin >= 30 },
+    { id:'cyclist',    icon:'🚴', name:'Ciclist',          desc:'30+ minute de ciclism înregistrate',                   check: s => s.cycleMin >= 30 },
+    { id:'runner',     icon:'🏃', name:'Alergător',        desc:'30+ minute de alergare înregistrate',                  check: s => s.runMin >= 30 },
+    { id:'ovr50',      icon:'🌟', name:'Super Erou',       desc:'Depășit obiectivul de pași cu 50% sau mai mult',       check: s => s.goalSteps > 0 && s.steps >= s.goalSteps * 1.5 },
+];
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+
+// MET-based calorie formula: kcal = MET × kg × hours
+function calcCal(met, durMin, kg) {
+    return Math.round(met * kg * (durMin / 60));
+}
+
+// Step → distance conversion (average step length 0.75 m)
+const STEP_M = 0.75;
+function stepsDist(steps) {
+    const m = steps * STEP_M;
+    return m >= 1000
+        ? { val: (m / 1000).toFixed(2), unit: 'km' }
+        : { val: Math.round(m), unit: 'm' };
+}
+
+function cap(str) { return str ? str[0].toUpperCase() + str.slice(1) : str; }
+function pct(val, max) { return max > 0 ? Math.min(100, (val / max) * 100) : 0; }
+
+/* ================================================================
+   RENDER — updates every visible element from state S
+   ================================================================ */
+function render() {
+    const stepPct = pct(S.steps, S.goalSteps);
+    const calPct  = pct(S.cal,   S.goalCal);
+
+    // ── SVG rings ──
+    // Outer (calories): circumference=817 (2π×130), dashoffset=circ×(1−progress)
+    // Inner (steps):    circumference=628 (2π×100)
+    document.getElementById('ringCal').style.strokeDashoffset  = 817 * (1 - calPct  / 100);
+    document.getElementById('ringStep').style.strokeDashoffset = 628 * (1 - stepPct / 100);
+
+    // ── Ring center ──
+    document.getElementById('cVal').textContent = S.steps.toLocaleString('ro-RO');
+    document.getElementById('cPct').textContent = Math.round(stepPct) + '% din obiectiv';
+
+    // ── Ring info panel ──
+    document.getElementById('infoCal').textContent     = S.cal.toLocaleString('ro-RO');
+    document.getElementById('infoCalGoal').textContent = S.goalCal.toLocaleString('ro-RO');
+    document.getElementById('infoStep').textContent    = S.steps.toLocaleString('ro-RO');
+    document.getElementById('infoStepGoal').textContent= S.goalSteps.toLocaleString('ro-RO');
+    document.getElementById('pctCal').textContent      = Math.round(calPct) + '%';
+    document.getElementById('pctStep').textContent     = Math.round(stepPct) + '%';
+    document.getElementById('barCal').style.width      = calPct + '%';
+    document.getElementById('barStep').style.width     = stepPct + '%';
+
+    // ── Stat cards ──
+    const d = stepsDist(S.steps);
+    document.getElementById('sSteps').innerHTML    = S.steps.toLocaleString('ro-RO') + ' <span class="stat-unit">pași</span>';
+    document.getElementById('sDist').innerHTML     = d.val + ' <span class="stat-unit">' + d.unit + '</span>';
+    document.getElementById('sCal').innerHTML      = S.cal.toLocaleString('ro-RO') + ' <span class="stat-unit">kcal</span>';
+    document.getElementById('sMins').innerHTML     = S.activeMin + ' <span class="stat-unit">min</span>';
+    document.getElementById('sStepsPct').textContent = Math.round(stepPct) + '% din obiectiv (' + S.goalSteps.toLocaleString('ro-RO') + ' pași)';
+    document.getElementById('sCalPct').textContent   = Math.round(calPct)  + '% din obiectiv (' + S.goalCal + ' kcal)';
+    document.getElementById('sMinsDetail').textContent = S.acts.length
+        ? S.acts.slice(-3).map(a => a.emoji + ' ' + a.dur + 'min').join(' · ')
+        : 'Nicio activitate înregistrată';
+
+    // ── Goal inputs ──
+    document.getElementById('goalStepsIn').value = S.goalSteps;
+    document.getElementById('goalCalIn').value   = S.goalCal;
+    document.getElementById('actWeight').value   = S.weight;
+
+    // ── Streak badge ──
+    const sb = document.getElementById('streakBadge');
+    sb.hidden = S.streak < 2;
+    document.getElementById('streakCount').textContent = S.streak;
+
+    // ── Ring pulse when goal reached ──
+    document.getElementById('ringContainer').classList.toggle('goal-reached', stepPct >= 100);
+
+    renderActList();
+    renderBadges();
+}
+
+/* ── Activity list ── */
+function renderActList() {
+    const ul = document.getElementById('actList');
+    if (!S.acts.length) {
+        ul.innerHTML = '<li class="empty-log">Nu ai înregistrat activități azi.<br>Adaugă prima ta activitate! 💪</li>';
+        return;
+    }
+    ul.innerHTML = S.acts.map((a, i) => `
+        <li class="act-item">
+            <span class="act-emoji">${a.emoji}</span>
+            <div class="act-info">
+                <div class="act-name">${cap(a.type)}</div>
+                <div class="act-meta">${a.dur} min · ${a.time}</div>
+            </div>
+            <span class="act-cal">+${a.cal} kcal</span>
+            <button class="act-del" onclick="delAct(${i})" title="Șterge">✕</button>
+        </li>`).join('');
+}
+
+/* ── Badge grid ── */
+let newBadgeIds = new Set();
+
+function renderBadges() {
+    const earned = new Set(S.badges);
+    document.getElementById('badgesGrid').innerHTML = BADGES.map(b => {
+        const ok  = earned.has(b.id);
+        const isN = newBadgeIds.has(b.id);
+        return `<div class="badge-card ${ok ? 'earned' : 'locked'}${isN ? ' animate-in' : ''}">
+            ${isN ? '<span class="badge-new-tag">Nou!</span>' : ''}
+            <span class="badge-emoji">${b.icon}</span>
+            <div class="badge-name">${b.name}</div>
+            <div class="badge-desc">${b.desc}</div>
+        </div>`;
+    }).join('');
+    const earnedN = BADGES.filter(b => earned.has(b.id)).length;
+    document.getElementById('awardsCount').textContent = earnedN + ' / ' + BADGES.length + ' obținute';
+}
+
+/* ================================================================
+   BADGE CHECKING
+   ================================================================ */
+function checkBadges() {
+    const earned = new Set(S.badges);
+    const fresh  = [];
+    for (const b of BADGES) {
+        if (!earned.has(b.id) && b.check(S)) {
+            earned.add(b.id);
+            fresh.push(b);
+        }
+    }
+    if (!fresh.length) return;
+    S.badges      = [...earned];
+    newBadgeIds   = new Set(fresh.map(b => b.id));
+    saveState();
+    showToast('🏅 Insignă nouă: ' + fresh[0].name + '!');
+    renderBadges();
+    setTimeout(() => { newBadgeIds = new Set(); renderBadges(); }, 3500);
+}
+
+/* ================================================================
+   GOAL ACHIEVEMENT (step goal)
+   ================================================================ */
+function checkGoal() {
+    if (S.goalHit || S.steps < S.goalSteps || S.goalSteps <= 0) return;
+    S.goalHit = true;
+
+    const today = new Date().toISOString().split('T')[0];
+    if (S.lastGoalDate !== today) {
+        const yday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+        S.streak       = S.lastGoalDate === yday ? S.streak + 1 : 1;
+        S.lastGoalDate = today;
+        S.totalGoalDays++;
+    }
+    saveState();
+    launchConfetti();
+    showToast('🎉 Felicitări! Ai atins obiectivul de ' + S.goalSteps.toLocaleString('ro-RO') + ' pași!');
+    checkBadges();
+}
+
+/* ================================================================
+   STEP FUNCTIONS
+   ================================================================ */
+function addSteps(n) {
+    S.steps      += n;
+    S.totalSteps += n;
+    saveState();
+    render();
+    checkGoal();
+    checkBadges();
+}
+
+function delAct(idx) {
+    const a = S.acts[idx];
+    if (!a) return;
+    S.cal       -= a.cal;
+    S.activeMin -= a.dur;
+    S.totalCal  -= a.cal;
+    if (a.type === 'inot')    S.swimMin  -= a.dur;
+    if (a.type === 'ciclism') S.cycleMin -= a.dur;
+    if (a.type === 'alergare')S.runMin   -= a.dur;
+    S.acts.splice(idx, 1);
+    saveState();
+    render();
+}
+
+/* ================================================================
+   TOAST
+   ================================================================ */
+let _toastTmr = null;
+function showToast(msg, icon) {
+    document.getElementById('toast-msg').textContent  = msg;
+    document.getElementById('toast-icon').textContent = icon || '🎉';
+    const el = document.getElementById('toast');
+    el.classList.add('show');
+    if (_toastTmr) clearTimeout(_toastTmr);
+    _toastTmr = setTimeout(() => el.classList.remove('show'), 4200);
+}
+
+/* ================================================================
+   CONFETTI — canvas-based particle animation
+   ================================================================ */
+const cCanvas = document.getElementById('confetti-canvas');
+const cCtx    = cCanvas.getContext('2d');
+let   cRun    = false;
+let   cParts  = [];
+
+function launchConfetti() {
+    if (cRun) return;
+    cRun           = true;
+    cCanvas.width  = window.innerWidth;
+    cCanvas.height = window.innerHeight;
+    cCanvas.style.display = 'block';
+
+    const cols = ['#a78bfa','#7c3aed','#06b6d4','#27ae60','#f59e0b','#ef4444','#ec4899','#34d399'];
+    cParts = Array.from({ length: 180 }, () => ({
+        x:  Math.random() * cCanvas.width,
+        y:  -(Math.random() * 200 + 10),
+        vx: (Math.random() - .5) * 6,
+        vy: Math.random() * 4 + 2,
+        w:  Math.random() * 10 + 5,
+        h:  Math.random() * 6  + 3,
+        rot:  Math.random() * 360,
+        rotV: (Math.random() - .5) * 8,
+        g:    .05 + Math.random() * .04,
+        col:  cols[Math.floor(Math.random() * cols.length)],
+    }));
+
+    animConf();
+    setTimeout(stopConf, 5000);
+}
+
+function animConf() {
+    if (!cRun) return;
+    cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+    cParts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += p.g;
+        p.rot += p.rotV; p.vx *= .99;
+        const fade = p.y > cCanvas.height * .7
+            ? Math.max(0, 1 - (p.y - cCanvas.height * .7) / (cCanvas.height * .3)) : 1;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot * Math.PI / 180);
+        cCtx.fillStyle = p.col;
+        cCtx.globalAlpha = fade;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+    });
+    cParts = cParts.filter(p => p.y < cCanvas.height + 60);
+    if (cParts.length) requestAnimationFrame(animConf);
+    else stopConf();
+}
+
+function stopConf() {
+    cRun = false;
+    cCanvas.style.display = 'none';
+    cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+}
+
+/* ================================================================
+   DEVICE MOTION — Accelerometer-based step detection
+   Works on mobile browsers. iOS 13+ needs explicit permission.
+
+   Algorithm:
+   1. Compute magnitude of acceleration vector each event
+   2. Low-pass filter to track baseline (gravity)
+   3. High-pass: spike in (magnitude − baseline) → step candidate
+   4. Cooldown of 350 ms prevents counting double-peaks per step
+   ================================================================ */
+let motionOn   = false;
+let baseMag    = 10;      // ~1g in m/s²
+const THRESH   = 2.2;    // delta above baseline to count a step
+const COOL     = 350;    // ms minimum between steps
+let   lastStep = 0;
+
+function onMotion(evt) {
+    const a = evt.accelerationIncludingGravity;
+    if (!a || a.x == null) return;
+    const mag   = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+    baseMag     = baseMag * .9 + mag * .1;   // low-pass (tracks gravity)
+    const delta = Math.abs(mag - baseMag);
+    const now   = Date.now();
+    if (delta > THRESH && now - lastStep > COOL) {
+        lastStep = now;
+        addSteps(1);
+    }
+}
+
+async function startMotion() {
+    // iOS 13+ requires user-gesture permission
+    if (typeof DeviceMotionEvent !== 'undefined' &&
+        typeof DeviceMotionEvent.requestPermission === 'function') {
+        try {
+            const res = await DeviceMotionEvent.requestPermission();
+            if (res !== 'granted') {
+                showToast('⚠️ Permisiunea pentru senzori a fost refuzată.', '⚠️');
+                return false;
+            }
+        } catch (e) {
+            showToast('⚠️ ' + e.message, '⚠️');
+            return false;
+        }
+    }
+    if (!('DeviceMotionEvent' in window)) return false;
+    window.addEventListener('devicemotion', onMotion);
+    motionOn = true;
+    document.getElementById('motionStatus').hidden = false;
+    return true;
+}
+
+function stopMotion() {
+    window.removeEventListener('devicemotion', onMotion);
+    motionOn = false;
+    document.getElementById('motionStatus').hidden = true;
+}
+
+/* ================================================================
+   LIVE PREVIEWS
+   ================================================================ */
+function updateCalPreview() {
+    const sel = document.getElementById('actType');
+    const dur = parseFloat(document.getElementById('actDur').value);
+    const w   = parseFloat(document.getElementById('actWeight').value) || S.weight;
+    const pre = document.getElementById('calPreview');
+    if (!sel.value || !dur || dur <= 0) { pre.classList.add('hidden'); return; }
+    const met = parseFloat(sel.selectedOptions[0].dataset.met);
+    document.getElementById('calPreviewVal').textContent = calcCal(met, dur, w);
+    pre.classList.remove('hidden');
+}
+
+function updateDistPreview() {
+    const n = parseInt(document.getElementById('manualSteps').value) || 0;
+    const el = document.getElementById('distPreview');
+    if (n > 0) {
+        const d = stepsDist(n);
+        el.textContent = '→ Distanță estimată: ' + d.val + ' ' + d.unit;
+    } else el.textContent = '';
+}
+
+/* ================================================================
+   EVENT LISTENERS
+   ================================================================ */
+
+// Live calorie preview inputs
+['actType','actDur','actWeight'].forEach(id =>
+    document.getElementById(id).addEventListener('input', updateCalPreview));
+document.getElementById('actType').addEventListener('change', updateCalPreview);
+
+// Manual steps preview
+document.getElementById('manualSteps').addEventListener('input', updateDistPreview);
+
+// Add activity
+document.getElementById('btnAddAct').addEventListener('click', () => {
+    const sel = document.getElementById('actType');
+    const dur = parseFloat(document.getElementById('actDur').value);
+    const w   = parseFloat(document.getElementById('actWeight').value) || S.weight;
+
+    if (!sel.value) { showToast('⚠️ Selectează tipul de activitate.', '⚠️'); return; }
+    if (!dur || dur <= 0 || dur > 480) { showToast('⚠️ Durată invalidă (1–480 min).', '⚠️'); return; }
+
+    const opt   = sel.selectedOptions[0];
+    const met   = parseFloat(opt.dataset.met);
+    const emoji = opt.dataset.emoji || '🏃';
+    const cal   = calcCal(met, dur, w);
+    const type  = sel.value;
+    const label = opt.text;
+    const time  = new Date().toLocaleTimeString('ro-RO', { hour:'2-digit', minute:'2-digit' });
+
+    if (new Date().getHours() < 8) S.earlyBird = true;
+    if (type === 'inot')     S.swimMin  += dur;
+    if (type === 'ciclism')  S.cycleMin += dur;
+    if (type === 'alergare') S.runMin   += dur;
+
+    S.acts.push({ type, emoji, dur, cal, time });
+    S.cal       += cal;
+    S.totalCal  += cal;
+    S.activeMin += dur;
+    S.weight     = w;
+
+    saveState();
+    render();
+
+    // Reset form
+    sel.value = '';
+    document.getElementById('actDur').value = '';
+    document.getElementById('calPreview').classList.add('hidden');
+
+    showToast('✅ ' + label + ' — +' + cal + ' kcal adăugate!', '✅');
+    checkBadges();
+});
+
+// Save goals
+document.getElementById('btnSaveGoals').addEventListener('click', () => {
+    const gs = parseInt(document.getElementById('goalStepsIn').value);
+    const gc = parseInt(document.getElementById('goalCalIn').value);
+    if (!gs || gs < 100)  { showToast('⚠️ Minim 100 pași ca obiectiv.', '⚠️'); return; }
+    if (!gc || gc < 50)   { showToast('⚠️ Minim 50 kcal ca obiectiv.', '⚠️'); return; }
+    S.goalSteps = gs;
+    S.goalCal   = gc;
+    S.goalHit   = S.steps >= gs;
+    saveState();
+    render();
+    showToast('✅ Obiective salvate!', '✅');
+});
+
+// Add manual steps
+document.getElementById('btnAddSteps').addEventListener('click', () => {
+    const n = parseInt(document.getElementById('manualSteps').value);
+    if (!n || n <= 0 || n > 100000) { showToast('⚠️ Număr de pași invalid.', '⚠️'); return; }
+    addSteps(n);
+    document.getElementById('manualSteps').value = '';
+    document.getElementById('distPreview').textContent = '';
+    showToast('✅ +' + n.toLocaleString('ro-RO') + ' pași adăugați!', '✅');
+});
+
+document.getElementById('manualSteps').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('btnAddSteps').click();
+});
+
+// Reset today
+document.getElementById('btnResetDay').addEventListener('click', () => {
+    if (!confirm('Ești sigur că vrei să resetezi datele de azi?')) return;
+    S.totalSteps -= S.steps;
+    S.totalCal   -= S.cal;
+    S.steps    = 0; S.cal = 0; S.activeMin = 0;
+    S.acts     = []; S.goalHit = false;
+    saveState(); render();
+    showToast('🔄 Datele zilei au fost resetate.', '🔄');
+});
+
+// Connect sensor button
+document.getElementById('btnConnect').addEventListener('click', async () => {
+    const btn = document.getElementById('btnConnect');
+    const st  = document.getElementById('connectStatus');
+    const tx  = document.getElementById('connectTxt');
+
+    if (motionOn) {
+        stopMotion();
+        st.className = 'connect-status cs-off';
+        tx.textContent = 'Neconectat';
+        btn.textContent = '📡 Activează senzorul de mișcare';
+        showToast('📴 Senzor deconectat.', '📴');
+        return;
+    }
+
+    const ok = await startMotion();
+    if (ok) {
+        st.className   = 'connect-status cs-on';
+        tx.textContent = 'Senzor activ — detectez pași';
+        btn.textContent = '📴 Deconectează senzorul';
+        showToast('✅ Senzor activat! Mișcă-te pentru a număra pași automat.', '✅');
+    } else {
+        st.className   = 'connect-status cs-off';
+        tx.textContent = 'Senzor indisponibil pe acest dispozitiv';
+        document.getElementById('connectNote').innerHTML =
+            '<strong>ℹ️ Indisponibil pe desktop:</strong> <code>DeviceMotionEvent</code> nu este ' +
+            'suportat pe computere. Pe un telefon mobil (Android sau iOS 13+) ar funcționa automat. ' +
+            'Poți introduce pașii manual în secțiunea de mai sus.<br><br>' +
+            '<strong>Integrare reală Google Fit:</strong> <code>Fitness REST API</code> + ' +
+            '<code>OAuth 2.0</code> pe server, nu în front-end.';
+        showToast('ℹ️ Senzor indisponibil. Introdu pașii manual mai jos.', 'ℹ️');
+    }
+});
+
+// Simulate fitness data
+document.getElementById('btnSim').addEventListener('click', () => {
+    const simSteps = Math.floor(Math.random() * 6000) + 3000;
+    const simActs  = [
+        { type:'mers',     emoji:'🚶', dur:30, met:3.5 },
+        { type:'alergare', emoji:'🏃', dur:20, met:9.8 },
+    ];
+    const now = new Date().toLocaleTimeString('ro-RO', { hour:'2-digit', minute:'2-digit' });
+    simActs.forEach(a => {
+        const cal = calcCal(a.met, a.dur, S.weight);
+        S.acts.push({ ...a, cal, time: now });
+        S.cal      += cal; S.totalCal  += cal;
+        S.activeMin += a.dur;
+        if (a.type === 'alergare') S.runMin += a.dur;
+    });
+    S.steps      += simSteps;
+    S.totalSteps += simSteps;
+
+    const st = document.getElementById('connectStatus');
+    st.className = 'connect-status cs-on';
+    document.getElementById('connectTxt').textContent = 'Conectat (date simulate)';
+
+    saveState(); render(); checkGoal(); checkBadges();
+    showToast('🎲 Simulare: +' + simSteps.toLocaleString('ro-RO') + ' pași + 2 activități!', '🎲');
+});
+
+// Theme toggle — sync icon with current theme
+document.getElementById('themeToggle').addEventListener('click', () => {
+    setTimeout(() => {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.getElementById('themeToggle').textContent = dark ? '☀️' : '🌙';
+    }, 50);
+});
+
+// Logout
+document.getElementById('logoutBtn').addEventListener('click', e => {
+    e.preventDefault();
+    localStorage.removeItem('vitalis_token');
+    localStorage.removeItem('vitalis_user');
+    window.location.href = 'login.html';
+});
+
+/* ================================================================
+   INIT
+   ================================================================ */
+(function init() {
+    // Date badge
+    const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+    document.getElementById('dateBadge').textContent =
+        new Date().toLocaleDateString('ro-RO', opts);
+
+    // Sync theme icon
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.getElementById('themeToggle').textContent = dark ? '☀️' : '🌙';
+
+    // Restore weight in form
+    document.getElementById('actWeight').value = S.weight;
+
+    // Initial render
+    render();
+    checkBadges();
+})();
+</script>
+</body>
+</html>
