@@ -1,0 +1,45 @@
+flowchart TB
+    subgraph BROWSER["Stratul de Prezentare - Browser"]
+        direction TB
+        P1["HTML5 + Tailwind CSS"]
+        P2["JavaScript Vanilla - fetch API"]
+        P3["shared.js - authGuard, logout, toast"]
+        P4["Chart.js - grafice progres"]
+    end
+
+    subgraph SERVER["Stratul de Logica de Afaceri - Node.js / Express"]
+        direction TB
+        M1["Middleware Global - helmet, cors, rate-limit"]
+        M2["autentificat - JWT verify"]
+        M3["esteAdmin - rol ADMIN"]
+        M4["express-validator / sanitize-html"]
+        subgraph ROUTES["Endpoint-uri REST API"]
+            R1["api/auth - inregistrare, login"]
+            R2["api/food-journal - jurnal alimentar"]
+            R3["api/forum - postari, comentarii"]
+            R4["api/ai/chat - asistent AI"]
+            R5["api/medical - programari, vitale"]
+            R6["api/admin - panou admin"]
+        end
+        EXT["OpenAI API - gpt-4o-mini"]
+    end
+
+    subgraph DB["Stratul de Persistenta - PostgreSQL"]
+        direction TB
+        D1["users, physical_profiles, goals, audit_logs"]
+        D2["food_entries, activity_logs, progress_logs"]
+        D3["forum_posts, forum_comments, forum_categories"]
+        D4["appointments, doctors, medical_records"]
+        D5["pg.Pool - max 10 conexiuni, timeout 5s"]
+    end
+
+    BROWSER -- "HTTP/JSON - Bearer JWT" --> SERVER
+    SERVER -- "JSON response" --> BROWSER
+    M1 --> M2 --> M4 --> ROUTES
+    M2 --> M3 --> R6
+    R4 -- "HTTPS REST" --> EXT
+    ROUTES -- "SQL parametrizat" --> D5
+    D5 --> D1
+    D5 --> D2
+    D5 --> D3
+    D5 --> D4

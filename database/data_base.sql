@@ -347,7 +347,7 @@ CREATE TABLE IF NOT EXISTS goals (
                      CHECK (type IN (
                          'GREUTATE_TINTA','PASI_ZILNICI',
                          'CALORII_ZILNICE','ZILE_FARA_FUMAT',
-                         'ZILE_FARA_ALCOOL','APА_ZILNICA',
+                         'ZILE_FARA_ALCOOL','APA_ZILNICA',
                          'ORE_SOMN','CUSTOM')),
     target_value DECIMAL(10,2) NOT NULL,
     unit         VARCHAR(20),
@@ -546,6 +546,7 @@ CREATE TABLE IF NOT EXISTS forum_posts (
     comments_count INTEGER     NOT NULL DEFAULT 0,
     reports_count  INTEGER     NOT NULL DEFAULT 0,
     saves_count    INTEGER     NOT NULL DEFAULT 0,
+    attachments   JSONB,                                  -- array url-uri fișiere atașate
     status        VARCHAR(15)  NOT NULL DEFAULT 'ACTIV'
                       CHECK (status IN ('ACTIV','RAPORTAT','ASCUNS','STERS')),
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
@@ -557,6 +558,8 @@ CREATE INDEX IF NOT EXISTS idx_posts_user     ON forum_posts(user_id);
 CREATE INDEX IF NOT EXISTS idx_posts_category ON forum_posts(category_id);
 CREATE INDEX IF NOT EXISTS idx_posts_fts      ON forum_posts
     USING gin(to_tsvector('romanian', title || ' ' || content));
+-- pentru baze de date deja create: adaugă coloana lipsă (no-op dacă există deja)
+ALTER TABLE forum_posts ADD COLUMN IF NOT EXISTS attachments JSONB;
 
 -- Post ↔ Tag (many-to-many)
 CREATE TABLE IF NOT EXISTS forum_post_tags (
@@ -757,6 +760,48 @@ CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at DESC);
 
 
 -- ================================================================
+--  BLOC 12 — CHAT (conversații private și grupuri)
+-- ================================================================
+
+CREATE TABLE IF NOT EXISTS conversations (
+    id          SERIAL      PRIMARY KEY,
+    type        VARCHAR(10) NOT NULL DEFAULT 'direct'
+                    CHECK (type IN ('direct','group')),
+    name        VARCHAR(100),          -- doar pentru grupuri
+    avatar      VARCHAR(300),
+    created_by  INTEGER     REFERENCES users(id) ON DELETE SET NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_conv_type ON conversations(type);
+
+CREATE TABLE IF NOT EXISTS conversation_members (
+    id              SERIAL      PRIMARY KEY,
+    conversation_id INTEGER     NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    user_id         INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role            VARCHAR(10) NOT NULL DEFAULT 'member'
+                        CHECK (role IN ('admin','member')),
+    last_read_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    joined_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (conversation_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_conv_members_conv ON conversation_members(conversation_id);
+CREATE INDEX IF NOT EXISTS idx_conv_members_user ON conversation_members(user_id);
+
+CREATE TABLE IF NOT EXISTS messages (
+    id              SERIAL      PRIMARY KEY,
+    conversation_id INTEGER     NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    user_id         INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    content         TEXT        NOT NULL,
+    attachment_url  VARCHAR(500),
+    attachment_name VARCHAR(255),
+    attachment_type VARCHAR(100),
+    deleted_at      TIMESTAMPTZ,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages(conversation_id, created_at);
+
+
+-- ================================================================
 --  DATE INIȚIALE (SEED)
 -- ================================================================
 
@@ -790,10 +835,10 @@ INSERT INTO achievements (slug, title, description, category) VALUES
     ('somn_regulat',          'Somn regulat',           'Ai dormit 7-9h timp de 5 zile consecutiv.',  'GENERAL')
 ON CONFLICT (slug) DO NOTHING;
 
--- Admin demo (parola: Admin1234! — de înlocuit cu hash real)
+-- Admin demo (parola: Admin1234!)
 INSERT INTO users (full_name, email, password_hash, role, is_verified) VALUES
-    ('Admin VitalisAI', 'admin@vitalisai.ro',
-     '$2a$12$KUdDNMjuKRQMwLnP5PuuIOZBNkwLFzaLsQLn4nFMqCBDlJmFMJMne',
+    ('Alexia Petrache', 'admin@vitalisai.ro',
+     '$2b$12$FwV8RAGguZBIobMfDHFhVONvYVWXm6N0Uc6mzOuaY9qUaIKzg3sEq',
      'ADMIN', TRUE)
 ON CONFLICT (email) DO NOTHING;
 

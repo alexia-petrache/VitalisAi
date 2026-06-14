@@ -1,0 +1,122 @@
+erDiagram
+    users {
+        serial id PK
+        varchar full_name
+        varchar email
+        varchar password_hash
+        varchar role
+        boolean is_active
+        timestamptz created_at
+    }
+    physical_profiles {
+        serial id PK
+        integer user_id FK
+        decimal height_cm
+        decimal weight_kg
+        varchar activity_level
+        varchar goal
+        decimal bmi
+    }
+    food_entries {
+        serial id PK
+        integer user_id FK
+        date entry_date
+        varchar meal_type
+        varchar food_name
+        numeric calories
+        numeric protein_g
+        numeric carbs_g
+        numeric fat_g
+    }
+    activity_logs {
+        serial id PK
+        integer user_id FK
+        date log_date
+        integer steps
+        integer calories_out
+        varchar exercise_type
+    }
+    goals {
+        serial id PK
+        integer user_id FK
+        varchar type
+        decimal target_value
+        date start_date
+        varchar status
+    }
+    forum_posts {
+        serial id PK
+        integer user_id FK
+        integer category_id FK
+        varchar title
+        text content
+        boolean is_anonymous
+        integer likes_count
+    }
+    forum_comments {
+        serial id PK
+        integer post_id FK
+        integer user_id FK
+        integer parent_id FK
+        text content
+    }
+    appointments {
+        serial id PK
+        integer user_id FK
+        integer doctor_id FK
+        timestamptz scheduled_at
+        varchar type
+        varchar status
+    }
+    doctors {
+        serial id PK
+        varchar full_name
+        varchar speciality
+        varchar city
+        boolean is_available
+    }
+    medical_records {
+        serial id PK
+        integer user_id FK
+        integer doctor_id FK
+        date date
+        varchar type
+        varchar title
+    }
+    audit_logs {
+        serial id PK
+        integer user_id FK
+        varchar action
+        varchar resource
+        timestamptz created_at
+    }
+    ai_consultations {
+        serial id PK
+        integer user_id FK
+        text prompt
+        text response
+        varchar model_used
+        timestamptz created_at
+    }
+    forum_categories {
+        serial id PK
+        varchar slug
+        varchar name
+        varchar color
+    }
+
+    users ||--o| physical_profiles : "1:1"
+    users ||--o{ food_entries : "1:N"
+    users ||--o{ activity_logs : "1:N"
+    users ||--o{ goals : "1:N"
+    users ||--o{ forum_posts : "1:N"
+    users ||--o{ forum_comments : "1:N"
+    users ||--o{ appointments : "1:N"
+    users ||--o{ medical_records : "1:N"
+    users ||--o{ audit_logs : "1:N"
+    users ||--o{ ai_consultations : "1:N"
+    forum_posts ||--o{ forum_comments : "1:N"
+    forum_posts }o--|| forum_categories : "N:1"
+    forum_comments ||--o{ forum_comments : "reply"
+    appointments }o--o| doctors : "N:1"
+    medical_records }o--o| doctors : "N:1"

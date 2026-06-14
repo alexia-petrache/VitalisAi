@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal alimentar · VitalisAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tailwind.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="/js/shared.js"></script>
+    <style>
+        .cal-track { fill: none; stroke: #E7E8DC; }
+        .cal-fill  { fill: none; stroke: #B2C744; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset .5s ease; }
+        .macro-fill { height: 100%; border-radius: 99px; transition: width .4s ease; }
+        .protein-fill { background: #2DA4A8; }
+        .carbs-fill   { background: #C5DC53; }
+        .fat-fill     { background: #E0A93B; }
+        .water-drop { color: #d6d3d1; transition: color .15s; }
+        .water-drop.filled { color: #2DA4A8; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(31,31,31,.4); backdrop-filter: blur(3px); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-overlay.open { display: flex; }
+        .meal-tab { padding: .375rem .875rem; border-radius: .375rem; font-size: .8125rem; border: 1px solid #E7E8DC; background: #fff; color: #494949; cursor: pointer; transition: all .15s; }
+        .meal-tab:hover { background: #F4F2EF; }
+        .meal-tab.active { background: #C5DC53; color: #1F1F1F; border-color: #B2C744; font-weight: 500; }
+        #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; padding: .75rem 1.25rem; border-radius: .625rem; font-size: .875rem; font-weight: 500; background: #1F1F1F; color: #fff; opacity: 0; pointer-events: none; transform: translateY(.5rem); transition: all .25s; box-shadow: 0 10px 30px rgba(31,31,31,.2); }
+        #toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        #toast.success { background: #166534; }
+        #toast.error   { background: #991b1b; }
+    </style>
+</head>
+<body class="font-inter bg-app text-ink min-h-screen">
+
+<!-- TOPNAV (shared) -->
+<div id="vNav"></div>
+
+<main class="max-w-5xl mx-auto px-4 md:px-6 py-7">
+
+    <!-- Date navigation -->
+    <div class="flex items-center justify-center gap-4 mb-6">
+        <button id="prevDay" class="ui-btn-secondary ui-btn-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="text-center min-w-48">
+            <div id="dateBadge" class="text-xs font-semibold text-primary-ink uppercase tracking-wide">Astăzi</div>
+            <div id="dateText" class="text-sm text-dark-gray capitalize">—</div>
+        </div>
+        <button id="nextDay" class="ui-btn-secondary ui-btn-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+    </div>
+
+    <!-- Summary card -->
+    <div class="ui-card p-6 mb-6 flex items-center gap-8 flex-wrap">
+        <div class="relative shrink-0">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="62" class="cal-track" stroke-width="10"/>
+                <circle cx="70" cy="70" r="62" class="cal-fill" id="calRing" stroke-width="10"/>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="calConsumed" class="font-bricolage text-2xl text-ink">0</span>
+                <span class="text-xs text-mid-gray">kcal</span>
+                <span id="calGoalLbl" class="text-xs text-mid-gray">/ 2000</span>
+            </div>
+        </div>
+        <div class="flex-1 min-w-60 flex flex-col gap-3">
+            <div class="flex items-baseline gap-2">
+                <span id="remNumber" class="font-bricolage text-2xl text-primary-ink">2000</span>
+                <span id="remLabel" class="text-sm text-mid-gray">kcal rămase</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-md text-white text-xs font-semibold flex items-center justify-center shrink-0" style="background:#2DA4A8">P</span>
+                <div class="flex-1">
+                    <div class="flex justify-between text-xs text-mid-gray mb-1"><span>Proteine</span><span id="proteinVal">0 / 120g</span></div>
+                    <div class="h-1.5 bg-muddywhite rounded-full overflow-hidden"><div class="protein-fill macro-fill" id="proteinBar" style="width:0%"></div></div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-md text-ink text-xs font-semibold flex items-center justify-center shrink-0" style="background:#C5DC53">C</span>
+                <div class="flex-1">
+                    <div class="flex justify-between text-xs text-mid-gray mb-1"><span>Carbohidrați</span><span id="carbsVal">0 / 250g</span></div>
+                    <div class="h-1.5 bg-muddywhite rounded-full overflow-hidden"><div class="carbs-fill macro-fill" id="carbsBar" style="width:0%"></div></div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="w-6 h-6 rounded-md text-white text-xs font-semibold flex items-center justify-center shrink-0" style="background:#E0A93B">G</span>
+                <div class="flex-1">
+                    <div class="flex justify-between text-xs text-mid-gray mb-1"><span>Grăsimi</span><span id="fatVal">0 / 67g</span></div>
+                    <div class="h-1.5 bg-muddywhite rounded-full overflow-hidden"><div class="fat-fill macro-fill" id="fatBar" style="width:0%"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Meal cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+
+        <div class="ui-card overflow-hidden" data-meal="mic_dejun">
+            <div class="flex items-center gap-3 px-4 py-3 border-b border-line">
+                <span class="w-8 h-8 rounded-md bg-warning-soft text-warning flex items-center justify-center shrink-0">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                </span>
+                <div class="flex-1">
+                    <div class="text-sm font-semibold text-ink">Mic dejun</div>
+                    <div class="text-xs text-mid-gray" id="kcal-mic_dejun">0 kcal</div>
+                </div>
+                <button class="meal-add-btn flex items-center gap-1 text-xs text-primary-ink font-semibold hover:opacity-70 transition-opacity" data-meal="mic_dejun">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Adaugă
+                </button>
+            </div>
+            <div id="entries-mic_dejun" class="divide-y divide-line"></div>
+            <div id="empty-mic_dejun" class="flex flex-col items-center gap-2 py-6 text-line-strong">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <button class="meal-empty-btn text-xs text-mid-gray hover:text-primary-ink transition-colors" data-meal="mic_dejun">Adaugă primul aliment</button>
+            </div>
+        </div>
+
+        <div class="ui-card overflow-hidden" data-meal="pranz">
+            <div class="flex items-center gap-3 px-4 py-3 border-b border-line">
+                <span class="w-8 h-8 rounded-md bg-primary-soft text-primary-ink flex items-center justify-center shrink-0">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+                </span>
+                <div class="flex-1">
+                    <div class="text-sm font-semibold text-ink">Prânz</div>
+                    <div class="text-xs text-mid-gray" id="kcal-pranz">0 kcal</div>
+                </div>
+                <button class="meal-add-btn flex items-center gap-1 text-xs text-primary-ink font-semibold hover:opacity-70 transition-opacity" data-meal="pranz">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Adaugă
+                </button>
+            </div>
+            <div id="entries-pranz" class="divide-y divide-line"></div>
+            <div id="empty-pranz" class="flex flex-col items-center gap-2 py-6 text-line-strong">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <button class="meal-empty-btn text-xs text-mid-gray hover:text-primary-ink transition-colors" data-meal="pranz">Adaugă primul aliment</button>
+            </div>
+        </div>
+
+        <div class="ui-card overflow-hidden" data-meal="cina">
+            <div class="flex items-center gap-3 px-4 py-3 border-b border-line">
+                <span class="w-8 h-8 rounded-md bg-info-soft text-info flex items-center justify-center shrink-0">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V8a7 7 0 0 1 14 0v12"/><path d="M12 8v4"/></svg>
+                </span>
+                <div class="flex-1">
+                    <div class="text-sm font-semibold text-ink">Cină</div>
+                    <div class="text-xs text-mid-gray" id="kcal-cina">0 kcal</div>
+                </div>
+                <button class="meal-add-btn flex items-center gap-1 text-xs text-primary-ink font-semibold hover:opacity-70 transition-opacity" data-meal="cina">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Adaugă
+                </button>
+            </div>
+            <div id="entries-cina" class="divide-y divide-line"></div>
+            <div id="empty-cina" class="flex flex-col items-center gap-2 py-6 text-line-strong">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <button class="meal-empty-btn text-xs text-mid-gray hover:text-primary-ink transition-colors" data-meal="cina">Adaugă primul aliment</button>
+            </div>
+        </div>
+
+        <div class="ui-card overflow-hidden" data-meal="gustare">
+            <div class="flex items-center gap-3 px-4 py-3 border-b border-line">
+                <span class="w-8 h-8 rounded-md bg-danger-soft text-danger flex items-center justify-center shrink-0">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <div class="flex-1">
+                    <div class="text-sm font-semibold text-ink">Gustări</div>
+                    <div class="text-xs text-mid-gray" id="kcal-gustare">0 kcal</div>
+                </div>
+                <button class="meal-add-btn flex items-center gap-1 text-xs text-primary-ink font-semibold hover:opacity-70 transition-opacity" data-meal="gustare">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Adaugă
+                </button>
+            </div>
+            <div id="entries-gustare" class="divide-y divide-line"></div>
+            <div id="empty-gustare" class="flex flex-col items-center gap-2 py-6 text-line-strong">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <button class="meal-empty-btn text-xs text-mid-gray hover:text-primary-ink transition-colors" data-meal="gustare">Adaugă primul aliment</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Water tracker -->
+    <div class="ui-card p-5">
+        <div class="flex items-center gap-3 mb-4">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2DA4A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            <span class="text-sm font-semibold text-ink">Hidratare</span>
+            <span id="waterTotal" class="ml-auto text-sm text-mid-gray">0 / 2000 ml</span>
+        </div>
+        <div class="flex items-center gap-2" id="waterDrops"></div>
+    </div>
+
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="ui-card shadow-lg w-full max-w-md">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-line">
+            <h2 id="modalTitle" class="font-bricolage text-base text-ink">Adaugă aliment</h2>
+            <button id="modalClose" class="ui-btn-ghost ui-btn-icon h-7 w-7">✕</button>
+        </div>
+        <form id="entryForm" novalidate class="p-6 flex flex-col gap-4">
+            <div>
+                <label class="ui-label">Masă</label>
+                <div class="flex gap-1.5 flex-wrap" id="mealTabs">
+                    <button type="button" class="meal-tab" data-val="mic_dejun">Mic dejun</button>
+                    <button type="button" class="meal-tab" data-val="pranz">Prânz</button>
+                    <button type="button" class="meal-tab" data-val="cina">Cină</button>
+                    <button type="button" class="meal-tab" data-val="gustare">Gustări</button>
+                </div>
+                <input type="hidden" id="fMealType">
+            </div>
+            <div>
+                <label class="ui-label" for="fFoodName">Aliment</label>
+                <input type="text" id="fFoodName" placeholder="ex: Piept de pui, Orez fiert…" maxlength="200" autocomplete="off" class="ui-input">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="ui-label" for="fQuantity">Cantitate</label>
+                    <input type="number" id="fQuantity" min="0" step="0.1" placeholder="ex: 100" class="ui-input">
+                </div>
+                <div>
+                    <label class="ui-label" for="fUnit">Unitate</label>
+                    <select id="fUnit" data-ui class="ui-input">
+                        <option value="g">g (grame)</option>
+                        <option value="ml">ml</option>
+                        <option value="buc">buc</option>
+                        <option value="portie">porție</option>
+                        <option value="lingura">lingură</option>
+                        <option value="cana">cană</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="ui-label" for="fCalories">Calorii (kcal)</label>
+                    <input type="number" id="fCalories" min="0" step="0.1" placeholder="0" class="ui-input">
+                </div>
+                <div>
+                    <label class="ui-label" for="fProtein">Proteine (g)</label>
+                    <input type="number" id="fProtein" min="0" step="0.1" placeholder="0" class="ui-input">
+                </div>
+                <div>
+                    <label class="ui-label" for="fCarbs">Carbohidrați (g)</label>
+                    <input type="number" id="fCarbs" min="0" step="0.1" placeholder="0" class="ui-input">
+                </div>
+                <div>
+                    <label class="ui-label" for="fFat">Grăsimi (g)</label>
+                    <input type="number" id="fFat" min="0" step="0.1" placeholder="0" class="ui-input">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-line">
+                <button type="button" id="btnCancel" class="ui-btn-secondary">Anulează</button>
+                <button type="submit" id="btnSave" class="ui-btn-primary">Adaugă</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- STATISTICI OBIECTIV -->
+<div class="max-w-5xl mx-auto px-4 md:px-6 mt-10 pb-12">
+    <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="font-bricolage text-xl text-ink">Statistici obiectiv caloric</h2>
+            <p class="text-sm text-mid-gray mt-0.5">Urmărește zilele în care ți-ai îndeplinit obiectivul</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="setStatsPeriod(30)" id="sp30" class="ui-btn-primary ui-btn-sm">30 zile</button>
+            <button onclick="setStatsPeriod(60)" id="sp60" class="ui-btn-secondary ui-btn-sm">60 zile</button>
+            <button onclick="setStatsPeriod(90)" id="sp90" class="ui-btn-secondary ui-btn-sm">90 zile</button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5" id="statsCards">
+        <div class="ui-card p-4 text-center">
+            <div class="font-bricolage text-2xl text-primary-ink" id="sc-met">—</div>
+            <div class="text-xs text-mid-gray mt-1">Zile obiectiv atins</div>
+        </div>
+        <div class="ui-card p-4 text-center">
+            <div class="font-bricolage text-2xl text-danger" id="sc-missed">—</div>
+            <div class="text-xs text-mid-gray mt-1">Zile ratat</div>
+        </div>
+        <div class="ui-card p-4 text-center">
+            <div class="font-bricolage text-2xl text-ink" id="sc-logged">—</div>
+            <div class="text-xs text-mid-gray mt-1">Zile înregistrate</div>
+        </div>
+        <div class="ui-card p-4 text-center">
+            <div class="font-bricolage text-2xl text-warning" id="sc-streak">—</div>
+            <div class="text-xs text-mid-gray mt-1">Streak actual (zile)</div>
+        </div>
+    </div>
+
+    <div class="ui-card p-5 mb-5">
+        <div class="flex items-center gap-4 mb-4 text-xs text-mid-gray flex-wrap">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-primary-dark inline-block"></span>Obiectiv atins (±15%)</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#f87171"></span>Ratat / depășit</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-muddywhite border border-line inline-block"></span>Fără înregistrări</span>
+        </div>
+        <div id="calendarGrid" class="flex flex-wrap gap-1.5"></div>
+    </div>
+
+    <div class="ui-card p-5">
+        <div class="text-sm font-semibold text-ink mb-4">Calorii zilnice vs. obiectiv</div>
+        <div style="position:relative;height:180px" id="statsChartWrap">
+            <canvas id="statsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+authGuard();
+renderTopnav('food-journal');
+
+const TOKEN = localStorage.getItem('vitalis_token');
+let currentDate = new Date();
+currentDate.setHours(0,0,0,0);
+
+let journalData = { entries:[], goal:{calories:2000,protein:120,carbs:250,fat:67}, totals:{calories:0,protein:0,carbs:0,fat:0} };
+let editingId = null;
+let waterCups = 0;
+
+function formatDateISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function updateDateDisplay() {
+    const iso   = formatDateISO(currentDate);
+    const today = formatDateISO(new Date());
+    const yst   = new Date(); yst.setDate(yst.getDate()-1);
+    const badge = document.getElementById('dateBadge');
+    badge.textContent = iso === today ? 'Astăzi' : iso === formatDateISO(yst) ? 'Ieri' : '';
+    document.getElementById('dateText').textContent =
+        currentDate.toLocaleDateString('ro-RO', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    document.getElementById('nextDay').disabled = iso >= today;
+}
+
+document.getElementById('prevDay').addEventListener('click', () => { currentDate.setDate(currentDate.getDate()-1); updateDateDisplay(); loadJournal(); });
+document.getElementById('nextDay').addEventListener('click', () => { currentDate.setDate(currentDate.getDate()+1); updateDateDisplay(); loadJournal(); });
+
+async function loadJournal() {
+    try {
+        const r = await fetch('/api/food-journal?date=' + formatDateISO(currentDate), { headers: { Authorization: 'Bearer ' + TOKEN } });
+        if (r.status === 401) { window.location.replace('/autentificare'); return; }
+        journalData = await r.json();
+        renderAll();
+    } catch { window.showToast('Eroare la încărcarea jurnalului.', 'error'); }
+}
+
+function renderAll() { renderSummary(); renderMeals(); }
+
+const CAL_CIRC = 2 * Math.PI * 62;
+
+function renderSummary() {
+    const { totals, goal } = journalData;
+    const pct  = Math.min(totals.calories / (goal.calories || 2000), 1);
+    const ring = document.getElementById('calRing');
+    ring.style.strokeDasharray  = CAL_CIRC;
+    ring.style.strokeDashoffset = CAL_CIRC - CAL_CIRC * pct;
+    ring.style.stroke = totals.calories > goal.calories ? '#e74c3c' : '#B2C744';
+    document.getElementById('calConsumed').textContent = Math.round(totals.calories);
+    document.getElementById('calGoalLbl').textContent  = '/ ' + goal.calories;
+
+    const remaining = goal.calories - Math.round(totals.calories);
+    const remEl = document.getElementById('remNumber');
+    remEl.textContent = Math.abs(remaining);
+    remEl.style.color = remaining < 0 ? '#991b1b' : '#55620f';
+    document.getElementById('remLabel').textContent = remaining < 0 ? 'kcal peste obiectiv' : 'kcal rămase';
+
+    function setMacro(barId, valId, val, goalVal, unit) {
+        const w = Math.min(goalVal > 0 ? (val/goalVal)*100 : 0, 100);
+        document.getElementById(barId).style.width = w.toFixed(1) + '%';
+        document.getElementById(valId).textContent = Math.round(val) + ' / ' + goalVal + unit;
+    }
+    setMacro('proteinBar','proteinVal', totals.protein||0, goal.protein, 'g');
+    setMacro('carbsBar',  'carbsVal',   totals.carbs||0,   goal.carbs,   'g');
+    setMacro('fatBar',    'fatVal',     totals.fat||0,     goal.fat,     'g');
+}
+
+const MEALS = ['mic_dejun','pranz','cina','gustare'];
+function renderMeals() {
+    MEALS.forEach(key => {
+        const entries = journalData.entries.filter(e => e.meal_type === key);
+        const kcal    = entries.reduce((s,e) => s + (parseFloat(e.calories)||0), 0);
+        document.getElementById('kcal-'+key).textContent = Math.round(kcal) + ' kcal';
+        const container = document.getElementById('entries-'+key);
+        const empty     = document.getElementById('empty-'+key);
+        if (entries.length === 0) { container.innerHTML = ''; empty.style.display = 'flex'; }
+        else { empty.style.display = 'none'; container.innerHTML = entries.map(renderEntryRow).join(''); }
+    });
+}
+
+function renderEntryRow(e) {
+    const name = e.food_name.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const qty  = e.quantity != null ? (parseFloat(e.quantity)%1===0 ? parseInt(e.quantity) : parseFloat(e.quantity).toFixed(1)) + (e.unit?' '+e.unit:'g') : '';
+    const macros = [
+        e.protein_g!=null?'P:'+parseFloat(e.protein_g).toFixed(1)+'g':null,
+        e.carbs_g!=null?'C:'+parseFloat(e.carbs_g).toFixed(1)+'g':null,
+        e.fat_g!=null?'G:'+parseFloat(e.fat_g).toFixed(1)+'g':null,
+    ].filter(Boolean).join(' · ');
+    return `<div class="flex items-start justify-between gap-2 px-4 py-2.5">
+        <div class="flex-1 min-w-0">
+            <span class="text-sm font-medium text-ink">${name}</span>
+            ${qty?`<span class="ml-1.5 text-xs text-mid-gray">${qty}</span>`:''}
+            ${macros?`<div class="text-xs text-mid-gray mt-0.5">${macros}</div>`:''}
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            ${e.calories!=null?`<span class="text-xs font-semibold text-dark-gray">${Math.round(e.calories)} kcal</span>`:''}
+            <button onclick="openEdit(${e.id})" class="w-6 h-6 flex items-center justify-center rounded-md hover:bg-muddywhite text-mid-gray hover:text-ink transition-colors" title="Editează">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button onclick="deleteEntry(${e.id})" class="w-6 h-6 flex items-center justify-center rounded-md hover:bg-danger-soft text-mid-gray hover:text-danger transition-colors" title="Șterge">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+        </div>
+    </div>`;
+}
+
+/* modal */
+const overlay = document.getElementById('modalOverlay');
+const form    = document.getElementById('entryForm');
+
+function syncUnit() { const u = document.getElementById('fUnit'); u.dispatchEvent(new Event('change', { bubbles: true })); }
+
+function openAdd(mealKey) {
+    editingId = null; form.reset();
+    document.getElementById('fUnit').value = 'g'; syncUnit();
+    document.getElementById('modalTitle').textContent = 'Adaugă aliment';
+    document.getElementById('btnSave').textContent    = 'Adaugă';
+    setActiveTab(mealKey || 'mic_dejun');
+    overlay.classList.add('open');
+    document.getElementById('fFoodName').focus();
+}
+function openEdit(id) {
+    const e = journalData.entries.find(x => x.id === id);
+    if (!e) return;
+    editingId = id; form.reset();
+    document.getElementById('modalTitle').textContent = 'Editează aliment';
+    document.getElementById('btnSave').textContent    = 'Salvează';
+    setActiveTab(e.meal_type);
+    document.getElementById('fFoodName').value = e.food_name || '';
+    document.getElementById('fQuantity').value = e.quantity  || '';
+    document.getElementById('fUnit').value     = e.unit      || 'g'; syncUnit();
+    document.getElementById('fCalories').value = e.calories  != null ? e.calories : '';
+    document.getElementById('fProtein').value  = e.protein_g != null ? e.protein_g : '';
+    document.getElementById('fCarbs').value    = e.carbs_g   != null ? e.carbs_g   : '';
+    document.getElementById('fFat').value      = e.fat_g     != null ? e.fat_g     : '';
+    overlay.classList.add('open');
+    document.getElementById('fFoodName').focus();
+}
+function closeModal() { overlay.classList.remove('open'); editingId = null; }
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('btnCancel').addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function setActiveTab(val) {
+    document.querySelectorAll('.meal-tab').forEach(t => t.classList.toggle('active', t.dataset.val === val));
+    document.getElementById('fMealType').value = val;
+}
+document.querySelectorAll('.meal-tab').forEach(t => t.addEventListener('click', () => setActiveTab(t.dataset.val)));
+document.querySelectorAll('.meal-add-btn').forEach(btn => btn.addEventListener('click', () => openAdd(btn.dataset.meal)));
+document.querySelectorAll('.meal-empty-btn').forEach(btn => btn.addEventListener('click', () => openAdd(btn.dataset.meal)));
+
+form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const meal_type = document.getElementById('fMealType').value;
+    const food_name = document.getElementById('fFoodName').value.trim();
+    if (!meal_type) { window.showToast('Selectează tipul de masă.', 'error'); return; }
+    if (!food_name) { window.showToast('Introdu numele alimentului.', 'error'); return; }
+    const body = {
+        meal_type, food_name,
+        quantity:  parseFloat(document.getElementById('fQuantity').value)||null,
+        unit:      document.getElementById('fUnit').value||null,
+        calories:  parseFloat(document.getElementById('fCalories').value)||null,
+        protein_g: parseFloat(document.getElementById('fProtein').value)||null,
+        carbs_g:   parseFloat(document.getElementById('fCarbs').value)||null,
+        fat_g:     parseFloat(document.getElementById('fFat').value)||null,
+        date:      formatDateISO(currentDate),
+    };
+    const saveBtn = document.getElementById('btnSave');
+    saveBtn.disabled = true;
+    try {
+        const r = await fetch(editingId ? '/api/food-journal/'+editingId : '/api/food-journal', {
+            method: editingId ? 'PUT' : 'POST',
+            headers: { 'Content-Type':'application/json', Authorization:'Bearer '+TOKEN },
+            body: JSON.stringify(body),
+        });
+        const data = await r.json();
+        if (!r.ok) { window.showToast(data.eroare || 'Eroare la salvare.', 'error'); return; }
+        closeModal(); await loadJournal(); loadStats();
+        window.showToast(editingId ? 'Aliment actualizat!' : 'Aliment adăugat!', 'success');
+    } catch { window.showToast('Eroare de rețea.', 'error'); }
+    finally { saveBtn.disabled = false; }
+});
+
+async function deleteEntry(id) {
+    if (!confirm('Ștergi acest aliment din jurnal?')) return;
+    try {
+        const r = await fetch('/api/food-journal/'+id, { method:'DELETE', headers:{Authorization:'Bearer '+TOKEN} });
+        if (!r.ok) { const d = await r.json(); window.showToast(d.eroare||'Eroare la ștergere.','error'); return; }
+        await loadJournal(); loadStats(); window.showToast('Aliment șters.', 'success');
+    } catch { window.showToast('Eroare de rețea.', 'error'); }
+}
+
+/* water */
+function initWater() {
+    const KEY = 'vitalis_water_' + formatDateISO(currentDate);
+    waterCups = parseInt(localStorage.getItem(KEY)||'0', 10);
+    const container = document.getElementById('waterDrops');
+    container.innerHTML = '';
+    for (let i = 1; i <= 8; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'water-drop text-3xl leading-none transition-colors';
+        btn.dataset.cup = i;
+        btn.title = (i*250) + ' ml';
+        btn.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
+        btn.addEventListener('click', () => {
+            waterCups = (waterCups === i) ? i-1 : i;
+            localStorage.setItem(KEY, waterCups);
+            updateWaterUI();
+        });
+        container.appendChild(btn);
+    }
+    updateWaterUI();
+}
+function updateWaterUI() {
+    document.querySelectorAll('.water-drop').forEach(btn =>
+        btn.classList.toggle('filled', parseInt(btn.dataset.cup) <= waterCups));
+    document.getElementById('waterTotal').textContent = (waterCups*250) + ' / 2000 ml';
+}
+
+updateDateDisplay();
+initWater();
+loadJournal();
+
+/* ── STATISTICI ── */
+let statsPeriod = 30;
+let statsChart  = null;
+
+async function loadStats() {
+    try {
+        const r = await fetch('/api/food-journal/stats?days=' + statsPeriod, {
+            headers: { Authorization: 'Bearer ' + TOKEN }
+        });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (!d.succes) return;
+        renderStatsCards(d.zile, d.goal);
+        renderCalendar(d.zile, d.goal);
+        renderStatsChart(d.zile, d.goal);
+    } catch(e) {}
+}
+
+function setStatsPeriod(p) {
+    statsPeriod = p;
+    [30,60,90].forEach(x => {
+        const btn = document.getElementById('sp'+x);
+        btn.className = (x === p ? 'ui-btn-primary' : 'ui-btn-secondary') + ' ui-btn-sm';
+    });
+    loadStats();
+}
+
+function renderStatsCards(zile, goal) {
+    const logged = zile.filter(z => z.logged);
+    const met    = zile.filter(z => z.met_goal);
+    const missed = logged.filter(z => !z.met_goal);
+
+    let streak = 0;
+    for (let i = zile.length - 1; i >= 0; i--) {
+        if (zile[i].met_goal) streak++;
+        else break;
+    }
+
+    document.getElementById('sc-met').textContent    = met.length;
+    document.getElementById('sc-missed').textContent = missed.length;
+    document.getElementById('sc-logged').textContent = logged.length;
+    document.getElementById('sc-streak').textContent = streak;
+}
+
+function renderCalendar(zile, goal) {
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = zile.map(z => {
+        let bg, title;
+        if (!z.logged) {
+            bg = 'background:#F4F2EF;border:1px solid #E7E8DC';
+            title = z.date + ': fără înregistrări';
+        } else if (z.met_goal) {
+            bg = 'background:#B2C744';
+            title = z.date + ': ' + Math.round(z.calories) + ' kcal ✓';
+        } else {
+            bg = 'background:#f87171';
+            title = z.date + ': ' + Math.round(z.calories) + ' kcal (obiectiv: ' + goal + ')';
+        }
+        const isToday = z.date === formatDateISO(new Date());
+        return `<div title="${title}" style="${bg};width:20px;height:20px;border-radius:4px;cursor:pointer;${isToday?'outline:2px solid #55620f;outline-offset:1px':''}" onclick="jumpToDate('${z.date}')"></div>`;
+    }).join('');
+}
+
+function jumpToDate(iso) {
+    const [y,m,d] = iso.split('-').map(Number);
+    currentDate = new Date(y, m-1, d);
+    updateDateDisplay();
+    loadJournal();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderStatsChart(zile, goal) {
+    const canvas = document.getElementById('statsChart');
+    if (!canvas) return;
+
+    const slice = zile.slice(-30);
+    const labels = slice.map(z => { const [,m,d] = z.date.split('-'); return d + '/' + m; });
+    const calories = slice.map(z => z.logged ? Math.round(z.calories) : null);
+    const goalLine = slice.map(() => goal);
+
+    if (statsChart) { statsChart.destroy(); statsChart = null; }
+
+    statsChart = new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: 'Calorii consumate',
+                    data: calories,
+                    backgroundColor: slice.map(z =>
+                        !z.logged ? '#E7E8DC' : z.met_goal ? 'rgba(178,199,68,.85)' : 'rgba(248,113,113,.75)'
+                    ),
+                    borderRadius: 6,
+                    borderSkipped: false,
+                },
+                {
+                    label: 'Obiectiv',
+                    data: goalLine,
+                    type: 'line',
+                    borderColor: '#7c7f74',
+                    borderWidth: 1.5,
+                    borderDash: [5,4],
+                    pointRadius: 0,
+                    fill: false,
+                    tension: 0,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            font: { family: "'Inter', sans-serif" },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor:'#fff', titleColor:'#1F1F1F', bodyColor:'#494949', borderColor:'#E7E8DC', borderWidth:1, cornerRadius:8, padding:10,
+                    callbacks: {
+                        label: ctx => ctx.datasetIndex === 0
+                            ? (ctx.raw != null ? ctx.raw + ' kcal' : 'neînregistrat')
+                            : 'Obiectiv: ' + ctx.raw + ' kcal'
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { display: false }, border: { display: false }, ticks: { color:'#7c7f74', font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } },
+                y: { grid: { color: '#E7E8DC', drawTicks: false }, border: { display: false }, ticks: { color:'#7c7f74', font: { size: 10 } }, beginAtZero: true }
+            }
+        }
+    });
+}
+
+loadStats();
+</script>
+</body>
+</html>

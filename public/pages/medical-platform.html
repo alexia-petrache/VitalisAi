@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MedVitalis · Platformă Medicală</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/css/tailwind.css"/>
+<script src="/js/shared.js"></script>
+<style>
+:root{
+  --bg:#FAFBF3;--surface:#fff;--surface2:#F4F2EF;--border:#E7E8DC;
+  --text:#1F1F1F;--text2:#7c7f74;--primary:#55620f;--primary-dim:#eef3cf;
+  --green:#166534;--green-dim:#dcfce7;--red:#991b1b;--red-dim:#fee2e2;
+  --amber:#92400e;--amber-dim:#fef3c7;--purple:#7c3aed;
+  --shadow:0 1px 2px rgba(31,31,31,.04), 0 8px 24px -6px rgba(31,31,31,.08);--radius:14px;--nav-h:64px;--side-w:230px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;outline:none;font-family:'Inter',sans-serif}
+input,select,textarea{font-family:'Inter',sans-serif}
+.hidden{display:none!important}
+
+/* AUTH */
+.auth-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;padding:1rem}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2.5rem;width:100%;max-width:460px;box-shadow:var(--shadow)}
+.auth-logo{font-size:1.6rem;font-weight:800;color:var(--primary);margin-bottom:.25rem;letter-spacing:-.5px}
+.auth-logo span{color:var(--green)}
+.auth-sub{color:var(--text2);font-size:.9rem;margin-bottom:1.75rem}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.f-group{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.85rem}
+.f-group label{font-size:.8rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.f-input{width:100%;padding:.7rem .9rem;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:.9rem;transition:border-color .2s}
+.f-input:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px var(--primary-dim)}
+.avatar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin-top:.4rem}
+.av-btn{width:42px;height:42px;border-radius:50%;border:2px solid var(--border);background:var(--surface2);font-size:1.3rem;cursor:pointer;transition:border-color .2s,transform .15s}
+.av-btn:hover{transform:scale(1.1)}
+.av-btn.sel{border-color:var(--primary);background:var(--primary-dim)}
+.btn-primary{background:var(--primary);color:#fff;border-radius:10px;padding:.75rem 1.25rem;font-size:.9rem;font-weight:600;transition:opacity .2s;display:inline-flex;align-items:center;gap:.45rem}
+.btn-primary:hover{opacity:.88}
+.btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:8px;padding:.55rem 1rem;font-size:.83rem;font-weight:500;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-ghost:hover{color:var(--text);border-color:var(--primary)}
+.btn-danger{background:var(--red-dim);border:1px solid var(--red);color:var(--red);border-radius:8px;padding:.5rem .9rem;font-size:.82rem;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:.35rem}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-green{background:var(--green);color:#fff;border-radius:9px;padding:.65rem 1.1rem;font-size:.86rem;font-weight:600;transition:opacity .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-green:hover{opacity:.88}
+.btn-sm{padding:.38rem .75rem;font-size:.78rem;border-radius:7px}
+.btn-full{width:100%;justify-content:center}
+.auth-div{border:none;border-top:1px solid var(--border);margin:1.1rem 0}
+
+/* TOPNAV */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.25rem;gap:1rem;z-index:100}
+.nav-logo{font-size:1.1rem;font-weight:800;color:var(--primary);letter-spacing:-.4px;white-space:nowrap}
+.nav-logo span{color:var(--green)}
+.nav-spacer{flex:1}
+.nav-actions{display:flex;align-items:center;gap:.5rem}
+.icon-btn{width:38px;height:38px;border-radius:9px;background:transparent;border:1px solid var(--border);color:var(--text2);font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative}
+.icon-btn:hover{background:var(--surface2);color:var(--text)}
+.user-chip{display:flex;align-items:center;gap:.5rem;padding:.3rem .8rem;background:var(--surface2);border:1px solid var(--border);border-radius:20px;cursor:pointer;transition:all .2s;font-size:.85rem}
+.user-chip:hover{border-color:var(--primary)}
+
+/* LAYOUT */
+.app-layout{display:flex;min-height:calc(100vh - var(--nav-h))}
+.sidebar{position:fixed;top:var(--nav-h);left:0;bottom:0;width:var(--side-w);background:var(--surface);border-right:1px solid var(--border);padding:1rem .75rem;display:flex;flex-direction:column;gap:.15rem;overflow-y:auto;z-index:90}
+.side-item{display:flex;align-items:center;gap:.7rem;padding:.6rem .85rem;border-radius:9px;color:var(--text2);font-size:.87rem;font-weight:500;cursor:pointer;transition:all .2s;border:none;background:none;width:100%;text-align:left}
+.side-item:hover{background:var(--surface2);color:var(--text)}
+.side-item.active{background:var(--primary-dim);color:var(--primary);font-weight:600}
+.side-item .bi{font-size:1rem;width:18px;flex-shrink:0}
+.side-sep{border:none;border-top:1px solid var(--border);margin:.5rem 0}
+.main-area{margin-left:var(--side-w);flex:1;padding:1.75rem;max-width:calc(100% - var(--side-w));overflow-x:hidden}
+
+/* SECTION */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem}
+.section-title{font-size:1.35rem;font-weight:700;display:flex;align-items:center;gap:.55rem}
+.section-title .bi{color:var(--primary)}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow)}
+.card-sm{padding:1rem 1.25rem}
+
+/* DASHBOARD STATS */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem 1.4rem;box-shadow:var(--shadow);transition:transform .2s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:.35rem}
+.stat-value{font-size:1.6rem;font-weight:800;line-height:1;letter-spacing:-.5px}
+.stat-sub{font-size:.72rem;color:var(--text2);margin-top:.25rem}
+.stat-icon{font-size:1.4rem;margin-bottom:.35rem}
+
+/* BADGES / CHIPS */
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem;border-radius:20px;font-size:.73rem;font-weight:600;white-space:nowrap}
+.chip-blue{background:var(--primary-dim);color:var(--primary)}
+.chip-green{background:var(--green-dim);color:var(--green)}
+.chip-red{background:var(--red-dim);color:var(--red)}
+.chip-amber{background:var(--amber-dim);color:var(--amber)}
+.chip-gray{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin-top:1rem}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+thead th{padding:.75rem 1rem;text-align:left;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);border-bottom:2px solid var(--border);white-space:nowrap}
+tbody td{padding:.85rem 1rem;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+.tbl-actions{display:flex;gap:.35rem;justify-content:flex-end}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.85rem}
+.f-textarea{width:100%;padding:.7rem .9rem;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:.88rem;resize:vertical;min-height:80px;transition:border-color .2s}
+.f-textarea:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px var(--primary-dim)}
+.f-select{width:100%;padding:.7rem .9rem;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:.88rem;transition:border-color .2s}
+.f-select:focus{border-color:var(--primary);outline:none}
+.f-select option{background:var(--surface)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:500;padding:1rem}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-lg{max-width:780px}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-title{font-size:1.05rem;font-weight:700}
+.modal-close{width:32px;height:32px;border-radius:8px;background:transparent;border:1px solid var(--border);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s}
+.modal-close:hover{background:var(--surface2)}
+.modal-body{padding:1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap}
+
+/* TOAST */
+.toast-box{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast{padding:.7rem 1.2rem;border-radius:10px;font-size:.85rem;font-weight:500;box-shadow:var(--shadow);animation:toastIn .3s ease;min-width:220px;max-width:340px;pointer-events:auto;display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border)}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.err{border-color:var(--red);color:var(--red)}
+.toast.info{border-color:var(--primary);color:var(--primary)}
+@keyframes toastIn{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* NUTRITIONIST CARDS */
+.nut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.nut-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:box-shadow .2s,transform .2s;box-shadow:var(--shadow)}
+.nut-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(37,99,235,.14)}
+.nut-cover{height:6px;background:var(--nc-color)}
+.nut-body{padding:1.25rem}
+.nut-avatar{width:52px;height:52px;border-radius:50%;background:var(--primary-dim);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:.75rem;border:2px solid var(--border)}
+.nut-name{font-size:1rem;font-weight:700;margin-bottom:.2rem}
+.nut-spec{font-size:.78rem;color:var(--primary);font-weight:600;margin-bottom:.5rem}
+.stars{color:#f59e0b;font-size:.85rem;letter-spacing:1px}
+.nut-meta{font-size:.78rem;color:var(--text2);margin-top:.4rem;display:flex;gap:.75rem;flex-wrap:wrap}
+.nut-meta span{display:flex;align-items:center;gap:.25rem}
+.nut-footer{padding:1rem 1.25rem;border-top:1px solid var(--border);display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* APPOINTMENT CARDS */
+.appt-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:.75rem;display:flex;align-items:center;gap:1rem;transition:box-shadow .2s}
+.appt-card:hover{box-shadow:var(--shadow)}
+.appt-date-box{background:var(--primary-dim);color:var(--primary);border-radius:10px;padding:.5rem .85rem;text-align:center;flex-shrink:0;min-width:64px}
+.appt-date-box .aday{font-size:1.4rem;font-weight:800;line-height:1}
+.appt-date-box .amon{font-size:.7rem;font-weight:600;text-transform:uppercase}
+.appt-info{flex:1;min-width:0}
+.appt-nut{font-weight:600;font-size:.92rem;margin-bottom:.15rem}
+.appt-meta{font-size:.78rem;color:var(--text2);display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.appt-actions{display:flex;gap:.4rem;flex-shrink:0;flex-wrap:wrap}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.filter-pill{padding:.38rem .85rem;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:.8rem;font-weight:500;cursor:pointer;transition:all .2s}
+.filter-pill:hover,.filter-pill.active{background:var(--primary-dim);border-color:var(--primary);color:var(--primary)}
+.search-box{flex:1;max-width:280px;position:relative}
+.search-box input{width:100%;padding:.45rem .75rem .45rem 2.1rem;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:.85rem}
+.search-box input:focus{border-color:var(--primary);outline:none}
+.search-box .bi{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);color:var(--text2);pointer-events:none}
+
+/* VITALS */
+.vitals-form-row{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;align-items:end}
+.chart-wrap{position:relative;height:240px;margin-top:1rem}
+
+/* PROFILE */
+.profile-grid{display:grid;grid-template-columns:1fr 2fr;gap:1.25rem}
+.profile-avatar-big{width:80px;height:80px;border-radius:50%;background:var(--primary-dim);color:var(--primary);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem;border:3px solid var(--border)}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem}
+.stat-item{background:var(--surface2);border-radius:9px;padding:.6rem .85rem}
+.stat-item-label{font-size:.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.stat-item-val{font-size:1rem;font-weight:700;margin-top:.1rem}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text2)}
+.empty .bi{font-size:2.5rem;display:block;margin-bottom:.6rem;opacity:.4}
+.empty p{font-size:.88rem}
+
+/* ALERT */
+.alert{display:flex;align-items:flex-start;gap:.65rem;padding:.85rem 1rem;border-radius:10px;font-size:.86rem;line-height:1.5;margin-bottom:1rem}
+.alert-info{background:var(--primary-dim);border:1px solid rgba(37,99,235,.2);color:var(--primary)}
+.alert-warn{background:var(--amber-dim);border:1px solid rgba(217,119,6,.25);color:var(--amber)}
+
+/* STARS INPUT */
+.stars-input{display:flex;gap:.2rem;font-size:1.4rem;cursor:pointer}
+.stars-input span{color:#d1d5db;transition:color .15s}
+.stars-input span.lit,.stars-input span:hover~span.lit{color:#f59e0b}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  :root{--side-w:0px}
+  .sidebar{display:none}
+  .main-area{margin-left:0}
+  .dash-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .dash-grid{grid-template-columns:1fr}
+  .form-grid,.form-grid-3,.auth-grid{grid-template-columns:1fr}
+  .vitals-form-row{grid-template-columns:1fr 1fr}
+  .profile-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH OVERLAY (înlocuit de autentificarea JWT comună, păstrat ascuns) -->
+<div id="authOverlay" class="auth-overlay hidden">
+  <div class="auth-card">
+    <div class="auth-logo">Med<span>Vitalis</span></div>
+    <p class="auth-sub">Platforma ta de sănătate și medicală</p>
+    <div class="form-grid auth-grid">
+      <div class="f-group">
+        <label>Nume complet *</label>
+        <input id="aName" class="f-input" type="text" placeholder="ex: Ana Ionescu" maxlength="50"/>
+      </div>
+      <div class="f-group">
+        <label>Vârstă *</label>
+        <input id="aAge" class="f-input" type="number" placeholder="ex: 34" min="1" max="120"/>
+      </div>
+    </div>
+    <div class="f-group">
+      <label>Email *</label>
+      <input id="aEmail" class="f-input" type="email" placeholder="exemplu@email.ro"/>
+    </div>
+    <div class="f-group">
+      <label>Gen</label>
+      <select id="aGender" class="f-select">
+        <option value="">— selectează —</option>
+        <option value="F">Feminin</option>
+        <option value="M">Masculin</option>
+        <option value="A">Alt gen</option>
+      </select>
+    </div>
+    <div class="f-group">
+      <label>Alege un avatar</label>
+      <div class="avatar-grid" id="authAvatarGrid"></div>
+    </div>
+    <hr class="auth-div"/>
+    <button class="btn-primary btn-full" id="authLoginBtn"><i class="bi bi-person-check"></i> Intră în platformă</button>
+    <hr class="auth-div"/>
+    <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn-ghost btn-sm" id="demoBtn"><i class="bi bi-eye"></i> Intră ca utilizator demo</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- TOPNAV (shared) -->
+  <div id="vNav"></div>
+
+  <!-- SIDEBAR + MAIN -->
+  <div class="app-layout">
+    <aside class="sidebar">
+      <button class="side-item active" id="si-dashboard" onclick="showSection('dashboard')"><i class="bi bi-speedometer2"></i> Panou</button>
+      <button class="side-item" id="si-history" onclick="showSection('history')"><i class="bi bi-journal-medical"></i> Istoric Medical</button>
+      <button class="side-item" id="si-vitals" onclick="showSection('vitals')"><i class="bi bi-heart-pulse"></i> Parametri Vitali</button>
+      <button class="side-item" id="si-nutritionists" onclick="showSection('nutritionists')"><i class="bi bi-people"></i> Nutriționiști</button>
+      <button class="side-item" id="si-appointments" onclick="showSection('appointments')"><i class="bi bi-calendar-check"></i> Programări</button>
+      <button class="side-item" id="si-profile" onclick="showSection('profile')"><i class="bi bi-person-circle"></i> Profilul meu</button>
+      <hr class="side-sep"/>
+      <button class="side-item" onclick="exportAllData()"><i class="bi bi-download"></i> Exportă date</button>
+      <button class="side-item" onclick="document.getElementById('importFileInput').click()"><i class="bi bi-upload"></i> Importă date</button>
+      <input type="file" id="importFileInput" accept=".json" hidden/>
+      <hr class="side-sep"/>
+      <button class="side-item" style="color:var(--red)" onclick="confirmSwitchUser()"><i class="bi bi-box-arrow-left"></i> Deconectare</button>
+    </aside>
+
+    <main class="main-area" id="mainArea">
+
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard">
+        <div id="todayAlert"></div>
+        <div class="section-head">
+          <div class="section-title"><i class="bi bi-speedometer2"></i> <span id="dashWelcome">Bun venit!</span></div>
+        </div>
+        <div class="dash-grid" id="dashStats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem" id="dashChartRow">
+          <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.75rem"><i class="bi bi-bar-chart"></i> Evoluție greutate (ultimele 6 înregistrări)</div><div class="chart-wrap"><canvas id="dashWeightChart"></canvas></div></div>
+          <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.75rem"><i class="bi bi-activity"></i> Ultima activitate</div><div id="dashActivity"></div></div>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="sec-history" class="hidden">
+        <div class="section-head">
+          <div class="section-title"><i class="bi bi-journal-medical"></i> Istoric Medical</div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button class="btn-green btn-sm" onclick="openHistoryModal()"><i class="bi bi-plus-lg"></i> Adaugă înregistrare</button>
+            <button class="btn-ghost btn-sm" onclick="exportMedical()"><i class="bi bi-download"></i> Export</button>
+            <button class="btn-ghost btn-sm" onclick="document.getElementById('importMedInput').click()"><i class="bi bi-upload"></i> Import</button>
+            <input type="file" id="importMedInput" accept=".json" hidden/>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box"><i class="bi bi-search"></i><input id="histSearch" type="text" placeholder="Caută diagnostic, medic..." oninput="renderHistory()"/></div>
+          <select id="histTypeFilter" class="f-select" style="width:auto;padding:.4rem .75rem" onchange="renderHistory()">
+            <option value="">Toate tipurile</option>
+            <option value="consultatie">Consultație</option>
+            <option value="analiza">Analiză</option>
+            <option value="tratament">Tratament</option>
+            <option value="vaccin">Vaccin</option>
+            <option value="spitalizare">Spitalizare</option>
+            <option value="altceva">Altceva</option>
+          </select>
+          <input id="histDateFrom" type="date" class="f-input" style="width:auto;padding:.4rem .75rem" onchange="renderHistory()" placeholder="De la"/>
+          <input id="histDateTo" type="date" class="f-input" style="width:auto;padding:.4rem .75rem" onchange="renderHistory()" placeholder="Până la"/>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Data</th><th>Tip</th><th>Diagnostic / Motiv</th><th>Medic</th><th>Tratament</th><th style="text-align:right">Acțiuni</th></tr></thead>
+              <tbody id="histTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VITALS -->
+      <section id="sec-vitals" class="hidden">
+        <div class="section-head">
+          <div class="section-title"><i class="bi bi-heart-pulse"></i> Parametri Vitali</div>
+          <button class="btn-green btn-sm" onclick="openVitalsModal()"><i class="bi bi-plus-lg"></i> Adaugă înregistrare</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+          <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.5rem">Evoluție greutate (kg)</div><div class="chart-wrap"><canvas id="weightChart"></canvas></div></div>
+          <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.5rem">Evoluție glicemie (mg/dL)</div><div class="chart-wrap"><canvas id="glycChart"></canvas></div></div>
+        </div>
+        <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.5rem">Evoluție tensiune arterială (mmHg)</div><div class="chart-wrap" style="height:200px"><canvas id="bpChart"></canvas></div></div>
+        <div class="card" style="padding:0;overflow:hidden;margin-top:1.25rem">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Data</th><th>Greutate (kg)</th><th>IMC</th><th>Tensiune</th><th>Glicemie</th><th>Puls</th><th style="text-align:right">Acțiuni</th></tr></thead>
+              <tbody id="vitalsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- NUTRITIONISTS -->
+      <section id="sec-nutritionists" class="hidden">
+        <div class="section-head">
+          <div class="section-title"><i class="bi bi-people"></i> Nutriționiști Parteneri</div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box"><i class="bi bi-search"></i><input id="nutSearch" type="text" placeholder="Caută după nume..." oninput="renderNutritionists()"/></div>
+          <select id="nutSpecFilter" class="f-select" style="width:auto;padding:.4rem .75rem" onchange="renderNutritionists()">
+            <option value="">Toate specializările</option>
+            <option value="sportiva">Nutriție sportivă</option>
+            <option value="diabet">Diabet</option>
+            <option value="veganism">Veganism</option>
+            <option value="sarcina">Sarcină</option>
+            <option value="copii">Copii</option>
+            <option value="generala">Generală</option>
+          </select>
+          <select id="nutRatingFilter" class="f-select" style="width:auto;padding:.4rem .75rem" onchange="renderNutritionists()">
+            <option value="">Orice rating</option>
+            <option value="4">4+ stele</option>
+            <option value="3">3+ stele</option>
+          </select>
+          <input id="nutPriceFilter" type="number" class="f-input" style="width:110px;padding:.4rem .75rem" placeholder="Preț max" oninput="renderNutritionists()" min="0"/>
+        </div>
+        <div class="nut-grid" id="nutGrid"></div>
+      </section>
+
+      <!-- APPOINTMENTS -->
+      <section id="sec-appointments" class="hidden">
+        <div class="section-head">
+          <div class="section-title"><i class="bi bi-calendar-check"></i> Programări</div>
+          <button class="btn-green btn-sm" onclick="openApptModal()"><i class="bi bi-plus-lg"></i> Programare nouă</button>
+        </div>
+        <div id="apptUpcoming"></div>
+        <div style="margin-top:1.25rem" id="apptPast"></div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="sec-profile" class="hidden">
+        <div class="section-head">
+          <div class="section-title"><i class="bi bi-person-circle"></i> Profilul meu</div>
+          <button class="btn-ghost btn-sm" onclick="openProfileEditModal()"><i class="bi bi-pencil"></i> Editează</button>
+        </div>
+        <div class="profile-grid">
+          <div class="card" style="text-align:center">
+            <div class="profile-avatar-big" id="profAvatar">😊</div>
+            <div style="font-size:1.15rem;font-weight:700" id="profName">—</div>
+            <div style="font-size:.82rem;color:var(--text2);margin-top:.2rem" id="profEmail">—</div>
+            <div class="stat-row" id="profStats"></div>
+          </div>
+          <div>
+            <div class="card card-sm" style="margin-bottom:1rem" id="profDetails"></div>
+            <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.5rem">Evoluție IMC</div><div class="chart-wrap" style="height:200px"><canvas id="bmiChart"></canvas></div></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODALS -->
+
+<!-- History Modal -->
+<div class="modal-overlay hidden" id="histModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span class="modal-title" id="histModalTitle">Înregistrare medicală</span><button class="modal-close" onclick="closeModal('histModal')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="f-group"><label>Data *</label><input id="hDate" type="date" class="f-input"/></div>
+        <div class="f-group"><label>Tip *</label>
+          <select id="hType" class="f-select">
+            <option value="">— selectează —</option>
+            <option value="consultatie">Consultație</option>
+            <option value="analiza">Analiză</option>
+            <option value="tratament">Tratament</option>
+            <option value="vaccin">Vaccin</option>
+            <option value="spitalizare">Spitalizare</option>
+            <option value="altceva">Altceva</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="f-group"><label>Diagnostic / Motiv *</label><input id="hDiag" type="text" class="f-input" placeholder="ex: Răceală sezonieră"/></div>
+        <div class="f-group"><label>Medic / Specialist</label><input id="hDoctor" type="text" class="f-input" placeholder="ex: Dr. Popescu"/></div>
+      </div>
+      <div class="f-group"><label>Tratament recomandat</label><textarea id="hTreat" class="f-textarea" placeholder="Tratament, medicație..."></textarea></div>
+      <div class="f-group"><label>Rezultate / Observații</label><textarea id="hNotes" class="f-textarea" placeholder="Rezultate analize, observații..."></textarea></div>
+      <div class="f-group"><label>Documente atașate (nume fișiere)</label><input id="hDocs" type="text" class="f-input" placeholder="ex: analiza_sange.pdf, ecografie.jpg"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('histModal')">Anulează</button>
+      <button class="btn-primary" onclick="saveHistory()"><i class="bi bi-check-lg"></i> Salvează</button>
+    </div>
+  </div>
+</div>
+
+<!-- Vitals Modal -->
+<div class="modal-overlay hidden" id="vitalsModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Parametri vitali</span><button class="modal-close" onclick="closeModal('vitalsModal')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="f-group"><label>Data *</label><input id="vDate" type="date" class="f-input"/></div>
+        <div class="f-group"><label>Greutate (kg)</label><input id="vWeight" type="number" class="f-input" placeholder="ex: 72.5" min="20" max="300" step="0.1"/></div>
+      </div>
+      <div class="form-grid">
+        <div class="f-group"><label>Tensiune (ex: 120/80)</label><input id="vBP" type="text" class="f-input" placeholder="120/80"/></div>
+        <div class="f-group"><label>Glicemie (mg/dL)</label><input id="vGluc" type="number" class="f-input" placeholder="ex: 95" min="20" max="600"/></div>
+      </div>
+      <div class="f-group"><label>Puls (bpm)</label><input id="vPulse" type="number" class="f-input" placeholder="ex: 72" min="30" max="220"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('vitalsModal')">Anulează</button>
+      <button class="btn-primary" onclick="saveVitals()"><i class="bi bi-check-lg"></i> Salvează</button>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="modal-overlay hidden" id="apptModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Programare nouă</span><button class="modal-close" onclick="closeModal('apptModal')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body">
+      <div class="f-group"><label>Nutriționist *</label><select id="apptNut" class="f-select"></select></div>
+      <div class="form-grid">
+        <div class="f-group"><label>Data *</label><input id="apptDate" type="date" class="f-input"/></div>
+        <div class="f-group"><label>Ora *</label>
+          <select id="apptTime" class="f-select"></select>
+        </div>
+      </div>
+      <div class="f-group"><label>Tip sesiune</label>
+        <select id="apptType" class="f-select">
+          <option value="online">Online (Zoom / Google Meet)</option>
+          <option value="clinica">La clinică</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Notă suplimentară</label><textarea id="apptNote" class="f-textarea" placeholder="Simptome, obiective, întrebări..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('apptModal')">Anulează</button>
+      <button class="btn-primary" onclick="saveAppointment()"><i class="bi bi-check-lg"></i> Salvează programarea</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nutritionist Profile Modal -->
+<div class="modal-overlay hidden" id="nutModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span class="modal-title" id="nutModalTitle">Profil nutriționist</span><button class="modal-close" onclick="closeModal('nutModal')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body" id="nutModalBody"></div>
+    <div class="modal-footer" id="nutModalFooter"></div>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal-overlay hidden" id="reviewModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Adaugă recenzie</span><button class="modal-close" onclick="closeModal('reviewModal')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body">
+      <p style="color:var(--text2);font-size:.88rem;margin-bottom:1rem">Nutriționist: <strong id="revNutName">—</strong></p>
+      <div class="f-group"><label>Rating *</label>
+        <div class="stars-input" id="starsInput">
+          <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+        </div>
+      </div>
+      <div class="f-group"><label>Comentariu</label><textarea id="revText" class="f-textarea" placeholder="Împărtășește experiența ta..."></textarea></div>
+      <input type="hidden" id="revNutId"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('reviewModal')">Anulează</button>
+      <button class="btn-primary" onclick="saveReview()"><i class="bi bi-check-lg"></i> Publică recenzia</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay hidden" id="confirmModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header"><span class="modal-title" id="cmTitle">Confirmare</span><button class="modal-close" onclick="closeModal('confirmModal')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body"><p id="cmMsg" style="color:var(--text2);font-size:.9rem;line-height:1.6"></p></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('confirmModal')">Anulează</button>
+      <button class="btn-danger" id="cmOk">Confirmă</button>
+    </div>
+  </div>
+</div>
+
+<!-- Profile Edit Modal -->
+<div class="modal-overlay hidden" id="profileEditModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span class="modal-title">Editează profilul</span><button class="modal-close" onclick="closeModal('profileEditModal')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="f-group"><label>Nume complet *</label><input id="peName" type="text" class="f-input"/></div>
+        <div class="f-group"><label>Email *</label><input id="peEmail" type="email" class="f-input"/></div>
+      </div>
+      <div class="form-grid-3">
+        <div class="f-group"><label>Vârstă</label><input id="peAge" type="number" class="f-input" min="1" max="120"/></div>
+        <div class="f-group"><label>Înălțime (cm)</label><input id="peHeight" type="number" class="f-input" min="50" max="250"/></div>
+        <div class="f-group"><label>Greutate (kg)</label><input id="peWeight" type="number" class="f-input" min="10" max="400" step="0.1"/></div>
+      </div>
+      <div class="form-grid">
+        <div class="f-group"><label>Grupă sanguină</label>
+          <select id="peBlood" class="f-select">
+            <option value="">— —</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>0+</option><option>0-</option>
+          </select>
+        </div>
+        <div class="f-group"><label>Gen</label>
+          <select id="peGender" class="f-select">
+            <option value="">—</option>
+            <option value="F">Feminin</option>
+            <option value="M">Masculin</option>
+            <option value="A">Alt gen</option>
+          </select>
+        </div>
+      </div>
+      <div class="f-group"><label>Alergii</label><input id="peAllergies" type="text" class="f-input" placeholder="ex: lactoză, gluten, polen"/></div>
+      <div class="f-group"><label>Condiții cronice</label><input id="peChronic" type="text" class="f-input" placeholder="ex: diabet tip 2, hipertensiune"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('profileEditModal')">Anulează</button>
+      <button class="btn-primary" onclick="saveProfile()"><i class="bi bi-check-lg"></i> Salvează profilul</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-box" id="toastBox"></div>
+
+<script>
+/* ================================================================
+   CONSTANTS & KEYS
+   All data persisted to localStorage under these keys:
+   - medicalCurrentUser, medicalHistory, medicalVitals,
+     medicalNutritionists, medicalAppointments, medicalReviews
+================================================================ */
+const KEYS = {
+  user: 'medicalCurrentUser',
+  history: 'medicalHistory',
+  vitals: 'medicalVitals',
+  nutritionists: 'medicalNutritionists',
+  appointments: 'medicalAppointments',
+  reviews: 'medicalReviews',
+  theme: 'medicalTheme',
+};
+
+const AVATARS = ['👩‍⚕️','👨‍⚕️','🧑‍⚕️','👩','👨','🧑','👵','👴','🦸‍♀️','🦸','🧘‍♀️','🧘'];
+const TYPE_LABELS = { consultatie:'Consultație', analiza:'Analiză', tratament:'Tratament', vaccin:'Vaccin', spitalizare:'Spitalizare', altceva:'Altceva' };
+const TYPE_COLORS = { consultatie:'chip-blue', analiza:'chip-green', tratament:'chip-amber', vaccin:'chip-gray', spitalizare:'chip-red', altceva:'chip-gray' };
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const today = () => new Date().toISOString().split('T')[0];
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const num = v => parseFloat(v)||0;
+
+/* ── State ── */
+let currentUser = null;
+let history = [], vitals = [], nutritionists = [], appointments = [], reviews = [];
+let editingHistId = null, editingVitalId = null, confirmCallback = null, selectedStars = 0;
+let dashWeightChart = null, weightChart = null, glycChart = null, bpChart = null, bmiChart = null;
+
+/* ================================================================
+   DEMO SEED DATA
+================================================================ */
+function seedDemo() {
+  nutritionists = [
+    { id:'n1', name:'Dr. Elena Marin', spec:'sportiva', specLabel:'Nutriție sportivă', avatar:'👩‍⚕️', rating:4.8, reviews:24, price:180, avail:'Luni–Vineri 09:00–17:00', color:'#2563eb', bio:'Specializată în optimizarea performanței sportive. 10 ani experiență cu atleți de performanță și persoane active.', education:'UMF București, Master Nutriție Clinică', languages:'Română, Engleză' },
+    { id:'n2', name:'Dr. Andrei Popa', spec:'diabet', specLabel:'Diabet & Metabolism', avatar:'👨‍⚕️', rating:4.6, reviews:31, price:200, avail:'Marți–Joi 10:00–18:00', color:'#16a34a', bio:'Expert în gestionarea diabetului de tip 1 și 2 prin nutriție. Colaborare cu echipe medicale multidisciplinare.', education:'UMF Iași, Doctorat Nutriție', languages:'Română, Franceză' },
+    { id:'n3', name:'Diana Ionescu', spec:'veganism', specLabel:'Veganism & Plant-Based', avatar:'🧘‍♀️', rating:4.9, reviews:18, price:150, avail:'Luni, Miercuri, Vineri 08:00–16:00', color:'#7c3aed', bio:'Specialistă în nutriție pe bază de plante. Ajut persoanele să tranziționeze la un stil de viață vegan echilibrat.', education:'Universitatea Babeș-Bolyai, Certificare Int. Veganism', languages:'Română, Engleză, Germană' },
+    { id:'n4', name:'Dr. Maria Dumitrescu', spec:'sarcina', specLabel:'Nutriție în Sarcină', avatar:'👩', rating:4.7, reviews:42, price:220, avail:'Luni–Vineri 09:00–15:00', color:'#e91e63', bio:'Nutriție prenatală și postnatală, alăptare, diversificare. Peste 15 ani experiență cu mame și viitoare mame.', education:'UMF Cluj, Specializare Ginecologie Nutrițională', languages:'Română' },
+    { id:'n5', name:'Radu Constantin', spec:'generala', specLabel:'Nutriție Generală', avatar:'👨', rating:4.3, reviews:55, price:120, avail:'Luni–Sâmbătă 07:00–20:00', color:'#d97706', bio:'Nutriționist generalist cu focus pe scădere în greutate sustenabilă, alimentație echilibrată și educație nutrițională.', education:'Universitatea Titu Maiorescu, Certificare ANDBN', languages:'Română, Engleză' },
+  ];
+
+  // doar catalogul de nutriționiști (parteneri), fără utilizator/date medicale fake.
+  // istoricul, vitalele și programările pornesc goale pentru contul real.
+  saveAll();
+}
+
+/* ── Storage ── */
+const TOKEN = () => localStorage.getItem('vitalis_token') || '';
+const API_HDR = () => ({ 'Content-Type':'application/json', Authorization:'Bearer '+TOKEN() });
+
+async function loadAll() {
+  // load static/local data
+  try {
+    const n = localStorage.getItem(KEYS.nutritionists); if(n) nutritionists = JSON.parse(n);
+    const r = localStorage.getItem(KEYS.reviews); if(r) reviews = JSON.parse(r);
+  } catch(e) {}
+  if(!nutritionists.length) seedDemo();
+
+  // load server data
+  try {
+    const [rh, rv, ra] = await Promise.all([
+      fetch('/api/medical/records', { headers: API_HDR() }),
+      fetch('/api/medical/vitals',  { headers: API_HDR() }),
+      fetch('/api/medical/appointments', { headers: API_HDR() }),
+    ]);
+    if(rh.ok) history      = (await rh.json()).records || [];
+    if(rv.ok) vitals        = (await rv.json()).vitals  || [];
+    if(ra.ok) appointments  = (await ra.json()).appointments || [];
+  } catch(e) { /* offline, stay empty */ }
+}
+function saveLocalOnly() {
+  localStorage.setItem(KEYS.nutritionists, JSON.stringify(nutritionists));
+  localStorage.setItem(KEYS.reviews, JSON.stringify(reviews));
+}
+// kept so old call-sites still compile (they now no-op for server data)
+function saveAll() { saveLocalOnly(); }
+
+/* ================================================================
+   AUTH
+================================================================ */
+function buildAuthAvatarGrid() {
+  const g = document.getElementById('authAvatarGrid');
+  g.innerHTML = AVATARS.map((a,i)=>`<button type="button" class="av-btn${i===0?' sel':''}" data-idx="${i}">${a}</button>`).join('');
+  g.addEventListener('click', e => {
+    const b = e.target.closest('.av-btn'); if(!b) return;
+    g.querySelectorAll('.av-btn').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel');
+  });
+}
+function getAuthAvatar() {
+  const sel = document.querySelector('.av-btn.sel');
+  const idx = sel ? parseInt(sel.dataset.idx) : 0;
+  return AVATARS[idx] || '😊';
+}
+function doAuthLogin() {
+  const name = document.getElementById('aName').value.trim();
+  const age = parseInt(document.getElementById('aAge').value)||0;
+  const email = document.getElementById('aEmail').value.trim();
+  const gender = document.getElementById('aGender').value;
+  if(!name) { toast('Introdu un nume!','err'); return; }
+  if(!email || !email.includes('@')) { toast('Email invalid!','err'); return; }
+  const avatar = getAuthAvatar();
+  currentUser = { id:'u_'+Date.now(), name, age, email, gender, avatar, height:0, weight:0, blood:'', allergies:'', chronic:'', joinedAt: today() };
+  localStorage.setItem(KEYS.user, JSON.stringify(currentUser));
+  startApp();
+}
+function startApp() {
+  checkTodayAlerts();
+  showSection('dashboard');
+}
+function confirmSwitchUser() {
+  showConfirm('Deconectare', 'Vrei să te deconectezi din VitalisAI?', () => window.logout());
+}
+
+/* ================================================================
+   NAVIGATION
+================================================================ */
+const SECTIONS = ['dashboard','history','vitals','nutritionists','appointments','profile'];
+function showSection(id) {
+  SECTIONS.forEach(s => {
+    document.getElementById('sec-'+s).classList.toggle('hidden', s!==id);
+    const si = document.getElementById('si-'+s);
+    if(si) si.classList.toggle('active', s===id);
+  });
+  if(id==='dashboard') renderDashboard();
+  if(id==='history') renderHistory();
+  if(id==='vitals') renderVitals();
+  if(id==='nutritionists') renderNutritionists();
+  if(id==='appointments') renderAppointments();
+  if(id==='profile') renderProfile();
+}
+
+/* ================================================================
+   DASHBOARD
+================================================================ */
+function renderDashboard() {
+  document.getElementById('dashWelcome').textContent = 'Bun venit, ' + currentUser.name + '!';
+
+  const futureAppts = appointments.filter(a=>a.status==='viitoare').sort((a,b)=>a.date.localeCompare(b.date));
+  const lastConsult = [...history].filter(h=>h.type==='consultatie').sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const lastVital = [...vitals].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const bmi = lastVital && currentUser.height ? (lastVital.weight / Math.pow(currentUser.height/100,2)).toFixed(1) : (currentUser.height && currentUser.weight ? (currentUser.weight/Math.pow(currentUser.height/100,2)).toFixed(1) : '—');
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Înregistrări medicale</div><div class="stat-value" style="color:var(--primary)">${history.length}</div><div class="stat-sub">total în istoric</div></div>
+    <div class="stat-card"><div class="stat-label">Programări viitoare</div><div class="stat-value" style="color:var(--green)">${futureAppts.length}</div><div class="stat-sub">${futureAppts[0] ? 'Urm: '+fmtDate(futureAppts[0].date) : 'niciuna'}</div></div>
+    <div class="stat-card"><div class="stat-label">Ultima consultație</div><div class="stat-value" style="color:var(--amber);font-size:1.1rem">${lastConsult ? fmtDate(lastConsult.date) : '—'}</div><div class="stat-sub">${lastConsult ? esc(lastConsult.doctor||'') : '—'}</div></div>
+    <div class="stat-card"><div class="stat-label">IMC curent</div><div class="stat-value" style="color:var(--purple)">${bmi}</div><div class="stat-sub">${lastVital ? lastVital.weight+'kg' : currentUser.weight ? currentUser.weight+'kg' : '—'}</div></div>
+  `;
+
+  // weight chart
+  const wData = [...vitals].sort((a,b)=>a.date.localeCompare(b.date)).slice(-6);
+  if(dashWeightChart) dashWeightChart.destroy();
+  const ctx = document.getElementById('dashWeightChart').getContext('2d');
+  dashWeightChart = new Chart(ctx, {
+    type:'line', data:{
+      labels: wData.map(v=>fmtDateShort(v.date)),
+      datasets:[{ label:'Greutate (kg)', data: wData.map(v=>v.weight), borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,.1)', borderWidth:2, fill:true, tension:.4, pointRadius:4 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:11}}}, y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:11}},beginAtZero:false} } }
+  });
+
+  // activity list
+  const allActivity = [
+    ...history.map(h=>({date:h.date, text:`${TYPE_LABELS[h.type]}: ${esc(h.diag)}`, color:'var(--primary)'})),
+    ...vitals.map(v=>({date:v.date, text:`Parametri vitali: ${v.weight}kg`, color:'var(--green)'})),
+    ...appointments.filter(a=>a.status!=='anulata').map(a=>({date:a.date, text:`Programare: ${esc(a.nutName)}`, color:'var(--amber)'})),
+  ].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+
+  document.getElementById('dashActivity').innerHTML = allActivity.length ? allActivity.map(a=>`
+    <div style="display:flex;gap:.75rem;align-items:flex-start;margin-bottom:.65rem">
+      <span style="width:8px;height:8px;border-radius:50%;background:${a.color};margin-top:6px;flex-shrink:0"></span>
+      <div><div style="font-size:.84rem;font-weight:500">${a.text}</div><div style="font-size:.74rem;color:var(--text2)">${fmtDate(a.date)}</div></div>
+    </div>`).join('') : '<div class="empty"><i class="bi bi-clock-history"></i><p>Nicio activitate înregistrată.</p></div>';
+}
+
+/* ================================================================
+   HISTORY
+================================================================ */
+function renderHistory() {
+  const search = (document.getElementById('histSearch')?.value||'').toLowerCase();
+  const typeF = document.getElementById('histTypeFilter')?.value||'';
+  const dateFrom = document.getElementById('histDateFrom')?.value||'';
+  const dateTo = document.getElementById('histDateTo')?.value||'';
+
+  let data = [...history].sort((a,b)=>b.date.localeCompare(a.date));
+  if(search) data = data.filter(h=>h.diag.toLowerCase().includes(search)||( h.doctor||'').toLowerCase().includes(search));
+  if(typeF) data = data.filter(h=>h.type===typeF);
+  if(dateFrom) data = data.filter(h=>h.date>=dateFrom);
+  if(dateTo)   data = data.filter(h=>h.date<=dateTo);
+
+  const tbody = document.getElementById('histTbody');
+  if(!data.length){
+    tbody.innerHTML = `<tr><td colspan="6" class="empty"><i class="bi bi-journal-x"></i><p>Nicio înregistrare găsită.</p></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(h=>`
+    <tr>
+      <td style="white-space:nowrap;font-weight:600">${fmtDate(h.date)}</td>
+      <td><span class="chip ${TYPE_COLORS[h.type]||'chip-gray'}">${TYPE_LABELS[h.type]||h.type}</span></td>
+      <td><div style="font-weight:600;font-size:.86rem">${esc(h.diag)}</div>${h.docs?`<div style="font-size:.72rem;color:var(--text2);margin-top:.1rem"><i class="bi bi-paperclip"></i> ${esc(h.docs)}</div>`:''}</td>
+      <td style="font-size:.85rem">${esc(h.doctor||'—')}</td>
+      <td style="font-size:.82rem;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.treat||'—')}</td>
+      <td><div class="tbl-actions">
+        <button class="btn-ghost btn-sm" onclick="editHistory('${h.id}')" title="Editează"><i class="bi bi-pencil"></i></button>
+        <button class="btn-danger btn-sm" onclick="deleteHistory('${h.id}')" title="Șterge"><i class="bi bi-trash3"></i></button>
+        <button class="btn-ghost btn-sm" onclick="printRecord('${h.id}')" title="Print"><i class="bi bi-printer"></i></button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function openHistoryModal(id) {
+  editingHistId = id||null;
+  const h = id ? history.find(x=>x.id===id) : null;
+  document.getElementById('histModalTitle').textContent = id ? 'Editează înregistrarea' : 'Înregistrare medicală nouă';
+  document.getElementById('hDate').value = h?.date||today();
+  document.getElementById('hType').value = h?.type||'';
+  document.getElementById('hDiag').value = h?.diag||'';
+  document.getElementById('hDoctor').value = h?.doctor||'';
+  document.getElementById('hTreat').value = h?.treat||'';
+  document.getElementById('hNotes').value = h?.notes||'';
+  document.getElementById('hDocs').value = h?.docs||'';
+  openModal('histModal');
+}
+
+function editHistory(id){ openHistoryModal(id); }
+
+async function saveHistory() {
+  const date = document.getElementById('hDate').value;
+  const type = document.getElementById('hType').value;
+  const diag = document.getElementById('hDiag').value.trim();
+  if(!date) { toast('Selectează o dată!','err'); return; }
+  if(!type) { toast('Selectează tipul!','err'); return; }
+  if(!diag) { toast('Introdu diagnosticul / motivul!','err'); return; }
+
+  const body = { date, type, diag,
+    doctor: document.getElementById('hDoctor').value.trim(),
+    treat:  document.getElementById('hTreat').value.trim(),
+    notes:  document.getElementById('hNotes').value.trim(),
+    docs:   document.getElementById('hDocs').value.trim(),
+  };
+
+  try {
+    if(editingHistId) {
+      const r = await fetch('/api/medical/records/'+editingHistId, { method:'PUT', headers: API_HDR(), body: JSON.stringify(body) });
+      if(!r.ok) { const e=await r.json(); toast(e.eroare||'Eroare.','err'); return; }
+      const idx = history.findIndex(x=>x.id===editingHistId);
+      if(idx>=0) history[idx] = { ...history[idx], ...body };
+      toast('Înregistrare actualizată!','ok');
+    } else {
+      const r = await fetch('/api/medical/records', { method:'POST', headers: API_HDR(), body: JSON.stringify(body) });
+      if(!r.ok) { const e=await r.json(); toast(e.eroare||'Eroare.','err'); return; }
+      const data = await r.json();
+      history.unshift({ id: data.id, ...body, createdAt: Date.now() });
+      toast('Înregistrare adăugată!','ok');
+    }
+  } catch(e) { toast('Eroare de rețea.','err'); return; }
+  closeModal('histModal'); renderHistory();
+}
+
+function deleteHistory(id) {
+  showConfirm('Ștergi înregistrarea?', 'Aceasta nu poate fi recuperată.', async ()=>{
+    try { await fetch('/api/medical/records/'+id, { method:'DELETE', headers: API_HDR() }); } catch(e){}
+    history = history.filter(h=>h.id!==id);
+    renderHistory(); toast('Înregistrare ștearsă.','info');
+  });
+}
+
+function printRecord(id) {
+  const h = history.find(x=>x.id===id); if(!h) return;
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Fișă medicală</title><style>body{font-family:Arial,sans-serif;max-width:700px;margin:2rem auto;color:#1a2340}h1{color:#2563eb}table{width:100%;border-collapse:collapse;margin-top:1rem}td{padding:.6rem .8rem;border-bottom:1px solid #dde4f0;vertical-align:top}td:first-child{font-weight:600;width:35%;color:#5a6580}</style></head><body><h1>Fișă Medicală · ${esc(currentUser.name)}</h1><table><tr><td>Data</td><td>${fmtDate(h.date)}</td></tr><tr><td>Tip</td><td>${TYPE_LABELS[h.type]||h.type}</td></tr><tr><td>Diagnostic</td><td>${esc(h.diag)}</td></tr><tr><td>Medic</td><td>${esc(h.doctor||'·')}</td></tr><tr><td>Tratament</td><td>${esc(h.treat||'·')}</td></tr><tr><td>Observații</td><td>${esc(h.notes||'·')}</td></tr>${h.docs?`<tr><td>Documente</td><td>${esc(h.docs)}</td></tr>`:''}</table><p style="color:#8b97b8;font-size:.8rem;margin-top:2rem">Generat de MedVitalis · ${new Date().toLocaleDateString('ro-RO')}</p></body></html>`);
+  w.document.close(); w.print();
+}
+
+/* ================================================================
+   VITALS
+================================================================ */
+function renderVitals() {
+  const sorted = [...vitals].sort((a,b)=>b.date.localeCompare(a.date));
+  const tbody = document.getElementById('vitalsTbody');
+  if(!sorted.length){
+    tbody.innerHTML = `<tr><td colspan="7" class="empty"><i class="bi bi-heart-pulse"></i><p>Niciun parametru înregistrat.</p></td></tr>`;
+  } else {
+    tbody.innerHTML = sorted.map(v=>{
+      const h = currentUser.height||0;
+      const bmi = h&&v.weight ? (v.weight/Math.pow(h/100,2)).toFixed(1) : '—';
+      const bmiChip = bmi!=='—' ? (bmi<18.5?'chip-blue':bmi<25?'chip-green':bmi<30?'chip-amber':'chip-red') : '';
+      return `<tr>
+        <td style="white-space:nowrap;font-weight:600">${fmtDate(v.date)}</td>
+        <td>${v.weight||'—'} kg</td>
+        <td>${bmi!=='—'?`<span class="chip ${bmiChip}">${bmi}</span>`:'—'}</td>
+        <td>${v.bp||'—'}</td>
+        <td>${v.glucose||'—'} ${v.glucose?'mg/dL':''}</td>
+        <td>${v.pulse||'—'} ${v.pulse?'bpm':''}</td>
+        <td><div class="tbl-actions">
+          <button class="btn-ghost btn-sm" onclick="editVital('${v.id}')"><i class="bi bi-pencil"></i></button>
+          <button class="btn-danger btn-sm" onclick="deleteVital('${v.id}')"><i class="bi bi-trash3"></i></button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+  buildVitalCharts();
+}
+
+function openVitalsModal(id) {
+  editingVitalId = id||null;
+  const v = id ? vitals.find(x=>x.id===id) : null;
+  document.getElementById('vDate').value = v?.date||today();
+  document.getElementById('vWeight').value = v?.weight||'';
+  document.getElementById('vBP').value = v?.bp||'';
+  document.getElementById('vGluc').value = v?.glucose||'';
+  document.getElementById('vPulse').value = v?.pulse||'';
+  openModal('vitalsModal');
+}
+function editVital(id){ openVitalsModal(id); }
+function deleteVital(id){
+  showConfirm('Ștergi înregistrarea?','',async ()=>{
+    try { await fetch('/api/medical/vitals/'+id, { method:'DELETE', headers: API_HDR() }); } catch(e){}
+    vitals = vitals.filter(v=>v.id!==id); renderVitals(); toast('Șters.','info');
+  });
+}
+async function saveVitals() {
+  const date = document.getElementById('vDate').value;
+  if(!date){ toast('Selectează o dată!','err'); return; }
+  const w = num(document.getElementById('vWeight').value);
+  const g = num(document.getElementById('vGluc').value);
+  const p = num(document.getElementById('vPulse').value);
+  if(w<0||g<0||p<0){ toast('Valorile trebuie să fie pozitive!','err'); return; }
+  const body = { date, weight: w||null, bp: document.getElementById('vBP').value.trim()||null, glucose: g||null, pulse: p||null };
+  try {
+    if(editingVitalId){
+      const r = await fetch('/api/medical/vitals/'+editingVitalId, { method:'PUT', headers: API_HDR(), body: JSON.stringify(body) });
+      if(!r.ok){ const e=await r.json(); toast(e.eroare||'Eroare.','err'); return; }
+      const idx = vitals.findIndex(x=>x.id===editingVitalId);
+      if(idx>=0) vitals[idx]={...vitals[idx],...body};
+      toast('Actualizat!','ok');
+    } else {
+      const r = await fetch('/api/medical/vitals', { method:'POST', headers: API_HDR(), body: JSON.stringify(body) });
+      if(!r.ok){ const e=await r.json(); toast(e.eroare||'Eroare.','err'); return; }
+      const data = await r.json();
+      // upsert: replace if same date exists, else add
+      const ex = vitals.findIndex(v=>v.date===date);
+      if(ex>=0) vitals[ex] = { id:data.id, ...body, createdAt:Date.now() };
+      else vitals.unshift({ id:data.id, ...body, createdAt:Date.now() });
+      toast('Adăugat!','ok');
+    }
+  } catch(e) { toast('Eroare de rețea.','err'); return; }
+  closeModal('vitalsModal'); renderVitals();
+}
+
+function buildVitalCharts() {
+  const sorted = [...vitals].sort((a,b)=>a.date.localeCompare(b.date));
+  const labels = sorted.map(v=>fmtDateShort(v.date));
+  const chartDefaults = { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}}, y:{ticks:{font:{size:10}},grid:{color:'rgba(0,0,0,.05)'},beginAtZero:false} } };
+
+  if(weightChart) weightChart.destroy();
+  weightChart = new Chart(document.getElementById('weightChart').getContext('2d'),{
+    type:'line',data:{labels,datasets:[{label:'Greutate',data:sorted.map(v=>v.weight),borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.1)',fill:true,tension:.4,borderWidth:2,pointRadius:4}]},
+    options:{...chartDefaults}
+  });
+
+  if(glycChart) glycChart.destroy();
+  glycChart = new Chart(document.getElementById('glycChart').getContext('2d'),{
+    type:'line',data:{labels,datasets:[{label:'Glicemie',data:sorted.map(v=>v.glucose),borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.1)',fill:true,tension:.4,borderWidth:2,pointRadius:4}]},
+    options:{...chartDefaults}
+  });
+
+  // BP chart, parse systolic/diastolic
+  const sysBP = sorted.map(v=>{ if(!v.bp) return null; const p=v.bp.split('/'); return p[0]?parseInt(p[0]):null; });
+  const diaBP = sorted.map(v=>{ if(!v.bp) return null; const p=v.bp.split('/'); return p[1]?parseInt(p[1]):null; });
+  if(bpChart) bpChart.destroy();
+  bpChart = new Chart(document.getElementById('bpChart').getContext('2d'),{
+    type:'line',data:{labels,datasets:[
+      {label:'Sistolică',data:sysBP,borderColor:'#dc2626',backgroundColor:'rgba(220,38,38,.08)',fill:false,tension:.4,borderWidth:2,pointRadius:3},
+      {label:'Diastolică',data:diaBP,borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,.08)',fill:false,tension:.4,borderWidth:2,pointRadius:3}
+    ]},
+    options:{...chartDefaults,plugins:{legend:{display:true,labels:{font:{size:11}}}}}
+  });
+}
+
+/* ================================================================
+   NUTRITIONISTS
+================================================================ */
+function renderNutritionists() {
+  const search = (document.getElementById('nutSearch')?.value||'').toLowerCase();
+  const spec = document.getElementById('nutSpecFilter')?.value||'';
+  const minRating = num(document.getElementById('nutRatingFilter')?.value||0);
+  const maxPrice = num(document.getElementById('nutPriceFilter')?.value||0);
+
+  let data = [...nutritionists];
+  if(search) data = data.filter(n=>n.name.toLowerCase().includes(search));
+  if(spec) data = data.filter(n=>n.spec===spec);
+  if(minRating) data = data.filter(n=>n.rating>=minRating);
+  if(maxPrice) data = data.filter(n=>n.price<=maxPrice);
+
+  const grid = document.getElementById('nutGrid');
+  if(!data.length){
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><i class="bi bi-people"></i><p>Niciun nutriționist găsit.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = data.map(n=>{
+    const nutRevs = reviews.filter(r=>r.nutId===n.id);
+    const avgRating = nutRevs.length ? (nutRevs.reduce((s,r)=>s+r.rating,0)/nutRevs.length).toFixed(1) : n.rating;
+    const totalRevs = nutRevs.length || n.reviews;
+    return `<div class="nut-card" style="--nc-color:${n.color}">
+      <div class="nut-cover"></div>
+      <div class="nut-body">
+        <div class="nut-avatar">${n.avatar}</div>
+        <div class="nut-name">${esc(n.name)}</div>
+        <div class="nut-spec">${esc(n.specLabel)}</div>
+        <div class="stars">${starsHtml(avgRating)} <span style="font-size:.78rem;color:var(--text2);font-weight:500">${avgRating} (${totalRevs} recenzii)</span></div>
+        <div class="nut-meta">
+          <span><i class="bi bi-cash"></i> ${n.price} lei/sesiune</span>
+          <span><i class="bi bi-clock"></i> ${esc(n.avail)}</span>
+        </div>
+      </div>
+      <div class="nut-footer">
+        <button class="btn-ghost btn-sm" onclick="openNutModal('${n.id}')"><i class="bi bi-person-badge"></i> Vezi profil</button>
+        <button class="btn-primary btn-sm" onclick="openApptModal('${n.id}')"><i class="bi bi-calendar-plus"></i> Programează-te</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openNutModal(id) {
+  const n = nutritionists.find(x=>x.id===id); if(!n) return;
+  const nutRevs = reviews.filter(r=>r.nutId===id);
+  const avgRating = nutRevs.length ? (nutRevs.reduce((s,r)=>s+r.rating,0)/nutRevs.length).toFixed(1) : n.rating;
+
+  document.getElementById('nutModalTitle').textContent = n.name;
+  document.getElementById('nutModalBody').innerHTML = `
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem">
+      <div style="font-size:3rem">${n.avatar}</div>
+      <div>
+        <div style="font-size:1.1rem;font-weight:700">${esc(n.name)}</div>
+        <div style="font-size:.85rem;color:var(--primary);font-weight:600">${esc(n.specLabel)}</div>
+        <div class="stars" style="margin-top:.25rem">${starsHtml(avgRating)} <span style="font-size:.8rem;color:var(--text2)">${avgRating}/5 · ${nutRevs.length||n.reviews} recenzii</span></div>
+      </div>
+    </div>
+    <div class="form-grid" style="margin-bottom:1rem">
+      <div style="background:var(--surface2);border-radius:9px;padding:.75rem"><div style="font-size:.72rem;font-weight:600;color:var(--text2);text-transform:uppercase;margin-bottom:.25rem">Preț / sesiune</div><div style="font-weight:700;font-size:1rem">${n.price} lei</div></div>
+      <div style="background:var(--surface2);border-radius:9px;padding:.75rem"><div style="font-size:.72rem;font-weight:600;color:var(--text2);text-transform:uppercase;margin-bottom:.25rem">Disponibilitate</div><div style="font-weight:600;font-size:.88rem">${esc(n.avail)}</div></div>
+    </div>
+    <div style="margin-bottom:1rem"><div style="font-weight:600;font-size:.88rem;margin-bottom:.4rem">Despre</div><p style="font-size:.86rem;color:var(--text2);line-height:1.6">${esc(n.bio)}</p></div>
+    <div style="margin-bottom:1rem"><div style="font-weight:600;font-size:.88rem;margin-bottom:.4rem">Educație</div><p style="font-size:.86rem;color:var(--text2)">${esc(n.education)}</p></div>
+    <div style="margin-bottom:1.25rem"><div style="font-weight:600;font-size:.88rem;margin-bottom:.4rem">Limbi vorbite</div><p style="font-size:.86rem;color:var(--text2)">${esc(n.languages)}</p></div>
+    ${nutRevs.length?`<div style="font-weight:600;font-size:.9rem;margin-bottom:.65rem">Recenzii (${nutRevs.length})</div>${nutRevs.map(r=>`<div style="background:var(--surface2);border-radius:9px;padding:.75rem;margin-bottom:.5rem"><div class="stars" style="font-size:.9rem;margin-bottom:.2rem">${starsHtml(r.rating)}</div><div style="font-size:.84rem;color:var(--text2)">${esc(r.text)}</div></div>`).join('')}`:
+    '<div style="color:var(--text2);font-size:.85rem">Nicio recenzie disponibilă.</div>'}
+  `;
+  document.getElementById('nutModalFooter').innerHTML = `
+    <button class="btn-ghost" onclick="closeModal('nutModal')">Închide</button>
+    <button class="btn-primary" onclick="closeModal('nutModal');openApptModal('${n.id}')"><i class="bi bi-calendar-plus"></i> Programează-te</button>
+  `;
+  openModal('nutModal');
+}
+
+/* ================================================================
+   APPOINTMENTS
+================================================================ */
+function openApptModal(nutId) {
+  const sel = document.getElementById('apptNut');
+  sel.innerHTML = nutritionists.map(n=>`<option value="${n.id}"${n.id===nutId?' selected':''}>${esc(n.name)}, ${n.specLabel}</option>`).join('');
+
+  const timesSel = document.getElementById('apptTime');
+  const times = [];
+  for(let h=9;h<=17;h++) { times.push(h.toString().padStart(2,'0')+':00'); if(h<17) times.push(h.toString().padStart(2,'0')+':30'); }
+  timesSel.innerHTML = times.map(t=>`<option value="${t}">${t}</option>`).join('');
+
+  // default to tomorrow
+  const tmr = new Date(); tmr.setDate(tmr.getDate()+1);
+  document.getElementById('apptDate').value = tmr.toISOString().split('T')[0];
+  document.getElementById('apptDate').min = today();
+  document.getElementById('apptNote').value = '';
+  openModal('apptModal');
+}
+
+async function saveAppointment() {
+  const nutId = document.getElementById('apptNut').value;
+  const date = document.getElementById('apptDate').value;
+  const time = document.getElementById('apptTime').value;
+  const type = document.getElementById('apptType').value;
+  const note = document.getElementById('apptNote').value.trim();
+
+  if(!date){ toast('Selectează o dată!','err'); return; }
+  if(date < today()){ toast('Nu poți programa în trecut!','err'); return; }
+  const nut = nutritionists.find(n=>n.id===nutId);
+  const body = { date, time, type, nut_id:nutId, nut_name:nut?.name||'', note };
+  try {
+    const r = await fetch('/api/medical/appointments', { method:'POST', headers: API_HDR(), body: JSON.stringify(body) });
+    if(!r.ok){ const e=await r.json(); toast(e.eroare||'Eroare.','err'); return; }
+    const data = await r.json();
+    appointments.unshift({ id:data.id, nutId, nutName:nut?.name||'', date, time, type, note, status:'viitoare', createdAt:Date.now() });
+  } catch(e) { toast('Eroare de rețea.','err'); return; }
+  closeModal('apptModal'); renderAppointments(); toast('Programare creată!','ok');
+}
+
+function renderAppointments() {
+  const now = today();
+  // Programările trecute sunt marcate finalizate de backend la încărcare; aici doar pentru afișare imediată
+  appointments.forEach(a=>{ if(a.status==='viitoare' && a.date<now) a.status='finalizata'; });
+
+  const future = appointments.filter(a=>a.status==='viitoare').sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+  const past   = appointments.filter(a=>a.status!=='viitoare').sort((a,b)=>b.date.localeCompare(a.date));
+
+  const futEl = document.getElementById('apptUpcoming');
+  futEl.innerHTML = `<div style="font-weight:700;font-size:1rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem"><i class="bi bi-calendar-check" style="color:var(--green)"></i> Programări viitoare</div>` + (future.length ? future.map(a=>apptCard(a,false)).join('') : '<div class="empty"><i class="bi bi-calendar"></i><p>Nicio programare viitoare.</p></div>');
+
+  const pastEl = document.getElementById('apptPast');
+  pastEl.innerHTML = `<div style="font-weight:700;font-size:1rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem"><i class="bi bi-clock-history" style="color:var(--text2)"></i> Programări anterioare</div>` + (past.length ? past.map(a=>apptCard(a,true)).join('') : '<div class="empty"><i class="bi bi-archive"></i><p>Niciun istoric.</p></div>');
+}
+
+function apptCard(a, isPast) {
+  const d = new Date(a.date);
+  const months = ['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Nov','Dec'];
+  const statusChip = a.status==='anulata' ? '<span class="chip chip-red">Anulată</span>' :
+                     a.status==='finalizata' ? '<span class="chip chip-green">Finalizată</span>' :
+                     '<span class="chip chip-blue">Viitoare</span>';
+  const typeLabel = a.type==='online'?'<i class="bi bi-camera-video"></i> Online':'<i class="bi bi-building"></i> La clinică';
+  const hasReview = reviews.some(r=>r.nutId===a.nutId && r.userId===currentUser.id);
+
+  const actions = isPast ? `
+    ${!hasReview&&a.status==='finalizata'?`<button class="btn-ghost btn-sm" onclick="openReviewModal('${a.nutId}')"><i class="bi bi-star"></i> Recenzie</button>`:''}
+    ${hasReview?'<span class="chip chip-amber"><i class="bi bi-star-fill"></i> Recenzat</span>':''}
+  ` : `
+    ${a.status==='viitoare'?`<button class="btn-danger btn-sm" onclick="cancelAppt('${a.id}')"><i class="bi bi-x-circle"></i> Anulează</button>`:''}
+  `;
+
+  return `<div class="appt-card">
+    <div class="appt-date-box">
+      <div class="aday">${d.getDate()}</div>
+      <div class="amon">${months[d.getMonth()]}</div>
+    </div>
+    <div class="appt-info">
+      <div class="appt-nut">${esc(a.nutName)}</div>
+      <div class="appt-meta">
+        <span>${a.time}</span>
+        <span>${typeLabel}</span>
+        ${statusChip}
+        ${a.note?`<span style="color:var(--text2);font-style:italic">${esc(a.note.slice(0,50))}${a.note.length>50?'…':''}</span>`:''}
+      </div>
+    </div>
+    <div class="appt-actions">${actions}</div>
+  </div>`;
+}
+
+function cancelAppt(id) {
+  showConfirm('Anulezi programarea?','Programarea va fi marcată ca anulată și va rămâne în istoric.', async ()=>{
+    try { await fetch('/api/medical/appointments/'+id+'/cancel', { method:'PUT', headers: API_HDR() }); } catch(e){}
+    const a = appointments.find(x=>x.id===id);
+    if(a) a.status='anulata';
+    renderAppointments(); toast('Programare anulată.','info');
+  });
+}
+
+/* ================================================================
+   REVIEWS
+================================================================ */
+function openReviewModal(nutId) {
+  const nut = nutritionists.find(n=>n.id===nutId);
+  document.getElementById('revNutName').textContent = nut?.name||nutId;
+  document.getElementById('revNutId').value = nutId;
+  document.getElementById('revText').value='';
+  selectedStars = 0;
+  renderStars(0);
+  openModal('reviewModal');
+}
+function renderStars(val) {
+  document.querySelectorAll('#starsInput span').forEach((s,i)=>{
+    s.classList.toggle('lit', i<val);
+  });
+}
+function saveReview() {
+  const nutId = document.getElementById('revNutId').value;
+  const text = document.getElementById('revText').value.trim();
+  if(!selectedStars){ toast('Selectează un rating!','err'); return; }
+  // check user had a completed appointment with this nutritionist
+  const hadAppt = appointments.some(a=>a.nutId===nutId && a.status==='finalizata');
+  if(!hadAppt){ toast('Poți adăuga o recenzie doar după o programare finalizată!','err'); return; }
+  const existing = reviews.findIndex(r=>r.nutId===nutId && r.userId===currentUser.id);
+  if(existing>=0) reviews[existing]={...reviews[existing],rating:selectedStars,text,createdAt:Date.now()};
+  else reviews.push({id:uid(),nutId,userId:currentUser.id,rating:selectedStars,text,createdAt:Date.now()});
+  saveAll(); closeModal('reviewModal'); renderAppointments(); toast('Recenzie publicată!','ok');
+}
+
+/* ================================================================
+   PROFILE
+================================================================ */
+function renderProfile() {
+  const u = currentUser;
+  document.getElementById('profAvatar').textContent = u.avatar;
+  document.getElementById('profName').textContent = u.name;
+  document.getElementById('profEmail').textContent = u.email;
+
+  const lastVital = [...vitals].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const w = lastVital?.weight || u.weight || 0;
+  const bmi = u.height&&w ? (w/Math.pow(u.height/100,2)).toFixed(1) : '—';
+
+  document.getElementById('profStats').innerHTML = `
+    <div class="stat-item"><div class="stat-item-label">Vârstă</div><div class="stat-item-val">${u.age||'—'} ani</div></div>
+    <div class="stat-item"><div class="stat-item-label">Grupă sanguină</div><div class="stat-item-val">${u.blood||'—'}</div></div>
+    <div class="stat-item"><div class="stat-item-label">Înălțime</div><div class="stat-item-val">${u.height||'—'} cm</div></div>
+    <div class="stat-item"><div class="stat-item-label">IMC</div><div class="stat-item-val">${bmi}</div></div>
+  `;
+
+  document.getElementById('profDetails').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65rem;font-size:.86rem">
+      <div><span style="color:var(--text2);font-weight:600">Gen:</span> ${u.gender==='F'?'Feminin':u.gender==='M'?'Masculin':u.gender||'—'}</div>
+      <div><span style="color:var(--text2);font-weight:600">Email:</span> ${esc(u.email)}</div>
+      <div><span style="color:var(--text2);font-weight:600">Greutate curentă:</span> ${w||'—'} kg</div>
+      <div><span style="color:var(--text2);font-weight:600">Alergii:</span> ${esc(u.allergies)||'—'}</div>
+      <div style="grid-column:1/-1"><span style="color:var(--text2);font-weight:600">Condiții cronice:</span> ${esc(u.chronic)||'—'}</div>
+    </div>
+  `;
+
+  const sorted = [...vitals].sort((a,b)=>a.date.localeCompare(b.date));
+  if(bmiChart) bmiChart.destroy();
+  const bmis = sorted.map(v=>u.height&&v.weight?(v.weight/Math.pow(u.height/100,2)).toFixed(1):null);
+  bmiChart = new Chart(document.getElementById('bmiChart').getContext('2d'),{
+    type:'line',data:{labels:sorted.map(v=>fmtDateShort(v.date)),datasets:[{label:'IMC',data:bmis,borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,.1)',fill:true,tension:.4,borderWidth:2,pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{color:'rgba(0,0,0,.05)'}},y:{ticks:{font:{size:10}},grid:{color:'rgba(0,0,0,.05)'},beginAtZero:false}}}
+  });
+}
+
+function openProfileEditModal() {
+  const u = currentUser;
+  document.getElementById('peName').value=u.name;
+  document.getElementById('peEmail').value=u.email;
+  document.getElementById('peAge').value=u.age||'';
+  document.getElementById('peHeight').value=u.height||'';
+  document.getElementById('peWeight').value=u.weight||'';
+  document.getElementById('peBlood').value=u.blood||'';
+  document.getElementById('peGender').value=u.gender||'';
+  document.getElementById('peAllergies').value=u.allergies||'';
+  document.getElementById('peChronic').value=u.chronic||'';
+  openModal('profileEditModal');
+}
+async function saveProfile() {
+  const name = document.getElementById('peName').value.trim();
+  const email = document.getElementById('peEmail').value.trim();
+  if(!name){ toast('Introdu un nume!','err'); return; }
+  if(!email||!email.includes('@')){ toast('Email invalid!','err'); return; }
+  const initials = name.split(/\s+/).map(p => p[0]).join('').toUpperCase().slice(0, 2) || '?';
+  currentUser = { ...currentUser, name, email, avatar:initials, age:parseInt(document.getElementById('peAge').value)||0, height:num(document.getElementById('peHeight').value), weight:num(document.getElementById('peWeight').value), blood:document.getElementById('peBlood').value, gender:document.getElementById('peGender').value, allergies:document.getElementById('peAllergies').value.trim(), chronic:document.getElementById('peChronic').value.trim() };
+  localStorage.setItem(KEYS.user, JSON.stringify(currentUser));
+  // un singur cont: scrie câmpurile fizice în backend; păstrează goal/activity (UPSERT scrie tot)
+  try {
+    const token = localStorage.getItem('vitalis_token');
+    const genderMap = { M:'masculin', F:'feminin', A:'altul' };
+    await fetch('/api/user/profile', { method:'PUT', headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body: JSON.stringify({ height: currentUser.height||null, weight: currentUser.weight||null, age: currentUser.age||null, gender: genderMap[currentUser.gender]||null, goal: currentUser.goal||null, activity_level: currentUser.activity||null }) });
+  } catch(e) { /* păstrat local */ }
+  closeModal('profileEditModal'); renderProfile(); toast('Profil salvat!','ok');
+}
+
+/* ================================================================
+   TODAY ALERTS
+================================================================ */
+function checkTodayAlerts() {
+  const t = today();
+  const todayAppts = appointments.filter(a=>a.date===t&&a.status==='viitoare');
+  const el = document.getElementById('todayAlert');
+  if(todayAppts.length){
+    el.innerHTML = `<div class="alert alert-warn"><i class="bi bi-bell-fill"></i><div>Ai ${todayAppts.length} programare(i) astăzi: ${todayAppts.map(a=>`<strong>${esc(a.nutName)}</strong> la ${a.time}`).join(', ')}.</div></div>`;
+  } else { el.innerHTML=''; }
+}
+
+/* ================================================================
+   EXPORT / IMPORT
+================================================================ */
+function exportMedical() {
+  const payload = { history, vitals, exportedAt:new Date().toISOString() };
+  dl(JSON.stringify(payload,null,2), `medvitalis-medical-${today()}.json`);
+  toast('Date medicale exportate!','ok');
+}
+function exportAllData() {
+  const payload = { user:currentUser, history, vitals, appointments, reviews, exportedAt:new Date().toISOString() };
+  dl(JSON.stringify(payload,null,2), `medvitalis-backup-${today()}.json`);
+  toast('Backup complet exportat!','ok');
+}
+function dl(content, filename) {
+  const b = new Blob([content],{type:'application/json'});
+  const u = URL.createObjectURL(b);
+  const a = document.createElement('a');
+  a.href=u; a.download=filename; a.click(); URL.revokeObjectURL(u);
+}
+
+async function importRecords(records) {
+  for (const h of (records||[])) {
+    const body = { date:h.date, type:h.type||'altceva', diag:h.diag||h.title||'—',
+      doctor:h.doctor||'', treat:h.treat||'', notes:h.notes||'', docs:h.docs||'' };
+    try { await fetch('/api/medical/records', { method:'POST', headers: API_HDR(), body: JSON.stringify(body) }); } catch(e){}
+  }
+}
+async function importVitals(rows) {
+  for (const v of (rows||[])) {
+    const body = { date:v.date, weight:v.weight||null, bp:v.bp||null, glucose:v.glucose||null, pulse:v.pulse||null };
+    try { await fetch('/api/medical/vitals', { method:'POST', headers: API_HDR(), body: JSON.stringify(body) }); } catch(e){}
+  }
+}
+
+document.getElementById('importFileInput').addEventListener('change', function(){
+  const f=this.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      showConfirm('Importă backup complet?',`Fișierul conține ${d.history?.length||0} înregistrări medicale și ${d.vitals?.length||0} parametri vitali. Vor fi adăugate în cont.`,async ()=>{
+        await importRecords(d.history);
+        await importVitals(d.vitals);
+        if(d.reviews){ reviews=d.reviews; saveLocalOnly(); }
+        await loadAll(); renderDashboard(); toast('Date importate cu succes!','ok');
+      });
+    }catch{ toast('Fișier JSON invalid!','err'); }
+  };
+  r.readAsText(f); this.value='';
+});
+
+document.getElementById('importMedInput').addEventListener('change', function(){
+  const f=this.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      showConfirm('Importă date medicale?',`Fișierul conține ${d.history?.length||0} înregistrări. Vor fi adăugate în cont.`,async ()=>{
+        await importRecords(d.history);
+        await importVitals(d.vitals);
+        await loadAll(); renderHistory(); toast('Date medicale importate!','ok');
+      });
+    }catch{ toast('Fișier JSON invalid!','err'); }
+  };
+  r.readAsText(f); this.value='';
+});
+
+/* ================================================================
+   MODALS
+================================================================ */
+function openModal(id){ document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+document.querySelectorAll('.modal-overlay').forEach(el=>{
+  el.addEventListener('click',e=>{ if(e.target===el) el.classList.add('hidden'); });
+});
+
+function showConfirm(title,msg,cb){
+  document.getElementById('cmTitle').textContent=title;
+  document.getElementById('cmMsg').textContent=msg;
+  confirmCallback=cb;
+  openModal('confirmModal');
+}
+document.getElementById('cmOk').addEventListener('click',()=>{
+  if(confirmCallback){ confirmCallback(); closeModal('confirmModal'); confirmCallback=null; }
+});
+
+/* ================================================================
+   STARS INPUT
+================================================================ */
+document.getElementById('starsInput').addEventListener('click',e=>{
+  const s=e.target.closest('[data-v]'); if(!s) return;
+  selectedStars=parseInt(s.dataset.v);
+  renderStars(selectedStars);
+});
+document.getElementById('starsInput').addEventListener('mouseover',e=>{
+  const s=e.target.closest('[data-v]'); if(!s) return;
+  renderStars(parseInt(s.dataset.v));
+});
+document.getElementById('starsInput').addEventListener('mouseleave',()=>renderStars(selectedStars));
+
+/* ================================================================
+   TOAST
+================================================================ */
+function toast(msg,type='ok'){
+  const c=document.getElementById('toastBox');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icon=type==='ok'?'bi-check-circle-fill':type==='err'?'bi-exclamation-triangle-fill':'bi-info-circle-fill';
+  t.innerHTML=`<i class="bi ${icon}"></i> ${esc(msg)}`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+/* ================================================================
+   HELPERS
+================================================================ */
+function fmtDate(iso){ if(!iso) return '—'; const [y,m,d]=iso.split('-'); const months=['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Nov','Dec']; return `${parseInt(d)} ${months[parseInt(m)-1]} ${y}`; }
+function fmtDateShort(iso){ if(!iso) return ''; const [,m,d]=iso.split('-'); return `${parseInt(d)}/${parseInt(m)}`; }
+function starsHtml(rating){ const r=parseFloat(rating); const full=Math.floor(r); const half=r-full>=0.5; let s=''; for(let i=0;i<5;i++){ if(i<full) s+='★'; else if(i===full&&half) s+='⯨'; else s+='☆'; } return s; }
+
+/* ================================================================
+   INIT
+================================================================ */
+async function init(){
+  authGuard();
+  renderTopnav('medical-platform');
+
+  try{ await loadAll(); }catch(e){ /* ignore */ }
+  if(!nutritionists.length) seedDemo();   // doar catalogul de nutriționiști
+
+  // UN SINGUR CONT: identitatea + datele fizice vin din backend (/api/user/profile)
+  let u = {};
+  try {
+    const token = localStorage.getItem('vitalis_token');
+    const r = await fetch('/api/user/profile', { headers: { Authorization: 'Bearer ' + token } });
+    if (r.status === 401) { window.location.replace('/autentificare'); return; }
+    u = (await r.json()).utilizator || {};
+  } catch(e) { /* offline -> cache local */ }
+
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(KEYS.user) || '{}') || {}; } catch(e) {}
+
+  const gender = u.gender === 'masculin' ? 'M' : u.gender === 'feminin' ? 'F' : u.gender === 'altul' ? 'A' : (stored.gender || '');
+  // identitatea vine STRICT din cont (un singur cont), nu din cache-ul local
+  const name = u.full_name || stored.name || 'Utilizator';
+  const initials = name.trim().split(/\s+/).map(p => p[0]).join('').toUpperCase().slice(0, 2) || '?';
+  currentUser = {
+    id: 'u_' + (u.id || 'me'),
+    name,
+    email: u.email || stored.email || '',
+    age: u.age || stored.age || 0,
+    gender,
+    avatar: initials,                      // aceleași inițiale ca în restul aplicației
+    height: u.height_cm || stored.height || 0,
+    weight: u.weight_kg || stored.weight || 0,
+    blood: stored.blood || '',            // câmpuri medicale extinse (doar local)
+    allergies: stored.allergies || '',
+    chronic: stored.chronic || '',
+    goal: u.goal || null,                  // păstrate pentru a nu fi șterse la salvare
+    activity: u.activity_level || null,
+    joinedAt: stored.joinedAt || today(),
+  };
+  localStorage.setItem(KEYS.user, JSON.stringify(currentUser));
+
+  startApp();
+}
+init();
+</script>
+</body>
+</html>

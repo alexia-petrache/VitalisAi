@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Mesaje · VitalisAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+<link rel="stylesheet" href="/css/tailwind.css"/>
+<script src="/js/shared.js"></script>
+<style>
+:root {
+    --app:#FAFBF3; --surface:#fff; --surface2:#F4F2EF; --border:#E7E8DC;
+    --text:#1F1F1F; --text2:#7c7f74; --primary:#C5DC53; --primary-dark:#B2C744; --primary-ink:#55620f; --primary-dim:#eef3cf;
+    --red:#991b1b; --red-dim:#fee2e2; --info:#1e5f8a; --info-dim:#dbeafe;
+    --font:'Inter',sans-serif; --heading:'Bricolage Grotesque',sans-serif; --radius:.75rem;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+.hidden{display:none!important}
+body{font-family:var(--font);background:var(--app);color:var(--text)}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;outline:none;font-family:var(--font)}
+input,textarea{font-family:var(--font)}
+
+.icon-btn { width:36px; height:36px; border-radius:.5rem; background:transparent; border:1px solid var(--border); color:var(--text2); font-size:1rem; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+.icon-btn:hover { background:var(--surface2); color:var(--text); }
+
+.main-area { display:flex; height:calc(100vh - 4rem); overflow:hidden; }
+
+/* sidebar conversații */
+.conv-sidebar { width:300px; border-right:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; flex-shrink:0; }
+.conv-sidebar-header { padding:.875rem 1rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:.5rem; }
+.conv-sidebar-title { font-family:var(--heading); font-size:1rem; flex:1; }
+.sidebar-tabs { display:flex; border-bottom:1px solid var(--border); }
+.sidebar-tab { flex:1; padding:.6rem; font-size:.82rem; font-weight:600; color:var(--text2); background:none; border:none; border-bottom:2px solid transparent; cursor:pointer; transition:all .2s; }
+.sidebar-tab.active { color:var(--primary-ink); border-bottom-color:var(--primary-dark); }
+.conv-search { padding:.625rem .875rem; border-bottom:1px solid var(--border); position:relative; }
+.conv-search input { width:100%; padding:.45rem .75rem .45rem 2rem; background:#fff; border:1px solid var(--border); border-radius:.5rem; color:var(--text); font-size:.85rem; outline:none; }
+.conv-search input:focus { border-color:var(--primary-dark); box-shadow:0 0 0 3px rgba(178,199,68,.35); }
+.conv-search .bi { position:absolute; left:1.375rem; top:50%; transform:translateY(-50%); color:var(--text2); font-size:.85rem; }
+.conv-list { flex:1; overflow-y:auto; }
+.conv-item { display:flex; align-items:center; gap:.75rem; padding:.75rem 1rem; cursor:pointer; transition:background .15s; border-bottom:1px solid var(--border); }
+.conv-item:hover { background:var(--surface2); }
+.conv-item.active { background:var(--primary-dim); }
+.conv-avatar { width:44px; height:44px; border-radius:50%; background:var(--primary-dim); color:var(--primary-ink); display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:600; flex-shrink:0; }
+.conv-avatar.group { background:var(--info-dim); color:var(--info); }
+.conv-info { flex:1; min-width:0; }
+.conv-name { font-size:.875rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.conv-preview { font-size:.78rem; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:.1rem; }
+.conv-meta { display:flex; flex-direction:column; align-items:flex-end; gap:.25rem; flex-shrink:0; }
+.conv-time { font-size:.72rem; color:var(--text2); }
+.conv-unread { background:var(--primary-ink); color:#fff; border-radius:10px; font-size:.7rem; font-weight:700; padding:.1rem .4rem; min-width:18px; text-align:center; }
+.sidebar-empty { padding:2rem 1rem; text-align:center; color:var(--text2); font-size:.875rem; }
+
+/* chat area */
+.chat-area { flex:1; display:flex; flex-direction:column; background:var(--app); min-width:0; }
+.chat-empty-state { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text2); gap:1rem; }
+.chat-empty-state .bi { font-size:3rem; color:var(--primary-dark); }
+.chat-empty-state h3 { font-family:var(--heading); font-size:1.2rem; color:var(--text); }
+.chat-empty-state p { font-size:.875rem; }
+
+.chat-header { padding:.75rem 1rem; border-bottom:1px solid var(--border); background:var(--surface); display:flex; align-items:center; gap:.75rem; flex-shrink:0; }
+.chat-header-avatar { width:38px; height:38px; border-radius:50%; background:var(--primary-dim); color:var(--primary-ink); display:flex; align-items:center; justify-content:center; font-size:1rem; font-weight:600; flex-shrink:0; }
+.chat-header-info { flex:1; min-width:0; }
+.chat-header-name { font-weight:600; font-size:.95rem; }
+.chat-header-sub { font-size:.75rem; color:var(--text2); margin-top:.1rem; }
+.chat-header-actions { display:flex; gap:.35rem; }
+
+.messages-area { flex:1; overflow-y:auto; padding:1rem; display:flex; flex-direction:column; gap:.5rem; }
+
+/* mesaje */
+.msg-group { display:flex; gap:.6rem; max-width:75%; }
+.msg-group.mine { align-self:flex-end; flex-direction:row-reverse; }
+.msg-group.mine .msg-bubble { background:var(--primary); color:var(--text); border:1px solid var(--primary-dark); border-radius:18px 18px 4px 18px; }
+.msg-group.mine .msg-name { display:none; }
+.msg-avatar { width:32px; height:32px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:600; color:var(--text2); flex-shrink:0; align-self:flex-end; }
+.msg-content { display:flex; flex-direction:column; gap:.25rem; }
+.msg-name { font-size:.72rem; font-weight:600; color:var(--text2); padding:0 .5rem; }
+.msg-bubble { background:var(--surface); border:1px solid var(--border); border-radius:18px 18px 18px 4px; padding:.5rem .875rem; font-size:.875rem; line-height:1.5; word-break:break-word; }
+.msg-time { font-size:.68rem; color:var(--text2); padding:0 .5rem; }
+.msg-group.mine .msg-time { text-align:right; }
+.msg-deleted { font-style:italic; opacity:.5; }
+.msg-attachment { margin-top:.35rem; }
+.msg-att-img { max-width:220px; border-radius:.625rem; cursor:pointer; display:block; }
+.msg-att-file { display:inline-flex; align-items:center; gap:.4rem; padding:.35rem .65rem; background:rgba(0,0,0,.06); border-radius:.5rem; font-size:.8rem; text-decoration:none; color:inherit; }
+.msg-group.mine .msg-att-file { background:rgba(31,31,31,.1); color:var(--text); }
+
+/* date separator */
+.date-sep { text-align:center; font-size:.72rem; color:var(--text2); padding:.5rem 0; position:relative; }
+.date-sep::before { content:''; position:absolute; left:0; right:0; top:50%; border-top:1px solid var(--border); z-index:0; }
+.date-sep span { background:var(--app); padding:0 .75rem; position:relative; z-index:1; }
+
+/* input area */
+.chat-input-area { padding:.75rem 1rem; border-top:1px solid var(--border); background:var(--surface); display:flex; align-items:flex-end; gap:.5rem; flex-shrink:0; }
+.msg-input { flex:1; padding:.6rem .875rem; background:#fff; border:1px solid var(--border); border-radius:1.25rem; color:var(--text); font-size:.9rem; resize:none; max-height:120px; overflow-y:auto; line-height:1.4; outline:none; }
+.msg-input:focus { border-color:var(--primary-dark); box-shadow:0 0 0 3px rgba(178,199,68,.35); }
+.send-btn { width:40px; height:40px; border-radius:50%; background:var(--primary); color:var(--text); border:1px solid var(--primary-dark); display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; transition:background .2s; }
+.send-btn:hover { background:var(--primary-dark); }
+.send-btn:disabled { opacity:.4; cursor:not-allowed; }
+.attach-btn { width:36px; height:36px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); color:var(--text2); display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; transition:all .2s; }
+.attach-btn:hover { background:var(--primary-dim); border-color:var(--primary-dark); color:var(--primary-ink); }
+
+/* modals */
+.modal-overlay { position:fixed; inset:0; background:rgba(31,31,31,.4); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; z-index:500; padding:1rem; }
+.modal { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); width:100%; max-width:480px; max-height:90vh; overflow-y:auto; box-shadow:0 16px 40px -8px rgba(31,31,31,.16); }
+.modal-header { display:flex; align-items:center; justify-content:space-between; padding:1.1rem 1.5rem; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--surface); }
+.modal-title { font-family:var(--heading); font-size:1.05rem; }
+.modal-close { width:30px; height:30px; border-radius:.5rem; background:transparent; border:1px solid var(--border); color:var(--text2); display:flex; align-items:center; justify-content:center; }
+.modal-close:hover { background:var(--surface2); }
+.modal-body { padding:1.25rem; display:flex; flex-direction:column; gap:.875rem; }
+.modal-footer { padding:1rem 1.5rem; border-top:1px solid var(--border); display:flex; gap:.5rem; justify-content:flex-end; }
+.form-group { display:flex; flex-direction:column; gap:.35rem; }
+.form-group label { font-size:.82rem; font-weight:500; color:var(--text); }
+.form-input { padding:.55rem .875rem; background:#fff; border:1px solid var(--border); border-radius:.5rem; color:var(--text); font-size:.875rem; width:100%; outline:none; }
+.form-input:focus { border-color:var(--primary-dark); box-shadow:0 0 0 3px rgba(178,199,68,.35); }
+
+/* user search results */
+.user-results { display:flex; flex-direction:column; gap:.25rem; max-height:180px; overflow-y:auto; }
+.user-result-item { display:flex; align-items:center; gap:.625rem; padding:.5rem .75rem; border-radius:.5rem; cursor:pointer; transition:background .15s; }
+.user-result-item:hover { background:var(--surface2); }
+.user-result-item.selected { background:var(--primary-dim); }
+.ur-avatar { width:34px; height:34px; border-radius:50%; background:var(--primary-dim); color:var(--primary-ink); display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:600; flex-shrink:0; }
+.ur-name { font-size:.875rem; font-weight:500; flex:1; }
+.ur-check { color:var(--primary-ink); font-size:1rem; }
+
+/* members panel */
+.members-panel { width:240px; border-left:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; flex-shrink:0; overflow-y:auto; }
+.members-panel-header { padding:.875rem 1rem; border-bottom:1px solid var(--border); font-weight:600; font-size:.875rem; }
+.member-item { display:flex; align-items:center; gap:.625rem; padding:.6rem 1rem; }
+.member-avatar { width:32px; height:32px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:600; color:var(--text2); flex-shrink:0; }
+.member-name { font-size:.825rem; flex:1; }
+.member-role { font-size:.7rem; font-weight:600; color:var(--primary-ink); }
+
+/* emoji avatars for group (group identity) */
+.emoji-grid { display:flex; flex-wrap:wrap; gap:.4rem; }
+.emoji-opt { width:38px; height:38px; border-radius:.5rem; font-size:1.3rem; border:2px solid transparent; background:var(--surface2); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; }
+.emoji-opt:hover { border-color:var(--primary-dark); }
+.emoji-opt.selected { border-color:var(--primary-dark); background:var(--primary-dim); }
+
+/* buttons */
+.btn { padding:.5rem 1rem; border-radius:.5rem; font-size:.875rem; font-weight:500; transition:all .2s; border:1px solid transparent; display:inline-flex; align-items:center; gap:.35rem; }
+.btn-primary { background:var(--primary); color:var(--text); border-color:var(--primary-dark); }
+.btn-primary:hover { background:var(--primary-dark); }
+.btn-ghost { background:#fff; border:1px solid var(--border); color:var(--text2); }
+.btn-ghost:hover { color:var(--text); background:var(--surface2); }
+.btn-sm { padding:.3rem .7rem; font-size:.8rem; }
+
+/* toast */
+.toast-container { position:fixed; bottom:1.5rem; right:1.5rem; z-index:9999; display:flex; flex-direction:column; gap:.4rem; }
+.toast { padding:.65rem 1.1rem; border-radius:.625rem; font-size:.85rem; font-weight:500; box-shadow:0 10px 30px rgba(31,31,31,.2); animation:slideIn .3s ease; min-width:200px; background:#1F1F1F; color:#fff; }
+.toast.success { background:#166534; }
+.toast.error   { background:#991b1b; }
+@keyframes slideIn { from{transform:translateX(40px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* lightbox */
+.lightbox { position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:9000; display:flex; align-items:center; justify-content:center; cursor:zoom-out; }
+.lightbox img { max-width:92vw; max-height:92vh; border-radius:.5rem; }
+
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+@media (max-width:768px) {
+    .conv-sidebar { width:100%; position:absolute; z-index:10; height:100%; }
+    .conv-sidebar.hidden-mobile { display:none; }
+    .members-panel { display:none; }
+}
+</style>
+</head>
+<body class="font-inter bg-app text-ink">
+
+<!-- TOPNAV (shared) -->
+<div id="vNav"></div>
+
+<div class="main-area">
+
+<!-- SIDEBAR CONVERSAȚII -->
+<div class="conv-sidebar" id="convSidebar">
+    <div class="conv-sidebar-header">
+        <span class="conv-sidebar-title">Conversații</span>
+        <button class="icon-btn" title="Mesaj nou" onclick="openNewDmModal()"><i class="bi bi-pencil-square"></i></button>
+        <button class="icon-btn" title="Grup nou" onclick="openNewGroupModal()"><i class="bi bi-people-fill"></i></button>
+    </div>
+    <div class="sidebar-tabs">
+        <button class="sidebar-tab active" id="tab-all" onclick="setTab('all')">Toate</button>
+        <button class="sidebar-tab" id="tab-direct" onclick="setTab('direct')">Directe</button>
+        <button class="sidebar-tab" id="tab-group" onclick="setTab('group')">Grupuri</button>
+    </div>
+    <div class="conv-search">
+        <i class="bi bi-search"></i>
+        <input type="text" id="convSearch" placeholder="Caută conversații…" oninput="filterConvs(this.value)"/>
+    </div>
+    <div class="conv-list" id="convList">
+        <div class="sidebar-empty">Se încarcă…</div>
+    </div>
+</div>
+
+<!-- CHAT AREA -->
+<div class="chat-area" id="chatArea">
+    <div class="chat-empty-state" id="emptyState">
+        <i class="bi bi-chat-heart"></i>
+        <h3>Bine ai venit în Mesaje</h3>
+        <p>Selectează o conversație sau pornește una nouă.</p>
+        <div style="display:flex;gap:.5rem;margin-top:.5rem">
+            <button class="btn btn-primary" onclick="openNewDmModal()"><i class="bi bi-person-plus"></i> Mesaj nou</button>
+            <button class="btn btn-ghost" onclick="openNewGroupModal()"><i class="bi bi-people"></i> Grup nou</button>
+        </div>
+    </div>
+
+    <div id="activeChat" class="hidden" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+        <div class="chat-header">
+            <div class="chat-header-avatar" id="chAvatar"></div>
+            <div class="chat-header-info">
+                <div class="chat-header-name" id="chName"></div>
+                <div class="chat-header-sub" id="chSub"></div>
+            </div>
+            <div class="chat-header-actions">
+                <button class="icon-btn" id="membersToggleBtn" title="Membri" onclick="toggleMembersPanel()" style="display:none"><i class="bi bi-people"></i></button>
+                <button class="icon-btn" title="Părăsește" onclick="leaveConversation()" style="color:var(--red)"><i class="bi bi-box-arrow-right"></i></button>
+            </div>
+        </div>
+        <div class="messages-area" id="messagesArea"></div>
+        <div class="chat-input-area">
+            <button class="attach-btn" onclick="document.getElementById('chatFileInput').click()" title="Atașează fișier">
+                <i class="bi bi-paperclip"></i>
+            </button>
+            <input type="file" id="chatFileInput" style="display:none" onchange="onChatFileSelected(this)"/>
+            <textarea class="msg-input" id="msgInput" placeholder="Scrie un mesaj…" rows="1"
+                onkeydown="onMsgKeydown(event)" oninput="autoResize(this)"></textarea>
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()"><i class="bi bi-send-fill"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- MEMBERS PANEL -->
+<div class="members-panel hidden" id="membersPanel">
+    <div class="members-panel-header">Membri</div>
+    <div id="membersList"></div>
+</div>
+
+</div><!-- end main-area -->
+
+<!-- MODAL: Mesaj direct nou -->
+<div class="modal-overlay hidden" id="newDmModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Mesaj direct nou</span>
+            <button class="modal-close" onclick="closeNewDmModal()"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Caută utilizator</label>
+                <input type="text" id="dmSearch" class="form-input" placeholder="Nume…" oninput="searchUsers(this.value)"/>
+            </div>
+            <div class="user-results" id="dmResults">
+                <div style="color:var(--text2);font-size:.82rem;padding:.5rem">Scrie un nume pentru a căuta…</div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeNewDmModal()">Anulează</button>
+            <button class="btn btn-primary" id="startDmBtn" onclick="startDm()" disabled><i class="bi bi-send"></i> Deschide chat</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Grup nou -->
+<div class="modal-overlay hidden" id="newGroupModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Grup de chat nou</span>
+            <button class="modal-close" onclick="closeNewGroupModal()"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Numele grupului *</label>
+                <input type="text" id="groupName" class="form-input" placeholder="ex: Echipa mea de alergare" maxlength="100"/>
+            </div>
+            <div class="form-group">
+                <label>Avatar grup</label>
+                <div class="emoji-grid" id="groupEmojiGrid"></div>
+            </div>
+            <div class="form-group">
+                <label>Adaugă membri</label>
+                <input type="text" id="groupMemberSearch" class="form-input" placeholder="Caută utilizatori…" oninput="searchGroupUsers(this.value)"/>
+            </div>
+            <div class="user-results" id="groupMemberResults"></div>
+            <div id="selectedMembersPreview" style="display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.25rem"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeNewGroupModal()">Anulează</button>
+            <button class="btn btn-primary" onclick="createGroup()"><i class="bi bi-people-fill"></i> Creează grupul</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ── AUTH ── */
+const token = localStorage.getItem('vitalis_token');
+if (!token) { window.location.href = '/autentificare'; }
+let currentUser = null;
+try { currentUser = JSON.parse(localStorage.getItem('vitalis_user')); } catch(e) {}
+if (!currentUser) { window.location.href = '/autentificare'; }
+
+renderTopnav('chat');
+
+function authHeaders() { return { 'Content-Type':'application/json', 'Authorization':'Bearer '+token }; }
+
+/* ── STATE ── */
+let conversations = [];
+let activeConvId  = null;
+let activeConvType = null;
+let pollTimer     = null;
+let lastMsgId     = 0;
+let activeTab     = 'all';
+let searchQ       = '';
+let selectedDmUser = null;
+let selectedGroupMembers = [];
+let selectedGroupEmoji = '👥';
+const GROUP_EMOJIS = ['👥','💪','🏃','🧘','🥗','⚽','🏋️','🌿','🔥','🎯','🏊','🎉','📚','🌟','❤️','🏆'];
+
+/* ── INIT ── */
+initEmojiGrid();
+loadConversations();
+setInterval(loadConversations, 10000);
+
+async function loadConversations() {
+    try {
+        const r = await fetch('/api/chat/conversations', { headers: authHeaders() });
+        const d = await r.json();
+        if (!d.succes) return;
+        conversations = d.conversatii || [];
+        renderConvList();
+    } catch(e) {}
+}
+
+/* ── SIDEBAR ── */
+function setTab(tab) {
+    activeTab = tab;
+    ['all','direct','group'].forEach(t => document.getElementById('tab-'+t).classList.toggle('active', t===tab));
+    renderConvList();
+}
+function filterConvs(q) { searchQ = q.toLowerCase(); renderConvList(); }
+
+function renderConvList() {
+    let list = conversations;
+    if (activeTab !== 'all') list = list.filter(c => c.type === activeTab);
+    if (searchQ) list = list.filter(c => (c.type==='direct' ? c.other_name : c.name)?.toLowerCase().includes(searchQ));
+
+    const el = document.getElementById('convList');
+    if (!list.length) {
+        el.innerHTML = '<div class="sidebar-empty">Nicio conversație. Pornește una nouă.</div>';
+        return;
+    }
+    el.innerHTML = list.map(c => {
+        const name    = c.type === 'direct' ? (c.other_name || 'Utilizator') : (c.name || 'Grup');
+        const avatar  = c.type === 'direct' ? initials(name) : (c.avatar || '👥');
+        const preview = c.last_message ? (c.last_sender ? c.last_sender.split(' ')[0]+': '+c.last_message : c.last_message) : 'Niciun mesaj';
+        const unread  = parseInt(c.unread_count) || 0;
+        const time    = c.last_at ? timeAgo(c.last_at) : '';
+        const isGroup = c.type === 'group';
+        return `<div class="conv-item${c.id===activeConvId?' active':''}" onclick="openConv(${c.id},'${c.type}')">
+            <div class="conv-avatar${isGroup?' group':''}">${avatar}</div>
+            <div class="conv-info">
+                <div class="conv-name">${esc(name)}</div>
+                <div class="conv-preview">${esc(preview.slice(0,60))}</div>
+            </div>
+            <div class="conv-meta">
+                ${time ? `<span class="conv-time">${time}</span>` : ''}
+                ${unread ? `<span class="conv-unread">${unread}</span>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* ── OPEN CONVERSATION ── */
+async function openConv(convId, type) {
+    activeConvId   = convId;
+    activeConvType = type;
+    lastMsgId      = 0;
+    renderConvList();
+
+    document.getElementById('emptyState').classList.add('hidden');
+    const ac = document.getElementById('activeChat');
+    ac.classList.remove('hidden');
+    ac.style.display = 'flex';
+
+    const conv = conversations.find(c => c.id === convId);
+    const name = type==='direct' ? (conv?.other_name||'Utilizator') : (conv?.name||'Grup');
+    const avatarEl = document.getElementById('chAvatar');
+    if (type === 'group') {
+        avatarEl.textContent = conv?.avatar || '👥';
+        avatarEl.style.fontSize = '1.3rem';
+        avatarEl.style.background = 'var(--info-dim)';
+        avatarEl.style.color = 'var(--info)';
+        document.getElementById('membersToggleBtn').style.display = 'flex';
+    } else {
+        avatarEl.textContent = initials(name);
+        avatarEl.style.fontSize = '1rem';
+        avatarEl.style.background = 'var(--primary-dim)';
+        avatarEl.style.color = 'var(--primary-ink)';
+        document.getElementById('membersToggleBtn').style.display = 'none';
+        document.getElementById('membersPanel').classList.add('hidden');
+    }
+    document.getElementById('chName').textContent = name;
+    document.getElementById('chSub').textContent  = type==='group' ? 'Grup de chat' : 'Mesaj direct';
+
+    await loadMessages();
+    document.getElementById('msgInput').focus();
+
+    clearInterval(pollTimer);
+    pollTimer = setInterval(pollNewMessages, 3000);
+
+    if (type === 'group') loadMembers(convId);
+}
+
+async function loadMessages() {
+    const el = document.getElementById('messagesArea');
+    el.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text2)"><div style="width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--primary-dark);border-radius:50%;animation:spin .7s linear infinite;display:inline-block"></div></div>';
+    try {
+        const r = await fetch(`/api/chat/conversations/${activeConvId}/messages`, { headers: authHeaders() });
+        const d = await r.json();
+        if (!d.succes) { el.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--red)">Eroare la încărcare.</div>'; return; }
+        renderMessages(d.mesaje || []);
+        if (d.mesaje && d.mesaje.length) lastMsgId = Math.max(...d.mesaje.map(m => m.id));
+        scrollBottom();
+        loadConversations();
+    } catch(e) {
+        el.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--red)">Eroare de rețea.</div>';
+    }
+}
+
+async function pollNewMessages() {
+    if (!activeConvId) return;
+    try {
+        const r = await fetch(`/api/chat/conversations/${activeConvId}/messages`, { headers: authHeaders() });
+        const d = await r.json();
+        if (!d.succes) return;
+        const msgs = d.mesaje || [];
+        const newMsgs = msgs.filter(m => m.id > lastMsgId);
+        if (!newMsgs.length) return;
+        lastMsgId = Math.max(...msgs.map(m => m.id));
+        const el = document.getElementById('messagesArea');
+        const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        newMsgs.forEach(m => el.appendChild(createMsgEl(m)));
+        if (atBottom) scrollBottom();
+        loadConversations();
+    } catch(e) {}
+}
+
+function renderMessages(msgs) {
+    const el = document.getElementById('messagesArea');
+    if (!msgs.length) {
+        el.innerHTML = '<div style="text-align:center;padding:3rem;color:var(--text2);font-size:.875rem">Niciun mesaj încă. Fii primul care scrie.</div>';
+        return;
+    }
+    el.innerHTML = '';
+    let lastDate = '';
+    msgs.forEach(m => {
+        const d = new Date(m.created_at).toLocaleDateString('ro-RO');
+        if (d !== lastDate) {
+            lastDate = d;
+            const sep = document.createElement('div');
+            sep.className = 'date-sep';
+            sep.innerHTML = `<span>${d}</span>`;
+            el.appendChild(sep);
+        }
+        el.appendChild(createMsgEl(m));
+    });
+}
+
+function createMsgEl(msg) {
+    const isMine = msg.user_id == currentUser?.id;
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-group' + (isMine ? ' mine' : '');
+    wrap.id = 'msg-' + msg.id;
+
+    const avatarInitials = initials(msg.full_name || 'U');
+    const time = new Date(msg.created_at).toLocaleTimeString('ro-RO', {hour:'2-digit',minute:'2-digit'});
+    const isDeleted = !!msg.deleted_at;
+
+    let attachHtml = '';
+    if (msg.attachment_url && !isDeleted) {
+        const isImg = msg.attachment_type && msg.attachment_type.startsWith('image/');
+        if (isImg) {
+            attachHtml = `<div class="msg-attachment"><img class="msg-att-img" src="${esc(msg.attachment_url)}" alt="${esc(msg.attachment_name||'')}" onclick="openLightbox('${esc(msg.attachment_url)}')" loading="lazy"/></div>`;
+        } else {
+            attachHtml = `<div class="msg-attachment"><a class="msg-att-file" href="${esc(msg.attachment_url)}" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark"></i>${esc(msg.attachment_name||'Fișier')}</a></div>`;
+        }
+    }
+
+    wrap.innerHTML = `
+        <div class="msg-avatar">${avatarInitials}</div>
+        <div class="msg-content">
+            <div class="msg-name">${esc(msg.full_name||'Utilizator')}</div>
+            <div class="msg-bubble${isDeleted?' msg-deleted':''}">${isDeleted ? 'Mesaj șters' : esc(msg.content)}${attachHtml}</div>
+            <div class="msg-time">${time}</div>
+        </div>`;
+    return wrap;
+}
+
+function scrollBottom() {
+    const el = document.getElementById('messagesArea');
+    el.scrollTop = el.scrollHeight;
+}
+
+/* ── SEND MESSAGE ── */
+async function sendMessage() {
+    const input = document.getElementById('msgInput');
+    const content = input.value.trim();
+    if (!content || !activeConvId) return;
+    const btn = document.getElementById('sendBtn');
+    btn.disabled = true;
+    input.value = '';
+    autoResize(input);
+    try {
+        const r = await fetch(`/api/chat/conversations/${activeConvId}/messages`, {
+            method: 'POST', headers: authHeaders(), body: JSON.stringify({ content })
+        });
+        const d = await r.json();
+        if (!d.succes) { showToast(d.eroare||'Eroare.','error'); input.value = content; }
+        else {
+            const el = document.getElementById('messagesArea');
+            const hadEmpty = el.querySelector('[style*="Niciun mesaj"]');
+            if (hadEmpty) el.innerHTML = '';
+            el.appendChild(createMsgEl({ ...d.mesaj, full_name: currentUser?.fullName }));
+            lastMsgId = Math.max(lastMsgId, d.mesaj.id);
+            scrollBottom();
+            loadConversations();
+        }
+    } catch(e) { showToast('Eroare de rețea.','error'); input.value = content; }
+    btn.disabled = false;
+    input.focus();
+}
+
+function onMsgKeydown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+function autoResize(ta) {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+}
+
+/* ── CHAT FILE UPLOAD ── */
+async function onChatFileSelected(input) {
+    const file = input.files[0];
+    if (!file || !activeConvId) return;
+    if (file.size > 10*1024*1024) { showToast('Fișierul depășește 10MB.','error'); return; }
+    input.value = '';
+    const formData = new FormData();
+    formData.append('files', file);
+    try {
+        const r = await fetch('/api/forum/upload', { method:'POST', headers:{'Authorization':'Bearer '+token}, body: formData });
+        const d = await r.json();
+        if (!d.succes) { showToast(d.eroare||'Eroare upload.','error'); return; }
+        const f = d.fisiere[0];
+        const r2 = await fetch(`/api/chat/conversations/${activeConvId}/messages`, {
+            method:'POST', headers: authHeaders(),
+            body: JSON.stringify({ content: f.name, attachment_url: f.url, attachment_name: f.name, attachment_type: f.type })
+        });
+        const d2 = await r2.json();
+        if (d2.succes) {
+            const el = document.getElementById('messagesArea');
+            const hadEmpty = el.querySelector('[style*="Niciun mesaj"]');
+            if (hadEmpty) el.innerHTML = '';
+            el.appendChild(createMsgEl({ ...d2.mesaj, full_name: currentUser?.fullName }));
+            lastMsgId = Math.max(lastMsgId, d2.mesaj.id);
+            scrollBottom();
+            loadConversations();
+        }
+    } catch(e) { showToast('Eroare la trimitere.','error'); }
+}
+
+/* ── MEMBERS PANEL ── */
+async function loadMembers(convId) {
+    try {
+        const r = await fetch(`/api/chat/conversations/${convId}/members`, { headers: authHeaders() });
+        const d = await r.json();
+        if (!d.succes) return;
+        const el = document.getElementById('membersList');
+        el.innerHTML = (d.membri||[]).map(m => `
+            <div class="member-item">
+                <div class="member-avatar">${initials(m.full_name||'U')}</div>
+                <div class="member-name">${esc(m.full_name||'Utilizator')}</div>
+                ${m.role==='admin'?'<span class="member-role">Admin</span>':''}
+            </div>`).join('');
+    } catch(e) {}
+}
+function toggleMembersPanel() {
+    const p = document.getElementById('membersPanel');
+    p.classList.toggle('hidden');
+    if (!p.classList.contains('hidden') && activeConvId) loadMembers(activeConvId);
+}
+
+/* ── LEAVE ── */
+async function leaveConversation() {
+    if (!activeConvId) return;
+    if (!confirm('Ești sigur că vrei să părăsești această conversație?')) return;
+    try {
+        await fetch(`/api/chat/conversations/${activeConvId}`, { method:'DELETE', headers: authHeaders() });
+        activeConvId = null;
+        clearInterval(pollTimer);
+        document.getElementById('activeChat').classList.add('hidden');
+        document.getElementById('emptyState').classList.remove('hidden');
+        document.getElementById('membersPanel').classList.add('hidden');
+        await loadConversations();
+        showToast('Ai părăsit conversația.');
+    } catch(e) { showToast('Eroare.','error'); }
+}
+
+/* ── NEW DM MODAL ── */
+let dmSearchTimer = null;
+function openNewDmModal() {
+    selectedDmUser = null;
+    document.getElementById('dmSearch').value = '';
+    document.getElementById('dmResults').innerHTML = '<div style="color:var(--text2);font-size:.82rem;padding:.5rem">Scrie un nume pentru a căuta…</div>';
+    document.getElementById('startDmBtn').disabled = true;
+    document.getElementById('newDmModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('dmSearch').focus(), 100);
+}
+function closeNewDmModal() { document.getElementById('newDmModal').classList.add('hidden'); }
+
+function searchUsers(q) {
+    clearTimeout(dmSearchTimer);
+    if (!q.trim()) { document.getElementById('dmResults').innerHTML = '<div style="color:var(--text2);font-size:.82rem;padding:.5rem">Scrie un nume…</div>'; return; }
+    dmSearchTimer = setTimeout(async () => {
+        try {
+            const r = await fetch('/api/chat/users?q='+encodeURIComponent(q), { headers: authHeaders() });
+            const d = await r.json();
+            const el = document.getElementById('dmResults');
+            if (!d.utilizatori || !d.utilizatori.length) { el.innerHTML = '<div style="color:var(--text2);font-size:.82rem;padding:.5rem">Niciun utilizator găsit.</div>'; return; }
+            el.innerHTML = d.utilizatori.map(u => `
+                <div class="user-result-item${selectedDmUser?.id===u.id?' selected':''}" onclick="selectDmUser(${u.id},'${esc(u.full_name)}')">
+                    <div class="ur-avatar">${initials(u.full_name||'U')}</div>
+                    <div class="ur-name">${esc(u.full_name)}</div>
+                    ${selectedDmUser?.id===u.id?'<i class="bi bi-check-circle-fill ur-check"></i>':''}
+                </div>`).join('');
+        } catch(e) {}
+    }, 300);
+}
+
+function selectDmUser(id, name) {
+    selectedDmUser = { id, name };
+    document.getElementById('startDmBtn').disabled = false;
+    searchUsers(document.getElementById('dmSearch').value);
+}
+
+async function startDm() {
+    if (!selectedDmUser) return;
+    const btn = document.getElementById('startDmBtn');
+    btn.disabled = true;
+    try {
+        const r = await fetch('/api/chat/conversations/direct', {
+            method:'POST', headers: authHeaders(), body: JSON.stringify({ user_id: selectedDmUser.id })
+        });
+        const d = await r.json();
+        if (!d.succes) { showToast(d.eroare||'Eroare.','error'); btn.disabled = false; return; }
+        closeNewDmModal();
+        await loadConversations();
+        openConv(d.conversation_id, 'direct');
+    } catch(e) { showToast('Eroare.','error'); btn.disabled = false; }
+}
+
+/* ── NEW GROUP MODAL ── */
+let groupSearchTimer = null;
+function openNewGroupModal() {
+    selectedGroupMembers = [];
+    selectedGroupEmoji = '👥';
+    document.getElementById('groupName').value = '';
+    document.getElementById('groupMemberSearch').value = '';
+    document.getElementById('groupMemberResults').innerHTML = '';
+    renderSelectedMembers();
+    initEmojiGrid();
+    document.getElementById('newGroupModal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('groupName').focus(), 100);
+}
+function closeNewGroupModal() { document.getElementById('newGroupModal').classList.add('hidden'); }
+
+function initEmojiGrid() {
+    const el = document.getElementById('groupEmojiGrid');
+    if (!el) return;
+    el.innerHTML = GROUP_EMOJIS.map(e =>
+        `<button class="emoji-opt${e===selectedGroupEmoji?' selected':''}" onclick="selectEmoji('${e}')">${e}</button>`
+    ).join('');
+}
+function selectEmoji(e) { selectedGroupEmoji = e; initEmojiGrid(); }
+
+function searchGroupUsers(q) {
+    clearTimeout(groupSearchTimer);
+    if (!q.trim()) { document.getElementById('groupMemberResults').innerHTML = ''; return; }
+    groupSearchTimer = setTimeout(async () => {
+        try {
+            const r = await fetch('/api/chat/users?q='+encodeURIComponent(q), { headers: authHeaders() });
+            const d = await r.json();
+            const el = document.getElementById('groupMemberResults');
+            if (!d.utilizatori || !d.utilizatori.length) { el.innerHTML = '<div style="color:var(--text2);font-size:.82rem;padding:.5rem">Niciun utilizator găsit.</div>'; return; }
+            el.innerHTML = d.utilizatori.map(u => {
+                const sel = selectedGroupMembers.some(m => m.id===u.id);
+                return `<div class="user-result-item${sel?' selected':''}" onclick="toggleGroupMember(${u.id},'${esc(u.full_name)}')">
+                    <div class="ur-avatar">${initials(u.full_name||'U')}</div>
+                    <div class="ur-name">${esc(u.full_name)}</div>
+                    ${sel?'<i class="bi bi-check-circle-fill ur-check"></i>':'<i class="bi bi-plus-circle" style="color:var(--text2)"></i>'}
+                </div>`;
+            }).join('');
+        } catch(e) {}
+    }, 300);
+}
+
+function toggleGroupMember(id, name) {
+    const idx = selectedGroupMembers.findIndex(m => m.id===id);
+    if (idx>=0) selectedGroupMembers.splice(idx,1);
+    else selectedGroupMembers.push({id,name});
+    searchGroupUsers(document.getElementById('groupMemberSearch').value);
+    renderSelectedMembers();
+}
+
+function renderSelectedMembers() {
+    const el = document.getElementById('selectedMembersPreview');
+    el.innerHTML = selectedGroupMembers.map(m =>
+        `<span style="display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .6rem;background:var(--primary-dim);border-radius:20px;font-size:.78rem;font-weight:600;color:var(--primary-ink)">
+            ${esc(m.name)} <button onclick="toggleGroupMember(${m.id},'${esc(m.name)}')" style="background:none;border:none;cursor:pointer;color:var(--primary-ink);font-size:.8rem;padding:0">✕</button>
+        </span>`
+    ).join('');
+}
+
+async function createGroup() {
+    const name = document.getElementById('groupName').value.trim();
+    if (!name) { showToast('Introdu un nume pentru grup.','error'); return; }
+    try {
+        const r = await fetch('/api/chat/conversations/group', {
+            method:'POST', headers: authHeaders(),
+            body: JSON.stringify({ name, avatar: selectedGroupEmoji, member_ids: selectedGroupMembers.map(m=>m.id) })
+        });
+        const d = await r.json();
+        if (!d.succes) { showToast(d.eroare||'Eroare.','error'); return; }
+        closeNewGroupModal();
+        await loadConversations();
+        openConv(d.conversation_id, 'group');
+        showToast('Grup creat cu succes.');
+    } catch(e) { showToast('Eroare.','error'); }
+}
+
+/* ── LIGHTBOX ── */
+function openLightbox(url) {
+    const lb = document.createElement('div');
+    lb.className = 'lightbox';
+    lb.innerHTML = `<img src="${url}" alt=""/>`;
+    lb.onclick = () => lb.remove();
+    document.body.appendChild(lb);
+}
+
+/* ── TOAST (container-based, overrides shared) ── */
+window.showToast = function(msg, type='success') {
+    const c = document.getElementById('toastContainer');
+    if (!c) return;
+    const t = document.createElement('div');
+    t.className = 'toast '+type;
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+};
+function showToast(msg, type) { window.showToast(msg, type); }
+
+/* ── UTILS ── */
+function initials(name) {
+    if (!name) return '?';
+    const p = name.trim().split(' ');
+    return p.length>=2 ? (p[0][0]+p[1][0]).toUpperCase() : name.slice(0,2).toUpperCase();
+}
+function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function timeAgo(iso) {
+    const diff = Date.now() - new Date(iso).getTime();
+    const min = Math.floor(diff/60000);
+    if (min<1) return 'acum';
+    if (min<60) return `${min}m`;
+    const h = Math.floor(min/60);
+    if (h<24) return `${h}h`;
+    return new Date(iso).toLocaleDateString('ro-RO',{day:'2-digit',month:'2-digit'});
+}
+</script>
+</body>
+</html>

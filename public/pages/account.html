@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contul meu · VitalisAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tailwind.css"/>
+    <style>
+        #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; padding: .75rem 1.25rem; border-radius: .625rem; font-size: .875rem; font-weight: 500; background: #1F1F1F; color: #fff; opacity: 0; pointer-events: none; transform: translateY(.5rem); transition: all .25s; box-shadow: 0 10px 30px rgba(31,31,31,.2); }
+        #toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        #toast.success { background: #166534; }
+        #toast.error   { background: #991b1b; }
+        .crit { display: inline-flex; align-items: center; gap: .375rem; font-size: .75rem; color: #7c7f74; }
+        .crit.ok   { color: #166534; }
+        .crit.fail { color: #991b1b; }
+        #passCriteria { display: none; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+        #passCriteria.visible { display: flex; }
+        .pass-wrap { display: flex; align-items: center; border: 1px solid #E7E8DC; background: #fff; border-radius: .5rem; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+        .pass-wrap:focus-within { border-color: #B2C744; box-shadow: 0 0 0 3px rgba(178,199,68,.35); }
+        .pass-wrap input { flex: 1; padding: .5rem .75rem; background: transparent; font-size: .875rem; outline: none; height: 2.5rem; }
+    </style>
+    <script src="/js/shared.js"></script>
+</head>
+<body class="font-inter bg-app text-ink min-h-screen">
+
+<!-- TOPNAV (shared) -->
+<div id="vNav"></div>
+
+<main class="max-w-5xl mx-auto px-4 md:px-6 py-7">
+
+    <!-- Page header -->
+    <div class="ui-card p-6 mb-6 flex items-center gap-5">
+        <div id="pageAvatar" class="w-14 h-14 rounded-full bg-primary text-ink font-bricolage text-lg flex items-center justify-center shrink-0">—</div>
+        <div>
+            <h1 id="pageTitle" class="text-xl font-bricolage text-ink">—</h1>
+            <p id="pageEmail" class="text-sm text-mid-gray">—</p>
+            <span id="pageRole" class="mt-1.5 inline-block ui-badge-neutral">—</span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Left column -->
+        <div class="flex flex-col gap-6">
+
+            <!-- Account details -->
+            <div class="ui-card p-5">
+                <div class="flex items-center gap-2 text-sm font-semibold text-ink mb-4">
+                    <svg class="w-4 h-4 text-primary-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Detalii cont
+                </div>
+                <div class="flex flex-col divide-y divide-line">
+                    <div class="flex justify-between items-center py-2.5 text-sm"><span class="text-mid-gray">Email</span><span id="iEmail" class="font-medium text-right truncate max-w-xs">—</span></div>
+                    <div class="flex justify-between items-center py-2.5 text-sm"><span class="text-mid-gray">Rol</span><span id="iRole" class="font-medium">—</span></div>
+                    <div class="flex justify-between items-center py-2.5 text-sm"><span class="text-mid-gray">Cont creat</span><span id="iCreated" class="font-medium">—</span></div>
+                    <div class="flex justify-between items-center py-2.5 text-sm"><span class="text-mid-gray">Ultima autentificare</span><span id="iLastLogin" class="font-medium">—</span></div>
+                    <div class="flex justify-between items-center py-2.5 text-sm"><span class="text-mid-gray">Email verificat</span><span id="iVerified" class="font-medium">—</span></div>
+                    <div class="flex justify-between items-center py-2.5 text-sm"><span class="text-mid-gray">Status cont</span><span id="iStatus" class="font-medium">—</span></div>
+                </div>
+            </div>
+
+            <!-- Active session -->
+            <div class="ui-card p-5">
+                <div class="flex items-center gap-2 text-sm font-semibold text-ink mb-4">
+                    <svg class="w-4 h-4 text-primary-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Sesiune activă
+                </div>
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="w-2 h-2 rounded-full bg-primary-dark shrink-0"></span>
+                    <div>
+                        <div class="text-sm font-medium text-ink">Dispozitiv curent</div>
+                        <div id="sessionTime" class="text-xs text-mid-gray">—</div>
+                    </div>
+                </div>
+                <button id="logoutAllBtn" class="ui-btn-danger w-full">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Deconectare
+                </button>
+            </div>
+        </div>
+
+        <!-- Right column -->
+        <div class="flex flex-col gap-6">
+
+            <!-- Change name -->
+            <div class="ui-card p-5">
+                <div class="flex items-center gap-2 text-sm font-semibold text-ink mb-4">
+                    <svg class="w-4 h-4 text-primary-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Schimbă numele
+                </div>
+                <form id="nameForm" novalidate>
+                    <div class="mb-3">
+                        <label class="ui-label" for="fName">Nume complet</label>
+                        <input type="text" id="fName" placeholder="ex: Maria Ionescu" minlength="3" maxlength="80" class="ui-input">
+                        <span class="text-xs text-danger hidden" id="err-name"></span>
+                    </div>
+                    <button type="submit" id="saveNameBtn" class="ui-btn-primary">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        Salvează
+                    </button>
+                </form>
+            </div>
+
+            <!-- Change password -->
+            <div class="ui-card p-5">
+                <div class="flex items-center gap-2 text-sm font-semibold text-ink mb-4">
+                    <svg class="w-4 h-4 text-primary-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Schimbă parola
+                </div>
+                <form id="passForm" novalidate class="flex flex-col gap-3">
+                    <div>
+                        <label class="ui-label" for="fPassOld">Parola curentă</label>
+                        <div class="pass-wrap">
+                            <input type="password" id="fPassOld" placeholder="Parola actuală" autocomplete="current-password">
+                            <button type="button" class="eye-btn px-3 text-mid-gray hover:text-ink transition-colors" data-target="fPassOld">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                        <span class="text-xs text-danger hidden" id="err-pass-old"></span>
+                    </div>
+                    <div>
+                        <label class="ui-label" for="fPassNew">Parola nouă</label>
+                        <div class="pass-wrap">
+                            <input type="password" id="fPassNew" placeholder="Cel puțin 8 caractere" autocomplete="new-password">
+                            <button type="button" class="eye-btn px-3 text-mid-gray hover:text-ink transition-colors" data-target="fPassNew">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                        <div id="passCriteria">
+                            <span class="crit" id="crit-len">Minim 8 caractere</span>
+                            <span class="crit" id="crit-upper">O literă mare (A–Z)</span>
+                            <span class="crit" id="crit-num">O cifră (0–9)</span>
+                        </div>
+                        <span class="text-xs text-danger hidden" id="err-pass-new"></span>
+                    </div>
+                    <div>
+                        <label class="ui-label" for="fPassConfirm">Confirmă parola nouă</label>
+                        <div class="pass-wrap">
+                            <input type="password" id="fPassConfirm" placeholder="Repetă parola nouă" autocomplete="new-password">
+                            <button type="button" class="eye-btn px-3 text-mid-gray hover:text-ink transition-colors" data-target="fPassConfirm">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                        <span class="text-xs text-danger hidden" id="err-pass-confirm"></span>
+                    </div>
+                    <button type="submit" id="savePassBtn" class="ui-btn-primary w-fit">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        Schimbă parola
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+authGuard();
+renderTopnav('account');
+
+const TOKEN = localStorage.getItem('vitalis_token');
+
+(async () => {
+    try {
+        const r = await fetch('/api/user/profile', { headers: { Authorization: 'Bearer ' + TOKEN } });
+        if (r.status === 401) { window.location.replace('/autentificare'); return; }
+        const { utilizator: u } = await r.json();
+        renderPage(u);
+    } catch {
+        window.showToast('Eroare la încărcarea datelor.', 'error');
+    }
+})();
+
+function renderPage(u) {
+    const initials = (u.full_name || '').split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2) || '?';
+    const roleMap  = { USER:'Utilizator', ADMIN:'Administrator', NUTRITIONIST:'Nutriționist', DOCTOR:'Doctor', MODERATOR:'Moderator' };
+
+    document.getElementById('pageAvatar').textContent = initials;
+    document.getElementById('pageTitle').textContent  = u.full_name || '—';
+    document.getElementById('pageEmail').textContent  = u.email || '—';
+    document.getElementById('pageRole').textContent   = roleMap[u.role] || u.role || '—';
+    document.getElementById('iEmail').textContent     = u.email || '—';
+    document.getElementById('iRole').textContent      = roleMap[u.role] || u.role || '—';
+    document.getElementById('iCreated').textContent   = u.created_at
+        ? new Date(u.created_at).toLocaleDateString('ro-RO', { day:'2-digit', month:'long', year:'numeric' }) : '—';
+    document.getElementById('iLastLogin').textContent = u.last_login_at
+        ? new Date(u.last_login_at).toLocaleDateString('ro-RO', { day:'2-digit', month:'long', year:'numeric' }) : 'Niciodată';
+
+    const verified = document.getElementById('iVerified');
+    verified.textContent = u.is_verified ? '✓ Verificat' : '✗ Neverificat';
+    verified.style.color = u.is_verified ? '#166534' : '#991b1b';
+
+    const status = document.getElementById('iStatus');
+    status.textContent = u.is_active ? '✓ Activ' : '✗ Dezactivat';
+    status.style.color = u.is_active ? '#166534' : '#991b1b';
+
+    document.getElementById('fName').value = u.full_name || '';
+
+    const now = new Date();
+    document.getElementById('sessionTime').textContent =
+        'Autentificat la ' + now.toLocaleTimeString('ro-RO', { hour:'2-digit', minute:'2-digit' });
+}
+
+document.getElementById('nameForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('err-name');
+    errEl.textContent = ''; errEl.classList.add('hidden');
+
+    const name = document.getElementById('fName').value.trim();
+    if (name.length < 3) {
+        errEl.textContent = 'Numele trebuie să aibă cel puțin 3 caractere.';
+        errEl.classList.remove('hidden'); return;
+    }
+
+    const btn = document.getElementById('saveNameBtn');
+    btn.disabled = true; btn.textContent = 'Se salvează…';
+
+    try {
+        const r = await fetch('/api/user/account', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
+            body: JSON.stringify({ fullName: name }),
+        });
+        const data = await r.json();
+        if (!r.ok) {
+            window.showToast(data.eroare || 'Eroare la salvare.', 'error');
+        } else {
+            document.getElementById('pageTitle').textContent = name;
+            document.getElementById('pageAvatar').textContent = name.split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2);
+            try {
+                const raw = localStorage.getItem('vitalis_user');
+                const obj = raw ? JSON.parse(raw) : {};
+                obj.fullName = name;
+                localStorage.setItem('vitalis_user', JSON.stringify(obj));
+            } catch { /**/ }
+            window.showToast('Numele a fost actualizat!', 'success');
+        }
+    } catch {
+        window.showToast('Eroare de rețea.', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Salvează`;
+    }
+});
+
+document.getElementById('fPassNew').addEventListener('input', () => {
+    const val = document.getElementById('fPassNew').value;
+    setCrit('crit-len',   val.length >= 8);
+    setCrit('crit-upper', /[A-Z]/.test(val));
+    setCrit('crit-num',   /[0-9]/.test(val));
+    document.getElementById('passCriteria').classList.add('visible');
+});
+function setCrit(id, ok) {
+    const el = document.getElementById(id);
+    el.classList.toggle('ok', ok);
+    el.classList.toggle('fail', !ok && document.getElementById('fPassNew').value.length > 0);
+}
+
+document.getElementById('passForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearPassErrors();
+    const oldPass     = document.getElementById('fPassOld').value;
+    const newPass     = document.getElementById('fPassNew').value;
+    const confirmPass = document.getElementById('fPassConfirm').value;
+
+    let ok = true;
+    if (!oldPass) { showErr('err-pass-old', 'Introduceți parola curentă.'); ok = false; }
+    if (newPass.length < 8) { showErr('err-pass-new', 'Parola trebuie să aibă minim 8 caractere.'); ok = false; }
+    else if (!/[A-Z]/.test(newPass)) { showErr('err-pass-new', 'Adaugă cel puțin o literă mare (A–Z).'); ok = false; }
+    else if (!/[0-9]/.test(newPass)) { showErr('err-pass-new', 'Adaugă cel puțin o cifră (0–9).'); ok = false; }
+    if (newPass !== confirmPass) { showErr('err-pass-confirm', 'Parolele nu coincid.'); ok = false; }
+    if (!ok) return;
+
+    const btn = document.getElementById('savePassBtn');
+    btn.disabled = true; btn.textContent = 'Se salvează…';
+
+    try {
+        const r = await fetch('/api/user/password', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
+            body: JSON.stringify({ currentPassword: oldPass, newPassword: newPass }),
+        });
+        const data = await r.json();
+        if (!r.ok) {
+            window.showToast(data.eroare || 'Eroare la schimbarea parolei.', 'error');
+            if (r.status === 400 && data.eroare?.includes('curentă')) showErr('err-pass-old', data.eroare);
+        } else {
+            document.getElementById('passForm').reset();
+            document.getElementById('passCriteria').classList.remove('visible');
+            window.showToast('Parola a fost schimbată cu succes!', 'success');
+        }
+    } catch {
+        window.showToast('Eroare de rețea.', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Schimbă parola`;
+    }
+});
+
+document.querySelectorAll('.eye-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.target);
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+});
+
+function showErr(id, msg) { const el = document.getElementById(id); if (el) { el.textContent = msg; el.classList.remove('hidden'); } }
+function clearPassErrors() {
+    ['err-pass-old','err-pass-new','err-pass-confirm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = ''; el.classList.add('hidden'); }
+    });
+}
+</script>
+</body>
+</html>

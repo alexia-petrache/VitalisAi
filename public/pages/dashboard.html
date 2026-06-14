@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panou · VitalisAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tailwind.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(2rem); opacity: 0; pointer-events: none; transition: .3s; z-index: 100; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .chart-box { position: relative; height: 240px; }
+        .chart-box-sm { position: relative; height: 180px; }
+    </style>
+</head>
+<body class="font-inter bg-app text-ink min-h-screen">
+
+<!-- TOPNAV (shared, injected by shared.js) -->
+<div id="vNav"></div>
+
+<main class="max-w-7xl mx-auto px-4 md:px-8 py-7">
+
+    <!-- HEADER -->
+    <header class="flex flex-wrap items-end justify-between gap-3 mb-6">
+        <div>
+            <p id="greetingText" class="text-sm text-mid-gray mb-0.5">Bună ziua</p>
+            <h1 class="font-bricolage text-2xl md:text-3xl text-ink tracking-tight">
+                Bun venit, <span id="welcomeName">utilizator</span>
+            </h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <span id="todayDate" class="ui-badge-neutral"></span>
+            <a href="/jurnal-alimentar" class="ui-btn-primary ui-btn-sm no-underline">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Adaugă aliment
+            </a>
+        </div>
+    </header>
+
+    <!-- PROFILE INCOMPLETE -->
+    <div id="profilePrompt" hidden class="ui-callout-warning mb-6">
+        <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div class="flex-1">
+            Profilul tău fizic este incomplet.
+            <a href="/profil" class="font-semibold underline">Completează datele</a>
+            pentru calcule precise de calorii, IMC și recomandări personalizate.
+        </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+        <div class="ui-card p-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="ui-stat-label">Calorii azi</span>
+                <svg class="w-4 h-4 text-mid-gray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            </div>
+            <div class="flex items-end gap-1.5">
+                <span id="kpiCal" class="ui-stat-value">—</span>
+                <span id="kpiCalGoal" class="text-sm text-mid-gray mb-0.5">/ —</span>
+            </div>
+            <div class="mt-2 h-1.5 rounded-full bg-muddywhite overflow-hidden">
+                <div id="kpiCalBar" class="h-full bg-primary-dark rounded-full transition-all" style="width:0%"></div>
+            </div>
+            <p id="kpiCalSub" class="ui-hint mt-1.5">—</p>
+        </div>
+
+        <div class="ui-card p-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="ui-stat-label">IMC</span>
+                <svg class="w-4 h-4 text-mid-gray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0"/><path d="M12 12l3-3"/></svg>
+            </div>
+            <div class="flex items-end gap-2">
+                <span id="kpiBmi" class="ui-stat-value">—</span>
+                <span id="kpiBmiCat" class="ui-badge-neutral mb-0.5">—</span>
+            </div>
+            <p class="ui-hint mt-1.5">Indice de masă corporală</p>
+        </div>
+
+        <div class="ui-card p-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="ui-stat-label">Greutate</span>
+                <svg class="w-4 h-4 text-mid-gray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M5 21V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/></svg>
+            </div>
+            <div class="flex items-end gap-1.5">
+                <span id="kpiWeight" class="ui-stat-value">—</span>
+                <span class="text-sm text-mid-gray mb-0.5">kg</span>
+            </div>
+            <p id="kpiGoal" class="ui-hint mt-1.5">—</p>
+        </div>
+
+        <div class="ui-card p-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="ui-stat-label">Serie logare</span>
+                <svg class="w-4 h-4 text-mid-gray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div class="flex items-end gap-1.5">
+                <span id="kpiStreak" class="ui-stat-value">—</span>
+                <span class="text-sm text-mid-gray mb-0.5">zile</span>
+            </div>
+            <p id="kpiStreakSub" class="ui-hint mt-1.5">Zile consecutive cu înregistrări</p>
+        </div>
+    </section>
+
+    <!-- CHARTS ROW 1 -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+        <div class="ui-card p-5 lg:col-span-2">
+            <div class="flex items-center justify-between mb-1">
+                <h2 class="font-bricolage text-base text-ink">Aport caloric</h2>
+                <select id="rangeSel" data-ui class="ui-input ui-btn-sm w-32 h-8">
+                    <option value="7">Ultimele 7 zile</option>
+                    <option value="30" selected>Ultimele 30 zile</option>
+                    <option value="90">Ultimele 90 zile</option>
+                </select>
+            </div>
+            <p class="text-sm text-mid-gray mb-4">Calorii consumate pe zi față de obiectiv</p>
+            <div class="chart-box"><canvas id="calChart"></canvas></div>
+        </div>
+
+        <div class="ui-card p-5">
+            <h2 class="font-bricolage text-base text-ink mb-1">Macronutrienți azi</h2>
+            <p class="text-sm text-mid-gray mb-4">Distribuția proteine / carbohidrați / grăsimi</p>
+            <div class="chart-box-sm"><canvas id="macroChart"></canvas></div>
+            <div id="macroLegend" class="flex justify-center gap-4 mt-4 text-xs"></div>
+        </div>
+    </section>
+
+    <!-- CHARTS ROW 2 -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+        <div class="ui-card p-5">
+            <h2 class="font-bricolage text-base text-ink mb-1">Obiectiv caloric azi</h2>
+            <p class="text-sm text-mid-gray mb-4">Progres față de necesarul zilnic</p>
+            <div class="chart-box-sm"><canvas id="goalChart"></canvas></div>
+        </div>
+
+        <div class="ui-card p-5">
+            <h2 class="font-bricolage text-base text-ink mb-1">Mese azi</h2>
+            <p class="text-sm text-mid-gray mb-4">Calorii pe tip de masă</p>
+            <div class="chart-box-sm"><canvas id="mealChart"></canvas></div>
+        </div>
+
+        <div class="ui-card p-5">
+            <div class="flex items-center justify-between mb-1">
+                <h2 class="font-bricolage text-base text-ink">Consistență</h2>
+                <span class="ui-badge-neutral">14 zile</span>
+            </div>
+            <p class="text-sm text-mid-gray mb-4">Zile în care ai înregistrat mese</p>
+            <div id="consistGrid" class="grid grid-cols-7 gap-1.5"></div>
+            <div class="flex items-center gap-3 mt-4 text-xs text-mid-gray">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-primary-dark"></span> Obiectiv atins</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-primary-soft border border-line"></span> Logat</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-muddywhite border border-line"></span> Gol</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- TODAY'S ENTRIES TABLE -->
+    <section class="ui-card p-5 mb-4">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 class="font-bricolage text-base text-ink">Alimente înregistrate azi</h2>
+                <p class="text-sm text-mid-gray">Ultimele intrări din jurnalul alimentar</p>
+            </div>
+            <a href="/jurnal-alimentar" class="ui-btn-secondary ui-btn-sm no-underline">Vezi jurnalul</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-xs font-medium text-mid-gray uppercase tracking-wide border-b border-line">
+                        <th class="py-2.5 pr-3 font-medium">Aliment</th>
+                        <th class="py-2.5 px-3 font-medium">Masă</th>
+                        <th class="py-2.5 px-3 font-medium">Cantitate</th>
+                        <th class="py-2.5 pl-3 font-medium text-right">Calorii</th>
+                    </tr>
+                </thead>
+                <tbody id="entriesBody"></tbody>
+            </table>
+        </div>
+        <div id="entriesEmpty" hidden class="text-center text-sm text-mid-gray py-8">
+            Niciun aliment înregistrat azi. <a href="/jurnal-alimentar" class="text-primary-ink font-medium underline">Adaugă primul</a>.
+        </div>
+    </section>
+
+    <!-- MODULE QUICK LINKS -->
+    <section>
+        <h2 class="ui-stat-label mb-3">Module</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="modulesGrid"></div>
+    </section>
+
+</main>
+
+<div id="toast" class="toast ui-card px-4 py-2.5 text-sm font-medium"></div>
+
+<script src="/js/shared.js"></script>
+<script>
+authGuard();
+renderTopnav('dashboard');
+
+const TOKEN = localStorage.getItem('vitalis_token');
+const C = { lime:'#C5DC53', limeDark:'#B2C744', ink:'#1F1F1F', body:'#494949', mid:'#7c7f74', line:'#E7E8DC', soft:'#eef3cf', teal:'#2DA4A8', amber:'#E0A93B' };
+
+/* greeting + date */
+const ora = new Date().getHours();
+document.getElementById('greetingText').textContent =
+    ora < 6 ? 'Bună noaptea' : ora < 12 ? 'Bună dimineața' : ora < 18 ? 'Bună ziua' : 'Bună seara';
+document.getElementById('todayDate').textContent =
+    new Date().toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' });
+
+const userLocal = JSON.parse(localStorage.getItem('vitalis_user') || '{}');
+initNav(userLocal.fullName || '');
+renderModules();
+
+/* Chart.js shared defaults, shadcn look */
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = C.mid;
+const TOOLTIP = {
+    backgroundColor: '#fff', titleColor: C.ink, bodyColor: C.body,
+    borderColor: C.line, borderWidth: 1, cornerRadius: 8, padding: 10,
+    boxPadding: 4, usePointStyle: true, titleFont: { weight: '600' }
+};
+const GRID = { color: C.line, drawTicks: false };
+let calChartObj, macroChartObj, goalChartObj, mealChartObj;
+
+const MEAL_LABELS = { mic_dejun: 'Mic dejun', pranz: 'Prânz', cina: 'Cină', gustare: 'Gustare', snack: 'Gustare' };
+const GOAL_LABELS = { slabire: 'Slăbire', mentinere: 'Menținere', masa_musculara: 'Masă musculară', sanatate_generala: 'Sănătate generală' };
+
+function initNav(name) {
+    const initials = name ? name.split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2) : '?';
+    document.getElementById('userAvatar').textContent = initials;
+    document.getElementById('userNameNav').textContent = name || '—';
+}
+
+function bmiCategory(bmi) {
+    if (!bmi) return { label: '—', cls: 'ui-badge-neutral' };
+    if (bmi < 18.5) return { label: 'Subponderal', cls: 'ui-badge-info' };
+    if (bmi < 25)   return { label: 'Normal', cls: 'ui-badge-success' };
+    if (bmi < 30)   return { label: 'Supraponderal', cls: 'ui-badge-warning' };
+    return { label: 'Obezitate', cls: 'ui-badge-danger' };
+}
+
+/* center text plugin for the goal gauge */
+const centerText = {
+    id: 'centerText',
+    afterDraw(chart, args, opts) {
+        if (!opts.lines) return;
+        const { ctx } = chart;
+        const x = (chart.chartArea.left + chart.chartArea.right) / 2;
+        const y = (chart.chartArea.top + chart.chartArea.bottom) / 2;
+        ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = C.ink; ctx.font = "600 22px 'Bricolage Grotesque', sans-serif";
+        ctx.fillText(opts.lines[0], x, y - 6);
+        ctx.fillStyle = C.mid; ctx.font = "400 11px 'Inter', sans-serif";
+        ctx.fillText(opts.lines[1], x, y + 14);
+        ctx.restore();
+    }
+};
+Chart.register(centerText);
+
+(async () => {
+    const headers = { Authorization: 'Bearer ' + TOKEN };
+    let profile = {}, today = {}, stats = {};
+    try {
+        const [pR, tR, sR] = await Promise.all([
+            fetch('/api/user/profile', { headers }),
+            fetch('/api/food-journal', { headers }),
+            fetch('/api/food-journal/stats?days=30', { headers })
+        ]);
+        if (pR.status === 401) { window.logout(); return; }
+        profile = (await pR.json()).utilizator || {};
+        today   = await tR.json();
+        stats   = await sR.json();
+    } catch (e) {
+        showToast('Nu am putut încărca datele.', 'error');
+    }
+
+    initNav(profile.full_name || userLocal.fullName || '');
+    document.getElementById('welcomeName').textContent = (profile.full_name || '').split(' ')[0] || 'utilizator';
+    renderKpis(profile, today, stats);
+    renderCalChart(stats);
+    renderMacroChart(today);
+    renderGoalChart(today);
+    renderMealChart(today);
+    renderConsistency(stats);
+    renderEntries(today);
+
+    /* range selector reloads the calorie chart */
+    document.getElementById('rangeSel').addEventListener('change', async (e) => {
+        try {
+            const r = await fetch('/api/food-journal/stats?days=' + e.target.value, { headers });
+            renderCalChart(await r.json());
+        } catch { /* ignore */ }
+    });
+})();
+
+function renderKpis(p, today, stats) {
+    const totals = today.totals || { calories: 0 }, goal = today.goal || {};
+    const cal = Math.round(totals.calories || 0), calGoal = goal.calories || 0;
+    document.getElementById('kpiCal').textContent = cal;
+    document.getElementById('kpiCalGoal').textContent = '/ ' + (calGoal || '—');
+    const pct = calGoal ? Math.min(100, Math.round(cal / calGoal * 100)) : 0;
+    document.getElementById('kpiCalBar').style.width = pct + '%';
+    const remaining = calGoal - cal;
+    document.getElementById('kpiCalSub').textContent =
+        calGoal ? (remaining >= 0 ? remaining + ' kcal rămase' : Math.abs(remaining) + ' kcal peste obiectiv') : 'Setează profilul';
+
+    /* BMI computed client-side from weight + height */
+    let bmi = null;
+    if (p.weight_kg && p.height_cm) bmi = +(p.weight_kg / Math.pow(p.height_cm / 100, 2)).toFixed(1);
+    document.getElementById('kpiBmi').textContent = bmi ?? '—';
+    const cat = bmiCategory(bmi);
+    const catEl = document.getElementById('kpiBmiCat');
+    catEl.textContent = cat.label; catEl.className = cat.cls + ' mb-0.5';
+
+    document.getElementById('kpiWeight').textContent = p.weight_kg ?? '—';
+    document.getElementById('kpiGoal').textContent = GOAL_LABELS[p.goal] || 'Obiectiv nesetat';
+
+    /* streak, trailing consecutive logged days */
+    const zile = (stats.zile || []);
+    let streak = 0;
+    for (let i = zile.length - 1; i >= 0; i--) { if (zile[i].logged) streak++; else break; }
+    document.getElementById('kpiStreak').textContent = streak;
+    const loggedDays = zile.filter(z => z.logged).length;
+    document.getElementById('kpiStreakSub').textContent = loggedDays + ' zile logate din ' + zile.length;
+
+    if (!p.height_cm || !p.weight_kg) document.getElementById('profilePrompt').hidden = false;
+}
+
+function renderCalChart(stats) {
+    const zile = stats.zile || [];
+    const labels = zile.map(z => { const d = new Date(z.date); return d.getDate() + '/' + (d.getMonth() + 1); });
+    const data = zile.map(z => Math.round(z.calories));
+    const goalVal = stats.goal || 0;
+    const ctx = document.getElementById('calChart');
+    if (calChartObj) calChartObj.destroy();
+    const grad = ctx.getContext('2d').createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, 'rgba(178,199,68,.35)'); grad.addColorStop(1, 'rgba(178,199,68,.02)');
+    calChartObj = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets: [
+            { label: 'Calorii', data, borderColor: C.limeDark, backgroundColor: grad, fill: true, tension: .35, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, pointHoverBackgroundColor: C.limeDark },
+            { label: 'Obiectiv', data: zile.map(() => goalVal), borderColor: C.mid, borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, fill: false }
+        ] },
+        options: {
+            responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false }, tooltip: TOOLTIP },
+            scales: {
+                x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } },
+                y: { beginAtZero: true, grid: GRID, border: { display: false }, ticks: { maxTicksLimit: 5 } }
+            }
+        }
+    });
+}
+
+function renderMacroChart(today) {
+    const t = today.totals || { protein: 0, carbs: 0, fat: 0 };
+    const vals = [Math.round(t.protein || 0), Math.round(t.carbs || 0), Math.round(t.fat || 0)];
+    const colors = [C.teal, C.limeDark, C.amber];
+    const labels = ['Proteine', 'Carbohidrați', 'Grăsimi'];
+    const total = vals.reduce((a, b) => a + b, 0);
+    const ctx = document.getElementById('macroChart');
+    if (macroChartObj) macroChartObj.destroy();
+    macroChartObj = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data: total ? vals : [1, 1, 1], backgroundColor: total ? colors : [C.line, C.line, C.line], borderWidth: 0, cutout: '68%' }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { ...TOOLTIP, enabled: !!total, callbacks: { label: c => ' ' + c.label + ': ' + c.raw + ' g' } }
+            }
+        }
+    });
+    document.getElementById('macroLegend').innerHTML = total
+        ? labels.map((l, i) => `<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${colors[i]}"></span>${l} <b class="text-ink">${vals[i]}g</b></span>`).join('')
+        : '<span class="text-mid-gray">Niciun aliment logat azi</span>';
+}
+
+function renderGoalChart(today) {
+    const t = today.totals || { calories: 0 }, goal = today.goal || {};
+    const cal = Math.round(t.calories || 0), calGoal = goal.calories || 0;
+    const consumed = Math.min(cal, calGoal || cal);
+    const remaining = Math.max(0, (calGoal || cal) - cal);
+    const ctx = document.getElementById('goalChart');
+    if (goalChartObj) goalChartObj.destroy();
+    goalChartObj = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: ['Consumat', 'Rămas'], datasets: [{ data: calGoal ? [consumed, remaining] : [0, 1], backgroundColor: [C.limeDark, C.soft], borderWidth: 0, cutout: '75%' }] },
+        options: {
+            responsive: true, maintainAspectRatio: false, rotation: -90, circumference: 360,
+            plugins: {
+                legend: { display: false }, tooltip: { ...TOOLTIP, enabled: !!calGoal },
+                centerText: { lines: [calGoal ? Math.round(cal / calGoal * 100) + '%' : '—', cal + ' / ' + (calGoal || '—') + ' kcal'] }
+            }
+        }
+    });
+}
+
+function renderMealChart(today) {
+    const entries = today.entries || [];
+    const byMeal = {};
+    entries.forEach(e => { const k = e.meal_type || 'altele'; byMeal[k] = (byMeal[k] || 0) + (parseFloat(e.calories) || 0); });
+    const order = ['mic_dejun', 'pranz', 'cina', 'gustare', 'snack', 'altele'];
+    const keys = Object.keys(byMeal).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    const labels = keys.map(k => MEAL_LABELS[k] || 'Altele');
+    const data = keys.map(k => Math.round(byMeal[k]));
+    const ctx = document.getElementById('mealChart');
+    if (mealChartObj) mealChartObj.destroy();
+    mealChartObj = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: labels.length ? labels : ['—'], datasets: [{ data: data.length ? data : [0], backgroundColor: C.lime, borderRadius: 6, maxBarThickness: 38 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { ...TOOLTIP, callbacks: { label: c => ' ' + c.raw + ' kcal' } } },
+            scales: {
+                x: { grid: { display: false }, border: { display: false } },
+                y: { beginAtZero: true, grid: GRID, border: { display: false }, ticks: { maxTicksLimit: 4 } }
+            }
+        }
+    });
+}
+
+function renderConsistency(stats) {
+    const zile = (stats.zile || []).slice(-14);
+    const grid = document.getElementById('consistGrid');
+    grid.innerHTML = zile.map(z => {
+        const cls = z.met_goal ? 'bg-primary-dark' : z.logged ? 'bg-primary-soft border border-line' : 'bg-muddywhite border border-line';
+        const d = new Date(z.date);
+        const title = d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' }) + ', ' + (z.logged ? Math.round(z.calories) + ' kcal' : 'fără înregistrări');
+        return `<div class="aspect-square rounded-sm ${cls}" title="${title}"></div>`;
+    }).join('');
+}
+
+function renderEntries(today) {
+    const entries = today.entries || [];
+    const body = document.getElementById('entriesBody');
+    if (!entries.length) { document.getElementById('entriesEmpty').hidden = false; return; }
+    body.innerHTML = entries.slice().reverse().map(e => `
+        <tr class="border-b border-line last:border-0">
+            <td class="py-2.5 pr-3 font-medium text-ink">${esc(e.food_name)}</td>
+            <td class="py-2.5 px-3"><span class="ui-badge-neutral">${MEAL_LABELS[e.meal_type] || '—'}</span></td>
+            <td class="py-2.5 px-3 text-mid-gray">${e.quantity ? esc(e.quantity + ' ' + (e.unit || '')) : '—'}</td>
+            <td class="py-2.5 pl-3 text-right font-medium text-ink">${Math.round(e.calories || 0)} kcal</td>
+        </tr>`).join('');
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function renderModules() {
+    const mods = [
+        { href: '/jurnal-alimentar', label: 'Jurnal alimentar', c: '#B2C744', d: 'M3 2l1.5 21 7.5-3 7.5 3L21 2z' },
+        { href: '/activitate-fizica', label: 'Activitate', c: '#2DA4A8', d: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z' },
+        { href: '/obiective', label: 'Obiective', c: '#E0A93B', d: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' },
+        { href: '/platforma-medicala', label: 'Medical', c: '#C0564B', d: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z' },
+        { href: '/asistent-ai', label: 'Asistent AI', c: '#7C6BB0', d: 'M3 3h18v14H7l-4 4z' },
+        { href: '/forum', label: 'Forum', c: '#3a8f86', d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' }
+    ];
+    document.getElementById('modulesGrid').innerHTML = mods.map(m => `
+        <a href="${m.href}" class="ui-card p-3 flex flex-col items-center gap-2 text-center no-underline hover:border-line-strong hover:shadow transition-all">
+            <span class="w-9 h-9 rounded-md flex items-center justify-center" style="background:${m.c}1f">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${m.c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${m.d}"/></svg>
+            </span>
+            <span class="text-xs font-medium text-ink">${m.label}</span>
+        </a>`).join('');
+}
+</script>
+
+</body>
+</html>

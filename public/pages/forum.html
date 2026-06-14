@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Forum Comunitate · VitalisAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+<link rel="stylesheet" href="/css/tailwind.css"/>
+<script src="/js/shared.js"></script>
+<style>
+:root {
+    --surface: #fff;
+    --surface2: #F4F2EF;
+    --border: #E7E8DC;
+    --text: #1F1F1F;
+    --text2: #7c7f74;
+    --primary: #C5DC53;
+    --primary-dark: #B2C744;
+    --primary-ink: #55620f;
+    --primary-dim: #eef3cf;
+    --red: #991b1b;
+    --red-dim: #fee2e2;
+    --radius: .75rem;
+}
+.hidden { display: none !important; }
+
+/* search */
+.nav-search { position: relative; flex: 1; min-width: 12rem; }
+.nav-search input { width: 100%; height: 2.5rem; padding: 0 .75rem 0 2.25rem; background: #fff; border: 1px solid var(--border); border-radius: .5rem; color: var(--text); font-size: .875rem; outline: none; }
+.nav-search input:focus { border-color: var(--primary-dark); box-shadow: 0 0 0 3px rgba(178,199,68,.35); }
+.nav-search .bi { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); color: var(--text2); }
+
+/* tabs / category filter pills */
+.filter-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .85rem; border-radius: .5rem; border: 1px solid var(--border); background: #fff; color: var(--text2); font-size: .82rem; font-weight: 500; cursor: pointer; transition: all .15s; }
+.filter-btn:hover { background: var(--surface2); color: var(--text); }
+.filter-btn.active { background: var(--primary-dim); border-color: var(--primary-dark); color: var(--primary-ink); }
+.cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* post cards */
+.post-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: .875rem; box-shadow: 0 1px 2px rgba(31,31,31,.04); }
+.post-header { display: flex; align-items: flex-start; gap: .75rem; padding: 1rem 1rem .5rem; }
+.post-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary-dim); color: var(--primary-ink); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: .9rem; flex-shrink: 0; }
+.post-meta { flex: 1; min-width: 0; }
+.post-author { font-weight: 600; font-size: .9rem; }
+.post-info { font-size: .78rem; color: var(--text2); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-top: .15rem; }
+.post-cat-tag { padding: .1rem .5rem; border-radius: .375rem; font-size: .72rem; font-weight: 600; }
+.post-actions-top { display: flex; gap: .5rem; flex-shrink: 0; }
+.post-act-btn { width: 30px; height: 30px; border-radius: .375rem; background: transparent; border: 1px solid var(--border); color: var(--text2); font-size: .8rem; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+.post-act-btn:hover { background: var(--surface2); }
+.post-act-btn.danger:hover { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+.post-body { padding: .25rem 1rem; }
+.post-title { font-size: 1rem; font-weight: 600; margin-bottom: .35rem; }
+.post-content { font-size: .875rem; color: var(--text2); line-height: 1.6; word-break: break-word; }
+.post-content a { color: var(--primary-ink); text-decoration: underline; }
+.post-content strong { color: var(--text); font-weight: 600; }
+.post-content em { font-style: italic; }
+.post-footer { display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem 1rem; border-top: 1px solid var(--border); margin-top: .75rem; }
+.like-btn, .comment-btn { display: flex; align-items: center; gap: .35rem; padding: .35rem .75rem; border-radius: .5rem; border: 1px solid var(--border); background: #fff; color: var(--text2); font-size: .82rem; transition: all .2s; cursor: pointer; }
+.like-btn:hover, .like-btn.liked { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+.comment-btn:hover, .comment-btn.open { background: var(--surface2); color: var(--text); }
+
+/* comments */
+.comments-section { border-top: 1px solid var(--border); padding: 1rem; }
+.comment-item { display: flex; gap: .6rem; margin-bottom: .75rem; }
+.comment-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 600; color: var(--text2); flex-shrink: 0; }
+.comment-bubble { background: var(--surface2); border-radius: .5rem; padding: .5rem .75rem; flex: 1; min-width: 0; }
+.comment-author { font-size: .78rem; font-weight: 600; margin-bottom: .15rem; }
+.comment-text { font-size: .84rem; color: var(--text2); word-break: break-word; }
+.comment-time { font-size: .72rem; color: var(--text2); margin-top: .2rem; }
+.comment-form { display: flex; gap: .5rem; margin-top: .75rem; }
+.comment-input { flex: 1; height: 2.5rem; padding: 0 .75rem; background: #fff; border: 1px solid var(--border); border-radius: .5rem; color: var(--text); font-size: .85rem; outline: none; }
+.comment-input:focus { border-color: var(--primary-dark); box-shadow: 0 0 0 3px rgba(178,199,68,.35); }
+.comment-submit { padding: 0 .9rem; background: var(--primary); color: var(--text); border-radius: .5rem; font-size: .85rem; font-weight: 500; border: 1px solid var(--primary-dark); transition: background .2s; flex-shrink: 0; cursor: pointer; }
+.comment-submit:hover { background: var(--primary-dark); }
+
+/* create post trigger */
+.create-post-trigger { display: flex; align-items: center; gap: .75rem; padding: .875rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; margin-bottom: 1rem; transition: all .2s; width: 100%; box-shadow: 0 1px 2px rgba(31,31,31,.04); }
+.create-post-trigger:hover { border-color: var(--primary-dark); }
+.trigger-text { color: var(--text2); font-size: .9rem; }
+
+/* modals */
+.modal-overlay { position: fixed; inset: 0; background: rgba(31,31,31,.4); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; z-index: 500; padding: 1rem; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 16px 40px -8px rgba(31,31,31,.16); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); }
+.modal-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.1rem; }
+.modal-close { width: 32px; height: 32px; border-radius: .5rem; background: transparent; border: 1px solid var(--border); color: var(--text2); display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; }
+.modal-close:hover { background: var(--surface2); }
+.modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; gap: .5rem; justify-content: flex-end; }
+.form-group { display: flex; flex-direction: column; gap: .4rem; }
+.form-group label { font-size: .82rem; font-weight: 500; color: var(--text); }
+.form-input, .form-select, .form-textarea { padding: .55rem .75rem; background: #fff; border: 1px solid var(--border); border-radius: .5rem; color: var(--text); font-size: .9rem; width: 100%; outline: none; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary-dark); box-shadow: 0 0 0 3px rgba(178,199,68,.35); }
+.form-textarea { resize: vertical; min-height: 120px; }
+
+/* rich text toolbar */
+.rte-toolbar { display: flex; gap: .35rem; padding: .5rem .6rem; background: var(--surface2); border: 1px solid var(--border); border-bottom: none; border-radius: .5rem .5rem 0 0; }
+.rte-btn { padding: .25rem .5rem; border-radius: .375rem; border: 1px solid transparent; background: transparent; color: var(--text2); font-size: .85rem; font-weight: 600; transition: all .2s; cursor: pointer; }
+.rte-btn:hover { background: var(--border); color: var(--text); }
+.rte-area { border-radius: 0 0 .5rem .5rem !important; }
+
+/* new posts banner */
+.new-posts-banner { background: var(--primary-dim); border: 1px solid var(--primary-dark); border-radius: .5rem; padding: .6rem 1rem; text-align: center; color: var(--primary-ink); font-size: .875rem; font-weight: 600; cursor: pointer; margin-bottom: .75rem; }
+.new-posts-banner:hover { opacity: .85; }
+
+/* buttons */
+.btn { padding: .5rem 1rem; border-radius: .5rem; font-size: .875rem; font-weight: 500; transition: all .2s; border: 1px solid transparent; display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; }
+.btn-primary { background: var(--primary); color: var(--text); border-color: var(--primary-dark); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-ghost { background: #fff; border-color: var(--border); color: var(--text2); }
+.btn-ghost:hover { color: var(--text); background: var(--surface2); }
+.btn-danger { background: var(--red-dim); border-color: transparent; color: var(--red); }
+.btn-danger:hover { background: var(--red); color: #fff; }
+.btn-sm { padding: .375rem .75rem; font-size: .8rem; }
+
+/* toast */
+.toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: .5rem; }
+.toast { padding: .75rem 1.25rem; border-radius: .625rem; font-size: .875rem; font-weight: 500; box-shadow: 0 10px 30px rgba(31,31,31,.2); animation: slideIn .3s ease; min-width: 220px; background: #1F1F1F; color: #fff; }
+.toast.success { background: #166534; }
+.toast.error { background: #991b1b; }
+@keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* spinner */
+.spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--primary-dark); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* empty state */
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--text2); }
+.empty-state .bi { font-size: 2.5rem; margin-bottom: .75rem; display: block; }
+.empty-state p { font-size: .9rem; line-height: 1.6; }
+
+/* upload zone */
+.upload-zone { border: 2px dashed var(--border); border-radius: .5rem; padding: 1.5rem 1rem; text-align: center; cursor: pointer; transition: all .2s; color: var(--text2); font-size: .875rem; background: var(--surface2); }
+.upload-zone:hover, .upload-zone.drag { border-color: var(--primary-dark); color: var(--primary-ink); }
+.upload-zone .bi { font-size: 1.75rem; display: block; margin-bottom: .4rem; }
+.upload-zone small { display: block; margin-top: .3rem; font-size: .75rem; opacity: .7; }
+.upload-previews { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.upload-preview-item { position: relative; border-radius: .5rem; overflow: hidden; border: 1px solid var(--border); background: var(--surface2); }
+.upload-preview-item img { width: 90px; height: 70px; object-fit: cover; display: block; }
+.upload-preview-file { width: 90px; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; padding: .25rem; }
+.upload-preview-file .bi { font-size: 1.4rem; color: var(--primary-ink); }
+.upload-preview-file span { font-size: .65rem; color: var(--text2); text-align: center; word-break: break-all; line-height: 1.2; }
+.upload-remove { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; border: none; font-size: .7rem; display: flex; align-items: center; justify-content: center; cursor: pointer; line-height: 1; }
+.upload-progress { height: 3px; background: var(--primary-dim); border-radius: 2px; margin-top: .5rem; overflow: hidden; }
+.upload-progress-bar { height: 100%; background: var(--primary-dark); border-radius: 2px; transition: width .3s; width: 0; }
+
+/* post attachments */
+.post-attachments { padding: .25rem 1rem .75rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.att-image { border-radius: .5rem; overflow: hidden; cursor: pointer; }
+.att-image img { max-width: 240px; max-height: 180px; object-fit: cover; display: block; border-radius: .5rem; border: 1px solid var(--border); }
+.att-file { display: flex; align-items: center; gap: .5rem; padding: .45rem .75rem; background: var(--surface2); border: 1px solid var(--border); border-radius: .5rem; font-size: .82rem; color: var(--text2); text-decoration: none; transition: all .2s; }
+.att-file:hover { border-color: var(--primary-dark); color: var(--primary-ink); }
+.att-file .bi { font-size: 1rem; }
+
+/* lightbox */
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 9000; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox img { max-width: 92vw; max-height: 92vh; border-radius: .5rem; object-fit: contain; }
+</style>
+</head>
+<body class="font-inter bg-app text-ink min-h-screen">
+
+<!-- TOPNAV (shared) -->
+<div id="vNav"></div>
+
+<main class="max-w-5xl mx-auto px-4 md:px-8 py-7">
+
+    <div class="flex items-center justify-between gap-3 mb-4 flex-wrap">
+        <h1 class="font-bricolage text-2xl md:text-3xl text-ink tracking-tight">Forum comunitate</h1>
+        <button class="ui-btn-primary ui-btn-sm" onclick="openPostModal()"><i class="bi bi-plus-lg"></i> Postare nouă</button>
+    </div>
+
+    <div class="flex items-center gap-2 mb-3 flex-wrap">
+        <div class="nav-search">
+            <i class="bi bi-search"></i>
+            <input type="text" id="searchInput" placeholder="Caută postări…" oninput="onSearch(this.value)"/>
+        </div>
+        <button class="filter-btn active" id="si-feed" onclick="showSection('feed')"><i class="bi bi-house"></i> Feed</button>
+        <button class="filter-btn" id="si-my" onclick="showSection('my')"><i class="bi bi-person-lines-fill"></i> Postările mele</button>
+    </div>
+
+    <div id="catList" class="flex items-center gap-2 mb-4 flex-wrap"></div>
+
+    <!-- FEED -->
+    <section id="sec-feed">
+        <button class="create-post-trigger" onclick="openPostModal()">
+            <i class="bi bi-pencil-square" style="color:var(--primary-ink);font-size:1.2rem"></i>
+            <span class="trigger-text">Ce vrei să împărtășești cu comunitatea?</span>
+            <i class="bi bi-chevron-right" style="margin-left:auto;color:var(--text2)"></i>
+        </button>
+        <div id="newBanner" class="new-posts-banner hidden" onclick="loadFeed(true)"></div>
+        <div id="feedList"><div style="display:flex;justify-content:center;padding:3rem"><div class="spinner"></div></div></div>
+    </section>
+
+    <!-- MY POSTS -->
+    <section id="sec-my" class="hidden">
+        <div id="myList"><div style="display:flex;justify-content:center;padding:3rem"><div class="spinner"></div></div></div>
+    </section>
+
+</main>
+
+<!-- CREATE POST MODAL -->
+<div class="modal-overlay hidden" id="postModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Postare nouă</span>
+            <button class="modal-close" onclick="closePostModal()"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Categorie</label>
+                <select id="postCatSel" class="form-select">
+                    <option value="">— fără categorie —</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Titlu *</label>
+                <input type="text" id="postTitle" class="form-input" placeholder="Titlul postării…" maxlength="300"/>
+            </div>
+            <div class="form-group">
+                <label>Conținut *</label>
+                <div class="rte-toolbar">
+                    <button class="rte-btn" title="Bold" onclick="rteWrap('**','**')"><b>B</b></button>
+                    <button class="rte-btn" title="Italic" onclick="rteWrap('*','*')"><em>I</em></button>
+                    <button class="rte-btn" title="Link" onclick="rteLink()"><i class="bi bi-link-45deg"></i></button>
+                </div>
+                <textarea id="postContent" class="form-textarea rte-area" placeholder="Scrie conținutul postării…" maxlength="5000"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Fotografii și fișiere <span style="color:var(--text2);font-weight:400">(max 5, până la 10MB fiecare)</span></label>
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()"
+                    ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+                    <i class="bi bi-cloud-arrow-up"></i>
+                    Trage fișierele aici sau <strong>apasă pentru a selecta</strong>
+                    <small>Imagini (JPG, PNG, GIF, WEBP) · PDF · DOC · TXT · MP4</small>
+                </div>
+                <input type="file" id="fileInput" multiple accept="image/*,.pdf,.doc,.docx,.txt,.mp4,.mov" style="display:none" onchange="onFilesSelected(this.files)"/>
+                <div class="upload-progress hidden" id="uploadProgress">
+                    <div class="upload-progress-bar" id="uploadProgressBar"></div>
+                </div>
+                <div class="upload-previews" id="uploadPreviews"></div>
+            </div>
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;flex-direction:row">
+                    <input type="checkbox" id="postAnon" class="ui-checkbox"/> Postează anonim
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closePostModal()">Anulează</button>
+            <button class="btn btn-primary" id="submitPostBtn" onclick="submitPost()"><i class="bi bi-send"></i> Publică</button>
+        </div>
+    </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay hidden" id="confirmModal">
+    <div class="modal" style="max-width:380px">
+        <div class="modal-header">
+            <span class="modal-title" id="cmTitle">Confirmare</span>
+            <button class="modal-close" onclick="closeConfirm()"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="modal-body">
+            <p id="cmMsg" style="color:var(--text2);font-size:.9rem;line-height:1.5"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeConfirm()">Anulează</button>
+            <button class="btn btn-danger" id="cmOk">Confirmă</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ── AUTH ── */
+const token = localStorage.getItem('vitalis_token');
+if (!token) { window.location.href = '/autentificare'; }
+
+let currentUser = null;
+try { currentUser = JSON.parse(localStorage.getItem('vitalis_user')); } catch(e) {}
+if (!currentUser) { window.location.href = '/autentificare'; }
+
+function authHeaders() {
+    return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+}
+
+/* ── INIT ── */
+renderTopnav('forum');
+
+let categories = [];
+let allPosts   = [];
+let activeCat  = null;
+let searchQ    = '';
+let activeSection = 'feed';
+let pollInterval  = null;
+let newestId      = 0;
+
+async function init() {
+    await loadCategories();
+    await loadFeed(true);
+    startPolling();
+}
+init();
+
+/* ── POLLING ── */
+function startPolling() {
+    pollInterval = setInterval(checkNewPosts, 8000);
+}
+async function checkNewPosts() {
+    if (activeSection !== 'feed') return;
+    try {
+        const r = await fetch('/api/forum/posts?limit=1', { headers: authHeaders() });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d.postari && d.postari.length && d.postari[0].id > newestId && newestId > 0) {
+            const banner = document.getElementById('newBanner');
+            banner.textContent = 'Există postări noi. Apasă pentru a reîmprospăta.';
+            banner.classList.remove('hidden');
+        }
+    } catch(e) {}
+}
+
+/* ── CATEGORIES ── */
+async function loadCategories() {
+    try {
+        const r = await fetch('/api/forum/categories', { headers: authHeaders() });
+        const d = await r.json();
+        if (!d.succes) return;
+        categories = d.categorii;
+        renderCatFilter();
+        populateCatSelect();
+    } catch(e) {}
+}
+function renderCatFilter() {
+    const el = document.getElementById('catList');
+    el.innerHTML = `<button class="filter-btn${!activeCat ? ' active' : ''}" onclick="filterCat(null)">Toate</button>` +
+        categories.map(c => `
+        <button class="filter-btn${activeCat === c.id ? ' active' : ''}" onclick="filterCat(${c.id})">
+            <span class="cat-dot" style="background:${c.color || '#999'}"></span> ${esc(c.name)}
+        </button>`).join('');
+}
+function populateCatSelect() {
+    const sel = document.getElementById('postCatSel');
+    sel.innerHTML = '<option value="">— fără categorie —</option>' +
+        categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+}
+function filterCat(id) {
+    activeCat = id;
+    renderCatFilter();
+    loadFeed(true);
+    showSection('feed');
+}
+
+/* ── FEED ── */
+async function loadFeed(reset = false) {
+    if (reset) {
+        allPosts = [];
+        document.getElementById('feedList').innerHTML = '<div style="display:flex;justify-content:center;padding:3rem"><div class="spinner"></div></div>';
+        document.getElementById('newBanner').classList.add('hidden');
+    }
+    let url = '/api/forum/posts?limit=20';
+    if (activeCat) url += '&category=' + activeCat;
+    if (searchQ)   url += '&q=' + encodeURIComponent(searchQ);
+    try {
+        const r = await fetch(url, { headers: authHeaders() });
+        const d = await r.json();
+        if (!d.succes) { showToast('Eroare la încărcare.', 'error'); return; }
+        allPosts = d.postari;
+        if (allPosts.length) newestId = Math.max(...allPosts.map(p => p.id));
+        renderFeed();
+    } catch(e) {
+        document.getElementById('feedList').innerHTML = '<div class="empty-state"><i class="bi bi-wifi-off"></i><p>Nu s-a putut conecta la server.</p></div>';
+    }
+}
+function renderFeed() {
+    const container = document.getElementById('feedList');
+    if (!allPosts.length) {
+        container.innerHTML = '<div class="empty-state"><i class="bi bi-chat-dots"></i><p>Nu există postări încă.<br>Fii primul care postează.</p></div>';
+        return;
+    }
+    container.innerHTML = allPosts.map(p => renderPostCard(p)).join('');
+}
+
+/* ── MY POSTS ── */
+async function loadMyPosts() {
+    document.getElementById('myList').innerHTML = '<div style="display:flex;justify-content:center;padding:3rem"><div class="spinner"></div></div>';
+    let url = '/api/forum/posts?limit=50';
+    try {
+        const r = await fetch(url, { headers: authHeaders() });
+        const d = await r.json();
+        if (!d.succes) return;
+        const mine = (d.postari || []).filter(p => p.author_id == currentUser?.id);
+        const container = document.getElementById('myList');
+        if (!mine.length) {
+            container.innerHTML = '<div class="empty-state"><i class="bi bi-pencil-square"></i><p>Nu ai publicat nicio postare.</p></div>';
+            return;
+        }
+        container.innerHTML = mine.map(p => renderPostCard(p)).join('');
+    } catch(e) {}
+}
+
+/* ── NAVIGATION ── */
+function showSection(id) {
+    activeSection = id;
+    ['feed','my'].forEach(s => {
+        document.getElementById('sec-' + s).classList.toggle('hidden', s !== id);
+        const si = document.getElementById('si-' + s);
+        if (si) si.classList.toggle('active', s === id);
+    });
+    if (id === 'my') loadMyPosts();
+}
+
+/* ── POST CARD ── */
+function renderPostCard(post) {
+    const isOwn = post.author_id == currentUser?.id;
+    const catColor = post.category_color || '#999';
+    const initl = post.is_anonymous ? '?' : initials(post.author_name || 'U');
+
+    return `<div class="post-card" id="pc-${post.id}">
+        <div class="post-header">
+            <div class="post-avatar">${initl}</div>
+            <div class="post-meta">
+                <div class="post-author">${post.is_anonymous ? 'Anonim' : esc(post.author_name || 'Utilizator')}</div>
+                <div class="post-info">
+                    ${post.category_name ? `<span class="post-cat-tag" style="background:${catColor}22;color:${catColor}">${esc(post.category_name)}</span>` : ''}
+                    <span>${timeAgo(post.created_at)}</span>
+                </div>
+            </div>
+            <div class="post-actions-top">
+                ${isOwn ? `<button class="post-act-btn danger" title="Șterge postarea" onclick="deletePost(${post.id})"><i class="bi bi-trash3"></i></button>` : ''}
+            </div>
+        </div>
+        <div class="post-body">
+            <div class="post-title">${esc(post.title)}</div>
+            <div class="post-content">${formatContent(post.content)}</div>
+        </div>
+        ${renderAttachments(post.attachments)}
+
+        <div class="post-footer">
+            <button class="like-btn${post.liked_by_me ? ' liked' : ''}" id="like-${post.id}" onclick="likePost(${post.id}, this)">
+                <i class="bi bi-heart${post.liked_by_me ? '-fill' : ''}"></i> <span id="lc-${post.id}">${post.likes_count}</span>
+            </button>
+            <button class="comment-btn" id="cmt-${post.id}" onclick="toggleComments(${post.id}, this)">
+                <i class="bi bi-chat"></i> <span id="cc-${post.id}">${post.comments_count}</span> comentarii
+            </button>
+        </div>
+        <div id="cs-${post.id}" class="hidden"></div>
+    </div>`;
+}
+
+/* ── COMMENTS ── */
+let openComments = {};
+
+async function toggleComments(postId, btn) {
+    const section = document.getElementById('cs-' + postId);
+    if (!section) return;
+    if (openComments[postId]) {
+        openComments[postId] = false;
+        section.classList.add('hidden');
+        section.innerHTML = '';
+        btn && btn.classList.remove('open');
+        return;
+    }
+    openComments[postId] = true;
+    btn && btn.classList.add('open');
+    section.classList.remove('hidden');
+    section.innerHTML = '<div style="padding:.75rem 1rem"><div class="spinner" style="width:24px;height:24px;border-width:2px"></div></div>';
+    await loadComments(postId);
+}
+
+async function loadComments(postId) {
+    const section = document.getElementById('cs-' + postId);
+    if (!section) return;
+    try {
+        const r = await fetch(`/api/forum/posts/${postId}/comments`, { headers: authHeaders() });
+        const d = await r.json();
+        if (!d.succes) { section.innerHTML = '<div class="comments-section"><p style="color:var(--red);font-size:.85rem">Eroare la încărcare.</p></div>'; return; }
+        renderComments(postId, d.comentarii);
+    } catch(e) {
+        section.innerHTML = '<div class="comments-section"><p style="color:var(--red);font-size:.85rem">Eroare de rețea.</p></div>';
+    }
+}
+
+function renderComments(postId, comments) {
+    const section = document.getElementById('cs-' + postId);
+    if (!section) return;
+    const list = (comments || []).map(c => {
+        const initl = c.is_anonymous ? '?' : initials(c.author_name || 'U');
+        return `<div class="comment-item">
+            <div class="comment-avatar">${initl}</div>
+            <div class="comment-bubble">
+                <div class="comment-author">${c.is_anonymous ? 'Anonim' : esc(c.author_name || 'Utilizator')}</div>
+                <div class="comment-text">${esc(c.content)}</div>
+                <div class="comment-time">${timeAgo(c.created_at)}</div>
+            </div>
+        </div>`;
+    }).join('');
+    section.innerHTML = `<div class="comments-section">
+        ${list || '<p style="color:var(--text2);font-size:.85rem;margin-bottom:.75rem">Niciun comentariu încă. Fii primul.</p>'}
+        <div class="comment-form">
+            <input class="comment-input" id="ci-${postId}" placeholder="Scrie un comentariu…" maxlength="1000"
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addComment(${postId})}"/>
+            <button class="comment-submit" onclick="addComment(${postId})">Trimite</button>
+        </div>
+    </div>`;
+}
+
+async function addComment(postId) {
+    const input = document.getElementById('ci-' + postId);
+    if (!input) return;
+    const content = input.value.trim();
+    if (!content) return;
+    input.disabled = true;
+    try {
+        const r = await fetch(`/api/forum/posts/${postId}/comments`, {
+            method: 'POST', headers: authHeaders(), body: JSON.stringify({ content })
+        });
+        const d = await r.json();
+        if (!d.succes) { showToast(d.eroare || 'Eroare.', 'error'); input.disabled = false; return; }
+        input.value = ''; input.disabled = false;
+        const ccEl = document.getElementById('cc-' + postId);
+        if (ccEl) ccEl.textContent = parseInt(ccEl.textContent || 0) + 1;
+        await loadComments(postId);
+    } catch(e) {
+        showToast('Eroare de rețea.', 'error');
+        input.disabled = false;
+    }
+}
+
+/* ── LIKE ── */
+async function likePost(postId, btn) {
+    btn.disabled = true;
+    try {
+        const r = await fetch(`/api/forum/posts/${postId}/like`, { method: 'POST', headers: authHeaders() });
+        const d = await r.json();
+        if (!d.succes) { btn.disabled = false; return; }
+        btn.classList.toggle('liked', d.liked);
+        const icon = btn.querySelector('i');
+        if (icon) icon.className = d.liked ? 'bi bi-heart-fill' : 'bi bi-heart';
+        const lc = document.getElementById('lc-' + postId);
+        if (lc) lc.textContent = d.likes_count;
+        btn.disabled = false;
+    } catch(e) { btn.disabled = false; }
+}
+
+/* ── DELETE POST ── */
+function deletePost(postId) {
+    showConfirm('Ștergi postarea?', 'Această acțiune nu poate fi anulată.', async () => {
+        try {
+            const r = await fetch(`/api/forum/posts/${postId}`, { method: 'DELETE', headers: authHeaders() });
+            const d = await r.json();
+            if (!d.succes) { showToast(d.eroare || 'Eroare.', 'error'); return; }
+            const el = document.getElementById('pc-' + postId);
+            if (el) el.remove();
+            showToast('Postare ștearsă.');
+        } catch(e) { showToast('Eroare de rețea.', 'error'); }
+    });
+}
+
+/* ── ATTACHMENTS ── */
+function renderAttachments(attachments) {
+    if (!attachments || !attachments.length) return '';
+    const imgs = attachments.filter(a => a.isImage);
+    const files = attachments.filter(a => !a.isImage);
+    let html = '<div class="post-attachments">';
+    imgs.forEach(a => {
+        html += `<div class="att-image" onclick="openLightbox('${esc(a.url)}')"><img src="${esc(a.url)}" alt="${esc(a.name)}" loading="lazy"/></div>`;
+    });
+    files.forEach(a => {
+        const icon = fileIcon(a.type);
+        const size = formatSize(a.size);
+        html += `<a class="att-file" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"><i class="bi bi-${icon}"></i>${esc(a.name)} <span style="opacity:.6;font-size:.75rem">(${size})</span></a>`;
+    });
+    html += '</div>';
+    return html;
+}
+function fileIcon(mime) {
+    if (!mime) return 'file-earmark';
+    if (mime.includes('pdf'))   return 'file-earmark-pdf';
+    if (mime.includes('word') || mime.includes('doc')) return 'file-earmark-word';
+    if (mime.includes('text')) return 'file-earmark-text';
+    if (mime.includes('video')) return 'file-earmark-play';
+    return 'file-earmark';
+}
+function formatSize(bytes) {
+    if (!bytes) return '';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(0) + ' KB';
+    return (bytes/1024/1024).toFixed(1) + ' MB';
+}
+function openLightbox(url) {
+    const lb = document.createElement('div');
+    lb.className = 'lightbox';
+    lb.innerHTML = `<img src="${url}" alt=""/>`;
+    lb.onclick = () => lb.remove();
+    document.body.appendChild(lb);
+}
+
+/* ── UPLOAD ── */
+let pendingFiles = [];
+function onDragOver(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('drag'); }
+function onDragLeave()  { document.getElementById('uploadZone').classList.remove('drag'); }
+function onDrop(e)      { e.preventDefault(); onDragLeave(); onFilesSelected(e.dataTransfer.files); }
+
+function onFilesSelected(fileList) {
+    const remaining = 5 - pendingFiles.length;
+    if (remaining <= 0) { showToast('Poți atașa maximum 5 fișiere.', 'error'); return; }
+    const toAdd = Array.from(fileList).slice(0, remaining);
+    toAdd.forEach(f => pendingFiles.push({ file: f, uploaded: false, data: null }));
+    renderPreviews();
+    uploadPendingFiles();
+}
+
+function renderPreviews() {
+    const container = document.getElementById('uploadPreviews');
+    container.innerHTML = pendingFiles.map((pf, i) => {
+        const isImg = pf.file.type.startsWith('image/');
+        if (isImg) {
+            const url = URL.createObjectURL(pf.file);
+            return `<div class="upload-preview-item" id="upv-${i}">
+                <img src="${url}" alt=""/>
+                <button class="upload-remove" onclick="removeFile(${i})">✕</button>
+                ${!pf.uploaded ? '<div style="position:absolute;inset:0;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center"><div class="spinner" style="width:20px;height:20px;border-width:2px"></div></div>' : ''}
+            </div>`;
+        }
+        const icon = fileIcon(pf.file.type);
+        return `<div class="upload-preview-item" id="upv-${i}">
+            <div class="upload-preview-file">
+                <i class="bi bi-${icon}"></i>
+                <span>${esc(pf.file.name)}</span>
+                ${!pf.uploaded ? '<div class="spinner" style="width:14px;height:14px;border-width:2px;margin-top:.2rem"></div>' : '<i class="bi bi-check-circle-fill" style="color:var(--primary-ink);font-size:.9rem"></i>'}
+            </div>
+            <button class="upload-remove" onclick="removeFile(${i})">✕</button>
+        </div>`;
+    }).join('');
+}
+
+function removeFile(i) { pendingFiles.splice(i, 1); renderPreviews(); }
+
+async function uploadPendingFiles() {
+    const bar = document.getElementById('uploadProgressBar');
+    const prog = document.getElementById('uploadProgress');
+    const toUpload = pendingFiles.filter(pf => !pf.uploaded);
+    if (!toUpload.length) return;
+    prog.classList.remove('hidden');
+    bar.style.width = '10%';
+    const formData = new FormData();
+    toUpload.forEach(pf => formData.append('files', pf.file));
+    try {
+        const r = await fetch('/api/forum/upload', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token }, body: formData });
+        const d = await r.json();
+        if (!d.succes) { showToast(d.eroare || 'Eroare upload.', 'error'); prog.classList.add('hidden'); return; }
+        let idx = 0;
+        pendingFiles.forEach(pf => { if (!pf.uploaded) { pf.uploaded = true; pf.data = d.fisiere[idx++]; } });
+        bar.style.width = '100%';
+        setTimeout(() => { prog.classList.add('hidden'); bar.style.width = '0'; }, 600);
+        renderPreviews();
+    } catch(e) {
+        showToast('Eroare la upload.', 'error');
+        prog.classList.add('hidden');
+    }
+}
+
+/* ── CREATE POST MODAL ── */
+function openPostModal() {
+    document.getElementById('postTitle').value = '';
+    document.getElementById('postContent').value = '';
+    document.getElementById('postAnon').checked = false;
+    pendingFiles = [];
+    renderPreviews();
+    document.getElementById('fileInput').value = '';
+    document.getElementById('postModal').classList.remove('hidden');
+}
+function closePostModal() { document.getElementById('postModal').classList.add('hidden'); }
+
+async function submitPost() {
+    const title   = document.getElementById('postTitle').value.trim();
+    const content = document.getElementById('postContent').value.trim();
+    const cat_id  = document.getElementById('postCatSel').value || null;
+    const anon    = document.getElementById('postAnon').checked;
+    if (!title || !content) { showToast('Completează titlul și conținutul.', 'error'); return; }
+    const stillUploading = pendingFiles.some(pf => !pf.uploaded);
+    if (stillUploading) { showToast('Așteaptă finalizarea upload-ului.', 'error'); return; }
+    const attachments = pendingFiles.filter(pf => pf.data).map(pf => pf.data);
+    const btn = document.getElementById('submitPostBtn');
+    btn.disabled = true;
+    btn.textContent = 'Se publică…';
+    try {
+        const r = await fetch('/api/forum/posts', {
+            method: 'POST', headers: authHeaders(),
+            body: JSON.stringify({ title, content, category_id: cat_id, is_anonymous: anon, attachments: JSON.stringify(attachments) })
+        });
+        const d = await r.json();
+        if (!d.succes) { showToast(d.eroare || 'Eroare.', 'error'); btn.disabled = false; btn.innerHTML = '<i class="bi bi-send"></i> Publică'; return; }
+        closePostModal();
+        showToast('Postare publicată.');
+        await loadFeed(true);
+    } catch(e) {
+        showToast('Eroare de rețea.', 'error');
+    }
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-send"></i> Publică';
+}
+
+/* ── SEARCH ── */
+let searchTimer = null;
+function onSearch(q) {
+    searchQ = q.trim();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadFeed(true), 400);
+}
+
+/* ── RICH TEXT ── */
+function rteWrap(before, after) {
+    const ta = document.getElementById('postContent');
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    const sel = ta.value.slice(s, e) || 'text';
+    ta.value = ta.value.slice(0, s) + before + sel + after + ta.value.slice(e);
+    ta.focus(); ta.setSelectionRange(s + before.length, s + before.length + sel.length);
+}
+function rteLink() {
+    const ta = document.getElementById('postContent');
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    const sel = ta.value.slice(s, e) || 'text';
+    const ins = `[${sel}](https://)`;
+    ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
+    ta.focus(); ta.setSelectionRange(s + sel.length + 3, s + ins.length - 1);
+}
+
+/* ── CONFIRM MODAL ── */
+let confirmCallback = null;
+function showConfirm(title, msg, cb) {
+    document.getElementById('cmTitle').textContent = title;
+    document.getElementById('cmMsg').textContent   = msg;
+    confirmCallback = cb;
+    document.getElementById('confirmModal').classList.remove('hidden');
+}
+function closeConfirm() {
+    document.getElementById('confirmModal').classList.add('hidden');
+    confirmCallback = null;
+}
+document.getElementById('cmOk').addEventListener('click', () => {
+    if (confirmCallback) { confirmCallback(); closeConfirm(); }
+});
+
+/* ── TOAST (container-based, overrides shared) ── */
+window.showToast = function(msg, type = 'success') {
+    const c = document.getElementById('toastContainer');
+    if (!c) return;
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+};
+function showToast(msg, type) { window.showToast(msg, type); }
+
+/* ── UTILITIES ── */
+function initials(name) {
+    if (!name) return '?';
+    const parts = name.trim().split(' ');
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return name.slice(0, 2).toUpperCase();
+}
+function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatContent(raw) {
+    let h = esc(raw);
+    h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    h = h.replace(/\*(.+?)\*/g,     '<em>$1</em>');
+    h = h.replace(/\[(.+?)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    return h;
+}
+function timeAgo(iso) {
+    const diff = Date.now() - new Date(iso).getTime();
+    const min  = Math.floor(diff / 60000);
+    if (min < 1)  return 'acum';
+    if (min < 60) return `acum ${min} min`;
+    const h = Math.floor(min / 60);
+    if (h < 24) return `acum ${h}h`;
+    const d = Math.floor(h / 24);
+    if (d < 7)  return `acum ${d} zile`;
+    return new Date(iso).toLocaleDateString('ro-RO');
+}
+</script>
+</body>
+</html>

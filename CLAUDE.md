@@ -33,11 +33,11 @@ The `PUB(f)` helper resolves paths inside `public/` and is used by all HTML-serv
 
 ### Frontend (`public/`)
 
-Pure HTML + CSS + vanilla JS — no framework. Each page has its own CSS file (`css/<page>.css`). `css/style.css` is the global/landing stylesheet. There is one shared JS file: `public/js/theme.js`, which handles light/dark toggle via `data-theme` on `<html>`, persisted to `localStorage` under the key `vitalis_theme`.
+HTML + vanilla JS — no framework. Styling is Tailwind, compiled with a real build step (not the Play CDN): source in `src/tailwind.css`, config in `tailwind.config.js` (custom `primary`/`primary-dark` colors, `bricolage`/`inter` fonts), output to `public/css/tailwind.css` which every page links. Run `npm run build:css` after changing markup/classes, or `npm run watch:css` while developing. Page-specific component styling lives in inline `<style>` blocks. There is no dark mode. The shared JS file is `public/js/shared.js` (auth guard, logout, toast, admin-link).
 
 Page scripts are inline `<script>` blocks at the bottom of each HTML file. They call the backend API using `fetch`, read/write JWT from `localStorage`.
 
-External CDN deps loaded from jsDelivr: Swiper 11 (hero carousel). Google Fonts: Syne + Inter.
+External CDN deps loaded from jsDelivr: Swiper 11 (hero carousel). Google Fonts: Bricolage Grotesque + Inter.
 
 ### Database (`database/data_base.sql`)
 

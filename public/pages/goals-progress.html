@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obiective & Progres · VitalisAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/tailwind.css"/>
+<style>
+.gc-bar { height: 100%; border-radius: 9999px; background: #B2C744; transition: width 1s cubic-bezier(.4,0,.2,1); }
+.cmt-btn { transition: all .15s; }
+.cmt-btn.active { background: #1F1F1F; color: #fff; border-color: transparent; }
+.editing-banner { display: none; }
+.editing-banner.show { display: flex; }
+#toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; transition: all .25s; display: flex; align-items: center; gap: .5rem; background: #1F1F1F; color: #fff; padding: .75rem 1.25rem; border-radius: .625rem; font-weight: 500; font-size: .875rem; max-width: 90vw; opacity: 0; transform: translateY(.5rem); pointer-events: none; box-shadow: 0 10px 30px rgba(31,31,31,.2); }
+#toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+#toast.green { background: #166534; }
+#toast.red   { background: #991b1b; }
+.modal-overlay { display: none; }
+.modal-overlay.open { display: flex; }
+</style>
+</head>
+<body class="font-inter bg-app text-ink min-h-screen overflow-x-hidden">
+
+<!-- toast -->
+<div id="toast"><span id="toast-msg">Salvat</span></div>
+
+<!-- confirm modal -->
+<div class="modal-overlay fixed inset-0 bg-ink/40 backdrop-blur-sm z-50 items-center justify-center p-5" id="confirmModal">
+    <div class="ui-card shadow-lg p-6 max-w-sm w-full">
+        <div class="font-bricolage text-lg text-ink mb-1" id="confirmTitle">Confirmare</div>
+        <div class="text-sm text-mid-gray leading-relaxed mb-5" id="confirmMsg">Ești sigur?</div>
+        <div class="flex gap-2 justify-end">
+            <button class="ui-btn-secondary ui-btn-sm" id="confirmCancel">Anulează</button>
+            <button class="ui-btn-danger ui-btn-sm" id="confirmOk">Confirmă</button>
+        </div>
+    </div>
+</div>
+
+<!-- hidden import input -->
+<input type="file" id="importFile" accept=".json" hidden>
+
+<!-- TOPNAV (shared) -->
+<div id="vNav"></div>
+
+<!-- MAIN -->
+<main class="max-w-7xl mx-auto px-4 md:px-8 pb-16">
+
+    <!-- HERO -->
+    <div class="py-7 flex justify-between items-end flex-wrap gap-4">
+        <div>
+            <h1 class="font-bricolage text-2xl md:text-3xl tracking-tight text-ink">Obiective &amp; Progres</h1>
+            <p class="text-mid-gray text-sm mt-1">Setează-ți obiectivele, înregistrează progresul zilnic și urmărește evoluția</p>
+        </div>
+        <span class="ui-badge-neutral" id="heroDate">—</span>
+    </div>
+
+    <!-- SUMMARY STATS -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="ui-card p-5">
+            <svg class="w-5 h-5 text-mid-gray mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>
+            <div class="ui-stat-label">Total pași înregistrați</div>
+            <div class="font-bricolage text-2xl text-ink leading-none mt-1" id="ssTotalSteps">0</div>
+            <div class="text-xs text-mid-gray mt-1">în tot istoricul</div>
+        </div>
+        <div class="ui-card p-5">
+            <svg class="w-5 h-5 text-mid-gray mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <div class="ui-stat-label">Zile cu obiectiv atins</div>
+            <div class="font-bricolage text-2xl text-ink leading-none mt-1" id="ssGoalDays">0</div>
+            <div class="text-xs text-mid-gray mt-1">obiectiv de pași</div>
+        </div>
+        <div class="ui-card p-5">
+            <svg class="w-5 h-5 text-mid-gray mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            <div class="ui-stat-label">Media pași/zi</div>
+            <div class="font-bricolage text-2xl text-ink leading-none mt-1" id="ssAvgSteps">0</div>
+            <div class="text-xs text-mid-gray mt-1">din zilele cu date</div>
+        </div>
+        <div class="ui-card p-5">
+            <svg class="w-5 h-5 text-mid-gray mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <div class="ui-stat-label">Cea mai activă zi</div>
+            <div class="font-bricolage text-2xl text-ink leading-none mt-1" id="ssBestDay">—</div>
+            <div class="text-xs text-mid-gray mt-1" id="ssBestDaySteps">— pași</div>
+        </div>
+    </div>
+
+    <!-- GOAL CARDS HEADER -->
+    <div class="font-bricolage text-base text-ink mb-4">Obiective zilnice, progres astăzi</div>
+
+    <!-- GOAL CARDS GRID -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+        <!-- Steps -->
+        <div class="ui-card p-5 flex flex-col" id="gc-steps">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-9 h-9 rounded-md bg-muddywhite text-dark-gray flex items-center justify-center">
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>
+                </div>
+                <div>
+                    <div class="ui-stat-label">Pași zilnici</div>
+                    <div class="text-sm font-semibold text-ink" id="gp-steps">0%</div>
+                </div>
+            </div>
+            <div class="font-bricolage text-3xl leading-none tracking-tight mb-1 text-ink" id="gv-steps">0</div>
+            <div class="text-xs text-mid-gray mb-3">din <span id="gt-steps">10.000</span> pași obiectiv</div>
+            <div class="bg-muddywhite rounded-full h-1.5 overflow-hidden mb-4"><div class="gc-bar" id="gb-steps" style="width:0%"></div></div>
+            <div class="flex gap-2 items-center mt-auto">
+                <input class="ui-input flex-1" type="number" id="gi-steps" placeholder="Obiectiv nou…" min="100">
+                <button class="ui-btn-secondary ui-btn-sm shrink-0" onclick="saveGoal('steps')">Salvează</button>
+            </div>
+        </div>
+
+        <!-- Calories -->
+        <div class="ui-card p-5 flex flex-col" id="gc-cal">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-9 h-9 rounded-md bg-muddywhite text-dark-gray flex items-center justify-center">
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                </div>
+                <div>
+                    <div class="ui-stat-label">Calorii arse</div>
+                    <div class="text-sm font-semibold text-ink" id="gp-cal">0%</div>
+                </div>
+            </div>
+            <div class="font-bricolage text-3xl leading-none tracking-tight mb-1 text-ink" id="gv-cal">0</div>
+            <div class="text-xs text-mid-gray mb-3">din <span id="gt-cal">500</span> kcal obiectiv</div>
+            <div class="bg-muddywhite rounded-full h-1.5 overflow-hidden mb-4"><div class="gc-bar" id="gb-cal" style="width:0%"></div></div>
+            <div class="flex gap-2 items-center mt-auto">
+                <input class="ui-input flex-1" type="number" id="gi-cal" placeholder="Obiectiv nou…" min="50">
+                <button class="ui-btn-secondary ui-btn-sm shrink-0" onclick="saveGoal('cal')">Salvează</button>
+            </div>
+        </div>
+
+        <!-- Distance -->
+        <div class="ui-card p-5 flex flex-col" id="gc-dist">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-9 h-9 rounded-md bg-muddywhite text-dark-gray flex items-center justify-center">
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div>
+                    <div class="ui-stat-label">Distanță parcursă</div>
+                    <div class="text-sm font-semibold text-ink" id="gp-dist">0%</div>
+                </div>
+            </div>
+            <div class="font-bricolage text-3xl leading-none tracking-tight mb-1 text-ink" id="gv-dist">0</div>
+            <div class="text-xs text-mid-gray mb-3">din <span id="gt-dist">8</span> km obiectiv</div>
+            <div class="bg-muddywhite rounded-full h-1.5 overflow-hidden mb-4"><div class="gc-bar" id="gb-dist" style="width:0%"></div></div>
+            <div class="flex gap-2 items-center mt-auto">
+                <input class="ui-input flex-1" type="number" id="gi-dist" placeholder="Obiectiv nou…" min="0.5" step="0.5">
+                <button class="ui-btn-secondary ui-btn-sm shrink-0" onclick="saveGoal('dist')">Salvează</button>
+            </div>
+        </div>
+
+        <!-- Active time -->
+        <div class="ui-card p-5 flex flex-col" id="gc-time">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-9 h-9 rounded-md bg-muddywhite text-dark-gray flex items-center justify-center">
+                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+                </div>
+                <div>
+                    <div class="ui-stat-label">Timp activ</div>
+                    <div class="text-sm font-semibold text-ink" id="gp-time">0%</div>
+                </div>
+            </div>
+            <div class="font-bricolage text-3xl leading-none tracking-tight mb-1 text-ink" id="gv-time">0</div>
+            <div class="text-xs text-mid-gray mb-3">din <span id="gt-time">30</span> min obiectiv</div>
+            <div class="bg-muddywhite rounded-full h-1.5 overflow-hidden mb-4"><div class="gc-bar" id="gb-time" style="width:0%"></div></div>
+            <div class="flex gap-2 items-center mt-auto">
+                <input class="ui-input flex-1" type="number" id="gi-time" placeholder="Obiectiv nou…" min="5">
+                <button class="ui-btn-secondary ui-btn-sm shrink-0" onclick="saveGoal('time')">Salvează</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOG FORM + CHART -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+
+        <!-- LOG FORM -->
+        <div class="ui-card p-6">
+            <div class="font-bricolage text-base text-ink mb-5">Înregistrează progres</div>
+
+            <div class="editing-banner items-center gap-2 ui-callout-warning mb-4 text-sm" id="editBanner">
+                <span>Editezi intrarea din <strong id="editDateLbl">—</strong></span>
+                <button class="ml-auto ui-btn-secondary ui-btn-sm" onclick="cancelEdit()">Anulează</button>
+            </div>
+
+            <div class="mb-4">
+                <label class="ui-label" for="logDate">Data</label>
+                <input type="date" class="ui-input" id="logDate">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div>
+                    <label class="ui-label" for="logSteps">Pași</label>
+                    <input type="number" class="ui-input" id="logSteps" placeholder="ex: 8000" min="0">
+                    <div class="ui-hint">Calculează automat distanța și caloriile</div>
+                </div>
+                <div>
+                    <label class="ui-label" for="logCal">Calorii (kcal)</label>
+                    <input type="number" class="ui-input" id="logCal" placeholder="auto din pași" min="0">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-5">
+                <div>
+                    <label class="ui-label" for="logDist">Distanță (km)</label>
+                    <input type="number" class="ui-input" id="logDist" placeholder="auto din pași" min="0" step="0.01">
+                </div>
+                <div>
+                    <label class="ui-label" for="logTime">Timp activ (min)</label>
+                    <input type="number" class="ui-input" id="logTime" placeholder="ex: 45" min="0">
+                </div>
+            </div>
+
+            <div class="flex gap-3 flex-wrap">
+                <button class="ui-btn-primary flex-1" id="btnSaveLog">Salvează progresul</button>
+                <button class="ui-btn-secondary flex-1" id="btnLoadDay">Încarcă ziua</button>
+            </div>
+        </div>
+
+        <!-- CHART -->
+        <div class="ui-card p-6">
+            <div class="font-bricolage text-base text-ink mb-3">Evoluție, ultimele 7 zile</div>
+            <div class="flex gap-2 flex-wrap mb-4">
+                <button class="cmt-btn active px-3 py-1 rounded-md text-xs font-medium border border-line text-dark-gray" onclick="setChartMetric('steps',this)">Pași</button>
+                <button class="cmt-btn px-3 py-1 rounded-md text-xs font-medium border border-line text-dark-gray" onclick="setChartMetric('cal',this)">Calorii</button>
+                <button class="cmt-btn px-3 py-1 rounded-md text-xs font-medium border border-line text-dark-gray" onclick="setChartMetric('dist',this)">Distanță</button>
+                <button class="cmt-btn px-3 py-1 rounded-md text-xs font-medium border border-line text-dark-gray" onclick="setChartMetric('time',this)">Timp</button>
+            </div>
+            <div class="relative" style="height:260px">
+                <canvas id="progressChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="ui-card p-6 mb-5">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-5">
+            <div class="font-bricolage text-base text-ink">Istoric progrese</div>
+            <div class="flex gap-2 flex-wrap">
+                <button class="ui-btn-secondary ui-btn-sm" onclick="exportHistory()">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    Export
+                </button>
+                <button class="ui-btn-secondary ui-btn-sm" onclick="document.getElementById('importFile').click()">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    Import
+                </button>
+                <button class="ui-btn-danger ui-btn-sm" onclick="confirmReset()">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    Resetează
+                </button>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="border-b border-line">
+                        <th class="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-mid-gray whitespace-nowrap">Data</th>
+                        <th class="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-mid-gray whitespace-nowrap">Pași</th>
+                        <th class="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-mid-gray whitespace-nowrap">Calorii</th>
+                        <th class="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-mid-gray whitespace-nowrap">Distanță</th>
+                        <th class="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-mid-gray whitespace-nowrap">Timp activ</th>
+                        <th class="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-mid-gray whitespace-nowrap">Status</th>
+                        <th class="px-3 py-2.5 text-right text-xs font-medium uppercase tracking-wide text-mid-gray whitespace-nowrap">Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody id="histTbody" class="divide-y divide-line"></tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+/* ── constants ── */
+const GOALS_KEY = 'vitalis_goals2';
+const today     = () => new Date().toISOString().split('T')[0];
+const daysAgo   = n => { const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().split('T')[0]; };
+const clamp     = (v,mn,mx) => Math.min(mx, Math.max(mn, v));
+const num       = v => parseFloat(v) || 0;
+const TOKEN     = () => localStorage.getItem('vitalis_token') || '';
+const API_HDR   = () => ({ 'Content-Type':'application/json', Authorization:'Bearer '+TOKEN() });
+
+const DEFAULT_GOALS = { steps:10000, cal:500, dist:8, time:30 };
+
+let goals       = JSON.parse(localStorage.getItem(GOALS_KEY)) || { ...DEFAULT_GOALS };
+let history     = [];
+let editingId   = null;
+let chartMetric = 'steps';
+let chart       = null;
+
+function saveGoals() { localStorage.setItem(GOALS_KEY, JSON.stringify(goals)); }
+
+async function fetchHistory() {
+    try {
+        const r = await fetch('/api/progress?days=90', { headers: API_HDR() });
+        if (!r.ok) return;
+        const data = await r.json();
+        history = (data.entries || []).map(e => ({
+            id: e.id, date: e.date,
+            steps: num(e.steps), cal: num(e.cal),
+            dist: num(e.dist), time: num(e.time),
+            createdAt: new Date(e.logged_at || Date.now()).getTime(),
+        }));
+    } catch(e) { /* offline */ }
+}
+
+function todayTotals() {
+    const t = today();
+    return history.filter(e => e.date === t).reduce((acc, e) => ({
+        steps: acc.steps + num(e.steps), cal: acc.cal + num(e.cal),
+        dist: acc.dist + num(e.dist), time: acc.time + num(e.time),
+    }), { steps:0, cal:0, dist:0, time:0 });
+}
+
+function renderGoals() {
+    const tot = todayTotals();
+    const fmts = { steps: v => Math.round(v).toLocaleString('ro-RO'), cal: v => Math.round(v).toLocaleString('ro-RO'), dist: v => num(v).toFixed(2), time: v => Math.round(v) };
+    const units = { steps:'pași', cal:'kcal', dist:'km', time:'min' };
+
+    ['steps','cal','dist','time'].forEach(k => {
+        const curr = num(tot[k]), goal = num(goals[k]);
+        const pct  = goal > 0 ? clamp(curr / goal * 100, 0, 100) : 0;
+        document.getElementById('gv-' + k).textContent = fmts[k](curr);
+        document.getElementById('gt-' + k).textContent = fmts[k](goal);
+        document.getElementById('gp-' + k).textContent = Math.round(pct) + '%';
+        document.getElementById('gb-' + k).style.width = pct + '%';
+        document.getElementById('gi-' + k).placeholder = 'Obiectiv nou… (actual: ' + fmts[k](goal) + ' ' + units[k] + ')';
+    });
+}
+
+function statusChip(entry) {
+    const met = ['steps','cal','dist','time'].filter(k => num(entry[k]) >= num(goals[k]) * 0.99).length;
+    if (met === 4) return '<span class="ui-badge-success">Atins complet</span>';
+    if (met >= 2)  return '<span class="ui-badge-warning">Parțial</span>';
+    return '<span class="ui-badge-danger">Neîndeplinit</span>';
+}
+
+function pctOf(val, goal) { return goal ? Math.round(num(val) / num(goal) * 100) + '%' : '—'; }
+
+function fmtDate(iso) {
+    if (!iso) return '—';
+    const [y,m,d] = iso.split('-');
+    const months  = ['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','nov','dec'];
+    return `${d} ${months[parseInt(m)-1]} ${y}`;
+}
+
+const ICON_EDIT = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const ICON_DEL  = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
+
+function renderHistory() {
+    const tbody = document.getElementById('histTbody');
+    if (!history.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-mid-gray py-8 text-sm">Nu există înregistrări. Adaugă primul tău progres.</td></tr>';
+        return;
+    }
+    const sorted = [...history].sort((a,b) => b.date !== a.date ? b.date.localeCompare(a.date) : (b.createdAt||0) - (a.createdAt||0));
+    tbody.innerHTML = sorted.map(e => `
+        <tr class="hover:bg-muddywhite transition-colors">
+            <td class="px-3 py-3 font-semibold text-sm whitespace-nowrap text-ink">${fmtDate(e.date)}</td>
+            <td class="px-3 py-3"><div class="font-semibold text-ink">${Math.round(num(e.steps)).toLocaleString('ro-RO')}</div><div class="text-xs text-mid-gray">${pctOf(e.steps, goals.steps)} din obiectiv</div></td>
+            <td class="px-3 py-3"><div class="font-semibold text-ink">${Math.round(num(e.cal))} kcal</div><div class="text-xs text-mid-gray">${pctOf(e.cal, goals.cal)}</div></td>
+            <td class="px-3 py-3"><div class="font-semibold text-ink">${num(e.dist).toFixed(2)} km</div><div class="text-xs text-mid-gray">${pctOf(e.dist, goals.dist)}</div></td>
+            <td class="px-3 py-3"><div class="font-semibold text-ink">${Math.round(num(e.time))} min</div><div class="text-xs text-mid-gray">${pctOf(e.time, goals.time)}</div></td>
+            <td class="px-3 py-3">${statusChip(e)}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap">
+                <button class="p-1.5 rounded-md text-mid-gray hover:text-ink hover:bg-muddywhite transition-colors align-middle" onclick="startEdit('${e.id}')" title="Editează">${ICON_EDIT}</button>
+                <button class="p-1.5 rounded-md text-mid-gray hover:text-danger hover:bg-danger-soft transition-colors align-middle" onclick="deleteEntry('${e.id}')" title="Șterge">${ICON_DEL}</button>
+            </td>
+        </tr>`).join('');
+}
+
+function renderStats() {
+    if (!history.length) {
+        ['ssTotalSteps','ssGoalDays','ssAvgSteps','ssBestDay','ssBestDaySteps'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '—'; });
+        return;
+    }
+    const byDate = {};
+    history.forEach(e => {
+        if (!byDate[e.date]) byDate[e.date] = { steps:0, cal:0, dist:0, time:0 };
+        byDate[e.date].steps += num(e.steps); byDate[e.date].cal += num(e.cal);
+        byDate[e.date].dist += num(e.dist); byDate[e.date].time += num(e.time);
+    });
+    const days = Object.entries(byDate);
+    const totalSteps = days.reduce((s,[,v]) => s + v.steps, 0);
+    const goalDays   = days.filter(([,v]) => v.steps >= goals.steps).length;
+    const avgSteps   = days.length ? Math.round(totalSteps / days.length) : 0;
+    const bestEntry  = days.reduce((mx,[dt,v]) => v.steps > (mx[1]?.steps||0) ? [dt,v] : mx, ['',{steps:0}]);
+    document.getElementById('ssTotalSteps').textContent   = Math.round(totalSteps).toLocaleString('ro-RO');
+    document.getElementById('ssGoalDays').textContent     = goalDays;
+    document.getElementById('ssAvgSteps').textContent     = avgSteps.toLocaleString('ro-RO');
+    document.getElementById('ssBestDay').textContent      = bestEntry[0] ? fmtDate(bestEntry[0]) : '—';
+    document.getElementById('ssBestDaySteps').textContent = bestEntry[1].steps ? Math.round(bestEntry[1].steps).toLocaleString('ro-RO') + ' pași' : '—';
+}
+
+const METRIC_META = {
+    steps: { label:'Pași',            unit:'pași', goal:() => goals.steps },
+    cal:   { label:'Calorii (kcal)',   unit:'kcal', goal:() => goals.cal   },
+    dist:  { label:'Distanță (km)',    unit:'km',   goal:() => goals.dist  },
+    time:  { label:'Timp activ (min)', unit:'min',  goal:() => goals.time  },
+};
+
+function renderChart() {
+    const last7  = Array.from({length:7}, (_,i) => daysAgo(6-i));
+    const byDate = {};
+    history.forEach(e => {
+        if (!byDate[e.date]) byDate[e.date] = {steps:0,cal:0,dist:0,time:0};
+        byDate[e.date].steps += num(e.steps); byDate[e.date].cal += num(e.cal);
+        byDate[e.date].dist += num(e.dist); byDate[e.date].time += num(e.time);
+    });
+    const meta     = METRIC_META[chartMetric];
+    const labels   = last7.map(d => { const [,m,dd]=d.split('-'); return dd+'/'+m; });
+    const data     = last7.map(d => byDate[d] ? +(num(byDate[d][chartMetric]).toFixed(2)) : 0);
+    const goalLine = Array(7).fill(meta.goal());
+
+    if (chart) chart.destroy();
+    chart = new Chart(document.getElementById('progressChart').getContext('2d'), {
+        data: {
+            labels,
+            datasets: [
+                { type:'bar', label: meta.label, data, backgroundColor:'#C5DC53', borderColor:'#B2C744', borderWidth:1, borderRadius:6, order:2, maxBarThickness:34 },
+                { type:'line', label:'Obiectiv', data: goalLine, borderColor:'#7c7f74', borderDash:[5,4], borderWidth:1.5, pointRadius:0, fill:false, order:1 },
+            ],
+        },
+        options: {
+            responsive:true, maintainAspectRatio:false, font:{ family:"'Inter', sans-serif" },
+            plugins: {
+                legend: { labels:{ color:'#7c7f74', font:{size:11}, boxWidth:10, usePointStyle:true } },
+                tooltip: { backgroundColor:'#fff', titleColor:'#1F1F1F', bodyColor:'#494949', borderColor:'#E7E8DC', borderWidth:1, cornerRadius:8, padding:10,
+                    callbacks: { label: c => ' ' + c.dataset.label + ': ' + c.parsed.y.toLocaleString('ro-RO') + ' ' + meta.unit } },
+            },
+            scales: {
+                x: { grid:{ display:false }, border:{ display:false }, ticks:{ color:'#7c7f74', font:{size:11} } },
+                y: { grid:{ color:'#E7E8DC', drawTicks:false }, border:{ display:false }, ticks:{ color:'#7c7f74', font:{size:11} }, beginAtZero:true },
+            },
+        },
+    });
+}
+
+function setChartMetric(metric, btn) {
+    chartMetric = metric;
+    document.querySelectorAll('.cmt-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderChart();
+}
+
+function render() { renderGoals(); renderHistory(); renderStats(); renderChart(); }
+
+function saveGoal(key) {
+    const val = parseFloat(document.getElementById('gi-' + key).value);
+    if (!val || val <= 0) { showToast('Introdu o valoare validă.', 'red'); return; }
+    goals[key] = val; saveGoals();
+    document.getElementById('gi-' + key).value = '';
+    render(); showToast('Obiectiv salvat.', 'green');
+}
+
+let userEditedCal  = false;
+let userEditedDist = false;
+document.getElementById('logSteps').addEventListener('input', () => {
+    const s = num(document.getElementById('logSteps').value);
+    if (!userEditedDist) document.getElementById('logDist').value = s > 0 ? (s * 0.00075).toFixed(2) : '';
+    if (!userEditedCal)  document.getElementById('logCal').value  = s > 0 ? Math.round(s * 0.04)     : '';
+});
+document.getElementById('logCal').addEventListener('input',  () => { userEditedCal  = true; });
+document.getElementById('logDist').addEventListener('input', () => { userEditedDist = true; });
+
+document.getElementById('btnSaveLog').addEventListener('click', async () => {
+    const date  = document.getElementById('logDate').value;
+    const steps = num(document.getElementById('logSteps').value);
+    const cal   = num(document.getElementById('logCal').value);
+    const dist  = num(document.getElementById('logDist').value);
+    const time  = num(document.getElementById('logTime').value);
+    if (!date)                                { showToast('Selectează o dată.', 'red'); return; }
+    if (steps < 0 || cal < 0 || dist < 0 || time < 0) { showToast('Valorile trebuie să fie pozitive.', 'red'); return; }
+    if (!steps && !cal && !dist && !time)     { showToast('Completează cel puțin un câmp.', 'red'); return; }
+
+    const body = { log_date: date, steps: steps||null, cal: cal||null, dist: dist||null, time: time||null };
+
+    if (editingId) {
+        try {
+            const r = await fetch('/api/progress/'+editingId, { method:'PUT', headers: API_HDR(), body: JSON.stringify(body) });
+            if (!r.ok) { const e = await r.json(); showToast(e.eroare || 'Eroare.', 'red'); return; }
+        } catch(e) { showToast('Eroare de rețea.', 'red'); return; }
+        const idx = history.findIndex(e => e.id === editingId);
+        if (idx !== -1) history[idx] = { ...history[idx], date, steps, cal, dist, time };
+        showToast('Intrarea a fost actualizată.', 'green'); cancelEdit();
+    } else {
+        try {
+            const r = await fetch('/api/progress', { method:'POST', headers: API_HDR(), body: JSON.stringify(body) });
+            if (!r.ok) { const e = await r.json(); showToast(e.eroare || 'Eroare.', 'red'); return; }
+            const data = await r.json();
+            history.unshift({ id: data.id, date, steps, cal, dist, time, createdAt: Date.now() });
+        } catch(e) { showToast('Eroare de rețea.', 'red'); return; }
+        showToast('Progres salvat.', 'green');
+    }
+    resetForm(); render();
+});
+
+document.getElementById('btnLoadDay').addEventListener('click', () => {
+    const date = document.getElementById('logDate').value;
+    if (!date) { showToast('Selectează o dată mai întâi.', 'red'); return; }
+    const entries = history.filter(e => e.date === date).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+    if (!entries.length) { showToast('Nu există date pentru ' + fmtDate(date) + '.', 'red'); return; }
+    const e = entries[0];
+    document.getElementById('logSteps').value = e.steps || '';
+    document.getElementById('logCal').value   = e.cal   || '';
+    document.getElementById('logDist').value  = e.dist  || '';
+    document.getElementById('logTime').value  = e.time  || '';
+    showToast('Date încărcate pentru ' + fmtDate(date) + '.');
+});
+
+function startEdit(id) {
+    const entry = history.find(e => e.id === id);
+    if (!entry) return;
+    editingId = id;
+    document.getElementById('logDate').value  = entry.date  || '';
+    document.getElementById('logSteps').value = entry.steps || '';
+    document.getElementById('logCal').value   = entry.cal   || '';
+    document.getElementById('logDist').value  = entry.dist  || '';
+    document.getElementById('logTime').value  = entry.time  || '';
+    userEditedCal = true; userEditedDist = true;
+    document.getElementById('editDateLbl').textContent = fmtDate(entry.date);
+    document.getElementById('editBanner').classList.add('show');
+    document.getElementById('btnSaveLog').textContent = 'Actualizează intrarea';
+    document.getElementById('logDate').scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+function cancelEdit() {
+    editingId = null;
+    document.getElementById('editBanner').classList.remove('show');
+    document.getElementById('btnSaveLog').textContent = 'Salvează progresul';
+    resetForm();
+}
+
+function deleteEntry(id) {
+    const entry = history.find(e => e.id === id);
+    if (!entry) return;
+    showConfirm('Șterge intrarea', `Ești sigur că vrei să ștergi intrarea din ${fmtDate(entry.date)}? Această acțiune nu poate fi anulată.`, async () => {
+        try {
+            await fetch('/api/progress/'+id, { method:'DELETE', headers: API_HDR() });
+        } catch(e) {}
+        history = history.filter(e => e.id !== id);
+        if (editingId === id) cancelEdit();
+        render();
+        showToast('Intrarea a fost ștearsă.', 'red');
+    });
+}
+
+function resetForm() {
+    document.getElementById('logDate').value  = today();
+    document.getElementById('logSteps').value = '';
+    document.getElementById('logCal').value   = '';
+    document.getElementById('logDist').value  = '';
+    document.getElementById('logTime').value  = '';
+    userEditedCal = false; userEditedDist = false;
+}
+
+function exportHistory() {
+    const payload = { goals, history, exportedAt: new Date().toISOString() };
+    const blob    = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+    const url     = URL.createObjectURL(blob);
+    const a       = document.createElement('a');
+    a.href = url; a.download = 'vitalisai-progres-' + today() + '.json'; a.click();
+    URL.revokeObjectURL(url);
+    showToast('Fișier exportat.', 'green');
+}
+
+document.getElementById('importFile').addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async e => {
+        try {
+            const data = JSON.parse(e.target.result);
+            showConfirm('Importă fișier', `Fișierul conține ${data.history?.length || 0} înregistrări. Vor fi adăugate în baza de date. Continui?`, async () => {
+                if (data.goals) { goals = data.goals; saveGoals(); }
+                if (data.history) {
+                    for (const entry of data.history) {
+                        const body = { log_date: entry.date, steps: entry.steps||null, cal: entry.cal||null, dist: entry.dist||null, time: entry.time||null };
+                        try { await fetch('/api/progress', { method:'POST', headers: API_HDR(), body: JSON.stringify(body) }); } catch(e){}
+                    }
+                    await fetchHistory();
+                }
+                render(); showToast('Date importate cu succes.', 'green');
+            });
+        } catch { showToast('Fișier JSON invalid.', 'red'); }
+    };
+    reader.readAsText(file);
+    this.value = '';
+});
+
+function confirmReset() {
+    showConfirm('Resetează toate datele', 'Obiectivele vor fi resetate la valorile implicite. Înregistrările din baza de date NU sunt șterse.', () => {
+        goals = { ...DEFAULT_GOALS };
+        saveGoals(); cancelEdit(); render();
+        showToast('Obiective resetate la valorile implicite.', 'red');
+    });
+}
+
+let _toastTimer = null;
+function showToast(msg, type) {
+    const el = document.getElementById('toast');
+    el.className = type ? type : '';
+    document.getElementById('toast-msg').textContent = msg;
+    el.classList.add('show');
+    if (_toastTimer) clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+let _confirmCallback = null;
+function showConfirm(title, msg, callback) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent   = msg;
+    _confirmCallback = callback;
+    document.getElementById('confirmModal').classList.add('open');
+}
+document.getElementById('confirmOk').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.remove('open');
+    if (_confirmCallback) { _confirmCallback(); _confirmCallback = null; }
+});
+document.getElementById('confirmCancel').addEventListener('click', () => {
+    document.getElementById('confirmModal').classList.remove('open');
+    _confirmCallback = null;
+});
+document.getElementById('confirmModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) { document.getElementById('confirmModal').classList.remove('open'); _confirmCallback = null; }
+});
+
+(async function init() {
+    authGuard();
+    renderTopnav('goals-progress');
+    document.getElementById('heroDate').textContent = new Date().toLocaleDateString('ro-RO', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    document.getElementById('logDate').value = today();
+    await fetchHistory();
+    render();
+})();
+</script>
+</body>
+</html>

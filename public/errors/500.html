@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 — Eroare server | VitalisAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tailwind.css"/>
+    <style>
+        body::before {
+            content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+            background: radial-gradient(ellipse at 30% 20%, rgba(243,156,18,.05) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 80%, rgba(230,126,34,.03) 0%, transparent 60%);
+        }
+    </style>
+</head>
+<body class="font-inter bg-stone-100 text-stone-900 min-h-screen flex items-center justify-center p-6">
+    <div class="relative z-10 bg-white/80 border border-black/10 rounded-3xl p-10 max-w-md w-full text-center shadow-sm">
+        <a href="/" class="font-bricolage font-normal text-lg tracking-tight inline-block mb-8">Vitalis<span class="text-primary">AI</span></a>
+
+        <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-400 flex items-center justify-center mx-auto mb-5">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+        </div>
+
+        <div class="text-6xl font-bricolage font-normal text-amber-400 mb-2">500</div>
+        <div class="h-0.5 w-16 bg-gradient-to-r from-amber-300 to-transparent mx-auto mb-5"></div>
+        <h1 class="text-xl font-bricolage font-normal mb-3">Eroare internă de server</h1>
+        <p class="text-sm text-stone-500 mb-8">Ceva nu a mers bine pe serverul nostru. Problema a fost înregistrată și o rezolvăm cât mai curând. Încearcă din nou în câteva momente.</p>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="location.reload()" class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 text-white text-sm font-semibold hover:opacity-90 transition-opacity">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Încearcă din nou
+            </button>
+            <a href="/" class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-black/10 text-sm text-stone-600 hover:bg-stone-50 transition-colors">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Pagina principală
+            </a>
+        </div>
+
+        <p class="mt-8 text-xs text-stone-300">HTTP 500 · Internal Server Error · VitalisAI</p>
+    </div>
+</body>
+</html>

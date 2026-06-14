@@ -3,417 +3,318 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vitalis AI – Nutriție Inteligentă</title>
-
-    <!-- Swiper CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-
-    <!-- Fonturi Google -->
+    <title>VitalisAI · Nutriție Inteligentă</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/tailwind.css"/>
+    <style>
+    /* embla carousel (same engine shadcn/ui uses) */
+    .embla { position: relative; }
+    .embla__viewport { overflow: hidden; }
+    .embla__container { display: flex; margin-left: -1rem; }
+    .embla__slide { flex: 0 0 100%; min-width: 0; padding-left: 1rem; }
+    @media (min-width: 640px)  { .embla__slide { flex-basis: 50%; } }
+    @media (min-width: 1024px) { .embla__slide { flex-basis: 33.3333%; } }
 
-    <link rel="stylesheet" href="css/style.css">
+    /* steps connector line */
+    .steps-connector { position: absolute; top: 32px; left: 16.66%; right: 16.66%; height: 1px; background: linear-gradient(90deg, transparent, #d6d8c7, transparent); pointer-events: none; }
+    @media (max-width: 768px) { .steps-connector { display: none; } }
+
+    /* navbar active pill */
+    .nav-pills a.active { color: #55620f; font-weight: 600; }
+    </style>
 </head>
-<body>
+<body class="font-inter bg-cream text-ink overflow-x-hidden">
 
-<!-- ========================= NAVBAR ========================= -->
-<header class="navbar-container">
-    <div class="navbar">
-        <div class="logo">Vitalis<span>AI</span></div>
+<!-- NAVBAR -->
+<header class="fixed top-4 left-0 w-full z-50 flex justify-center px-4">
+    <div class="bg-white/90 backdrop-blur-xl border border-line rounded-2xl shadow-sm px-5 py-2.5 flex items-center gap-6 max-w-4xl w-full">
+        <a href="#hero" class="font-bricolage text-lg tracking-tight flex-shrink-0 no-underline text-ink">Vitalis<span class="text-primary-ink">AI</span></a>
 
-        <nav class="nav-pills">
-            <ul>
-                <li><a href="#hero" class="active">Acasă</a></li>
-                <li><a href="#features">Funcționalități</a></li>
-                <li><a href="#how-it-works">Cum funcționează</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
+        <nav class="nav-pills hidden md:flex gap-5 flex-1 justify-center">
+            <a href="#hero"         class="text-sm text-mid-gray hover:text-primary-ink transition-colors active no-underline">Acasă</a>
+            <a href="#features"     class="text-sm text-mid-gray hover:text-primary-ink transition-colors no-underline">Funcționalități</a>
+            <a href="#how-it-works" class="text-sm text-mid-gray hover:text-primary-ink transition-colors no-underline">Cum funcționează</a>
+            <a href="#contact"      class="text-sm text-mid-gray hover:text-primary-ink transition-colors no-underline">Contact</a>
         </nav>
 
-        <div class="auth-buttons">
-            <a href="login.html" class="btn-login">Conectare</a>
-            <a href="register.html" class="btn-book">
-                Înregistrare <span class="arrow">↗</span>
-            </a>
+        <div class="flex items-center gap-2 flex-shrink-0">
+            <a href="/autentificare" class="ui-btn-ghost ui-btn-sm no-underline">Conectare</a>
+            <a href="/inregistrare" class="ui-btn-primary ui-btn-sm no-underline">Înregistrare</a>
         </div>
     </div>
 </header>
-<!-- ======================== /NAVBAR ========================= -->
 
+<!-- HERO (normal height, not full screen) -->
+<section id="hero" class="relative pt-36 pb-20 px-6">
+    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 760px 460px at 50% -5%, rgba(197,220,83,.28) 0%, transparent 65%);"></div>
 
-<!-- =========================== HERO =========================== -->
-<section class="hero-complex" id="hero">
-    <div class="hero-overlay"></div>
+    <div class="relative z-10 max-w-3xl mx-auto text-center">
+        <span class="inline-flex items-center gap-2 bg-primary-soft text-primary-ink text-xs font-semibold px-4 py-1.5 rounded-full mb-6">
+            <span class="w-2 h-2 rounded-full bg-primary-dark animate-pulse"></span>
+            AI Health Technology 2026
+        </span>
 
-    <div class="hero-inner">
+        <h1 class="font-bricolage text-4xl sm:text-5xl leading-[1.1] tracking-tight mb-5">
+            Echilibrul tău, <span class="text-primary-ink">definit de AI</span>
+        </h1>
 
-        <!-- Coloana stânga: text + CTA -->
-        <div class="hero-content">
-            <span class="badge">
-                <span class="badge-dot"></span>
-                AI Health Technology 2026
-            </span>
-
-            <h1>Echilibrul tău,<br><span>definit de AI</span></h1>
-
-            <p class="hero-subtitle">
-                Descoperă nutriția viitorului printr-o experiență digitală
-                senzorială și personalizată, adaptată nevoilor tale.
-            </p>
-
-            <div class="hero-actions">
-                <a href="register.html" class="btn-main">
-                    Începe gratuit <span class="circle">↗</span>
-                </a>
-                <a href="#features" class="btn-ghost">Cum funcționează</a>
-            </div>
-
-            <!-- Statistici de încredere -->
-            <div class="hero-stats">
-                <div class="stat-item">
-                    <strong>10K+</strong>
-                    <span>Utilizatori activi</span>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <strong>98%</strong>
-                    <span>Acuratețe AI</span>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <strong>24/7</strong>
-                    <span>Suport disponibil</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Coloana dreapta: carusel -->
-        <div class="hero-visual">
-            <!-- Swiper cu effect="cards" — nu are nevoie de imagini externe -->
-            <div class="swiper mySwiper">
-                <div class="swiper-wrapper">
-
-                    <!-- Card 1: Planuri Dietă -->
-                    <div class="swiper-slide slide-diet">
-                        <div class="slide-icon-wrap">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 2C8 2 4 6 4 10c0 3.5 2.5 6.5 6 7.4V21h4v-3.6c3.5-.9 6-3.9 6-7.4 0-4-4-8-8-8z"/>
-                                <path d="M9 10c0-1.7 1.3-3 3-3s3 1.3 3 3"/>
-                            </svg>
-                        </div>
-                        <div class="slide-body">
-                            <span class="slide-tag">Nutriție</span>
-                            <h3>Planuri Dietă</h3>
-                            <p>Planuri alimentare 100% personalizate, generate instant pe baza profilului tău metabolic.</p>
-                        </div>
-                        <div class="slide-footer">
-                            <span class="slide-stat">+2,400 planuri create</span>
-                        </div>
-                    </div>
-
-                    <!-- Card 2: Analiză AI -->
-                    <div class="swiper-slide slide-ai">
-                        <div class="slide-icon-wrap">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="2" width="20" height="20" rx="4"/>
-                                <path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>
-                                <path d="M6 6l3 3M15 6l3 3M6 18l3-3M15 18l3-3"/>
-                            </svg>
-                        </div>
-                        <div class="slide-body">
-                            <span class="slide-tag">Inteligență Artificială</span>
-                            <h3>Analiză AI</h3>
-                            <p>Algoritmi predictivi care îți analizează progresul și adaptează recomandările în timp real.</p>
-                        </div>
-                        <div class="slide-footer">
-                            <span class="slide-stat">98% acuratețe</span>
-                        </div>
-                    </div>
-
-                    <!-- Card 3: Consultant -->
-                    <div class="swiper-slide slide-consult">
-                        <div class="slide-icon-wrap">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                                <circle cx="9" cy="7" r="4"/>
-                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                            </svg>
-                        </div>
-                        <div class="slide-body">
-                            <span class="slide-tag">Experți Certificați</span>
-                            <h3>Consultant</h3>
-                            <p>Programări online cu nutriționiști certificați, confirmate în mai puțin de 24 de ore.</p>
-                        </div>
-                        <div class="slide-footer">
-                            <span class="slide-stat">150+ nutriționiști</span>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- Indicator slide activ -->
-            <div class="swiper-pagination"></div>
-        </div>
-
-    </div>
-
-    <!-- Indicator scroll -->
-    <div class="scroll-hint">
-        <span>Scroll</span>
-        <div class="scroll-line"></div>
-    </div>
-</section>
-<!-- ========================== /HERO ========================== -->
-
-
-<!-- ======================== FEATURES ========================= -->
-<section id="features" class="features-section">
-    <div class="section-header">
-        <span class="section-label">Funcționalități</span>
-        <h2 class="section-title">De ce să alegi Vitalis AI?</h2>
-        <p class="section-subtitle">
-            Tehnologie de ultimă generație combinată cu expertiza nutriționiștilor
-            pentru rezultate reale și durabile.
+        <p class="text-mid-gray text-lg leading-relaxed mb-8 max-w-xl mx-auto">
+            Toate datele tale de sănătate, într-un singur cont: jurnal alimentar, activitate, obiective și un asistent AI, totul într-o experiență curată și personalizată.
         </p>
-    </div>
 
-    <div class="features-grid">
-
-        <!-- Card 1 -->
-        <div class="feature-card">
-            <div class="feature-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2C8 2 4 6 4 10c0 3.5 2.5 6.5 6 7.4V21h4v-3.6c3.5-.9 6-3.9 6-7.4 0-4-4-8-8-8z"/>
-                    <path d="M9 10c0-1.7 1.3-3 3-3s3 1.3 3 3"/>
-                </svg>
-            </div>
-            <div class="feature-content">
-                <h3>Consultant AI 24/7</h3>
-                <p>Primești rețete instantanee bazate pe ingredientele tale și obiectivele de sănătate, oricând ai nevoie.</p>
-            </div>
-            <a href="register.html" class="feature-link">
-                Încearcă acum
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M3 8h10M9 4l4 4-4 4"/>
-                </svg>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center mb-12">
+            <a href="/inregistrare" class="ui-btn-primary no-underline px-7 h-12">
+                Începe gratuit
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
+            <a href="#features" class="ui-btn-secondary no-underline px-7 h-12">Vezi funcționalitățile</a>
         </div>
 
-        <!-- Card 2 -->
-        <div class="feature-card feature-card--accent">
-            <div class="feature-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                </svg>
+        <!-- trust stats -->
+        <div class="flex items-center gap-8 justify-center flex-wrap">
+            <div class="text-center">
+                <div class="font-bricolage text-2xl text-ink">10K+</div>
+                <div class="text-xs text-mid-gray mt-0.5">Utilizatori activi</div>
             </div>
-            <div class="feature-content">
-                <h3>Monitorizare Progres</h3>
-                <p>Urmărește evoluția greutății și a caloriilor prin grafice interactive salvate în timp real în baza de date.</p>
+            <div class="w-px h-9 bg-line"></div>
+            <div class="text-center">
+                <div class="font-bricolage text-2xl text-ink">98%</div>
+                <div class="text-xs text-mid-gray mt-0.5">Acuratețe AI</div>
             </div>
-            <a href="register.html" class="feature-link">
-                Încearcă acum
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M3 8h10M9 4l4 4-4 4"/>
-                </svg>
-            </a>
-        </div>
-
-        <!-- Card 3 -->
-        <div class="feature-card">
-            <div class="feature-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                    <line x1="16" y1="2" x2="16" y2="6"/>
-                    <line x1="8" y1="2" x2="8" y2="6"/>
-                    <line x1="3" y1="10" x2="21" y2="10"/>
-                    <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
-                </svg>
+            <div class="w-px h-9 bg-line"></div>
+            <div class="text-center">
+                <div class="font-bricolage text-2xl text-ink">24/7</div>
+                <div class="text-xs text-mid-gray mt-0.5">Asistent disponibil</div>
             </div>
-            <div class="feature-content">
-                <h3>Programări Online</h3>
-                <p>Rezervă consultații cu nutriționiști certificați direct din platformă, confirmate în mai puțin de 24h.</p>
-            </div>
-            <a href="register.html" class="feature-link">
-                Încearcă acum
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M3 8h10M9 4l4 4-4 4"/>
-                </svg>
-            </a>
-        </div>
-
-    </div>
-</section>
-<!-- ======================= /FEATURES ======================== -->
-
-
-<!-- ====================== HOW IT WORKS ====================== -->
-<section id="how-it-works" class="steps-section">
-    <div class="section-header">
-        <span class="section-label">Proces</span>
-        <h2 class="section-title">Trei pași simpli<br>către succes</h2>
-    </div>
-
-    <div class="steps-wrapper">
-        <!-- Linie conectoare orizontală (desktop) -->
-        <div class="steps-connector" aria-hidden="true"></div>
-
-        <div class="step">
-            <div class="step-number">01</div>
-            <div class="step-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                    <circle cx="12" cy="7" r="4"/>
-                </svg>
-            </div>
-            <h3>Crează-ți profilul</h3>
-            <p>Introdu datele fizice, obiectivele și preferințele alimentare pentru o experiență cu adevărat personalizată.</p>
-        </div>
-
-        <div class="step">
-            <div class="step-number">02</div>
-            <div class="step-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="2" width="20" height="20" rx="4"/>
-                    <path d="M8 10h.01M12 10h.01M16 10h.01"/>
-                    <path d="M6 6l3 3M15 6l3 3M6 18l3-3M15 18l3-3"/>
-                </svg>
-            </div>
-            <h3>AI generează planul</h3>
-            <p>Algoritmii noștri analizează datele tale și creează o strategie alimentară unică, adaptată metabolismului tău.</p>
-        </div>
-
-        <div class="step">
-            <div class="step-number">03</div>
-            <div class="step-icon-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                </svg>
-            </div>
-            <h3>Evoluezi și validezi</h3>
-            <p>Monitorizează progresul în timp real și programează-te la un expert pentru validarea rezultatelor tale.</p>
         </div>
     </div>
 </section>
-<!-- ==================== /HOW IT WORKS ======================= -->
 
+<!-- FEATURES (working embla carousel) -->
+<section id="features" class="py-20 px-6 bg-white border-y border-line">
+    <div class="max-w-screen-xl mx-auto">
+        <div class="flex items-end justify-between gap-6 flex-wrap mb-10">
+            <div>
+                <span class="inline-block text-xs font-semibold uppercase tracking-widest text-primary-ink mb-2">Funcționalități</span>
+                <h2 class="font-bricolage text-3xl sm:text-4xl tracking-tight">Tot ce ai nevoie, într-un loc</h2>
+            </div>
+            <!-- carousel controls -->
+            <div class="flex items-center gap-2">
+                <button class="embla__prev ui-btn-secondary ui-btn-icon h-12 w-12" aria-label="Anterior">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button class="embla__next ui-btn-secondary ui-btn-icon h-12 w-12" aria-label="Următor">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
 
-<!-- ========================== CTA =========================== -->
-<section id="contact" class="cta-section">
-    <div class="cta-inner">
-        <span class="section-label" style="color: rgba(255,255,255,0.6);">Alătură-te</span>
-        <h2>Pregătit să transformi<br>nutriția ta?</h2>
-        <p>Alătură-te celor 10,000+ utilizatori care și-au schimbat stilul de viață cu ajutorul VitalisAI.</p>
-        <div class="cta-actions">
-            <a href="register.html" class="btn-main">
-                Înregistrare gratuită <span class="circle">↗</span>
-            </a>
-            <a href="login.html" class="btn-ghost btn-ghost--dark">Ai deja cont?</a>
+        <div class="embla">
+            <div class="embla__viewport">
+                <div class="embla__container" id="emblaContainer">
+                    <!-- slides injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- dots -->
+        <div class="flex items-center justify-center gap-2 mt-7" id="emblaDots"></div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="py-20 px-6">
+    <div class="max-w-screen-xl mx-auto">
+        <div class="text-center mb-14">
+            <span class="inline-block text-xs font-semibold uppercase tracking-widest text-primary-ink mb-2">Proces</span>
+            <h2 class="font-bricolage text-3xl sm:text-4xl tracking-tight">Trei pași simpli</h2>
+        </div>
+
+        <div class="relative grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="steps-connector hidden md:block"></div>
+
+            <div class="flex flex-col items-center text-center px-2">
+                <div class="w-16 h-16 rounded-2xl bg-white border border-line shadow-sm flex items-center justify-center text-primary-ink mb-4 relative z-10">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div class="ui-badge-brand mb-2">Pasul 1</div>
+                <h3 class="font-bricolage text-xl mb-2 text-ink">Crează-ți profilul</h3>
+                <p class="text-mid-gray text-sm leading-relaxed max-w-xs">Introdu datele fizice, obiectivele și preferințele pentru o experiență personalizată.</p>
+            </div>
+
+            <div class="flex flex-col items-center text-center px-2">
+                <div class="w-16 h-16 rounded-2xl bg-white border border-line shadow-sm flex items-center justify-center text-primary-ink mb-4 relative z-10">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M8 10h.01M12 10h.01M16 10h.01"/><path d="M6 6l3 3M15 6l3 3M6 18l3-3M15 18l3-3"/></svg>
+                </div>
+                <div class="ui-badge-brand mb-2">Pasul 2</div>
+                <h3 class="font-bricolage text-xl mb-2 text-ink">AI generează planul</h3>
+                <p class="text-mid-gray text-sm leading-relaxed max-w-xs">Asistentul analizează datele tale și creează o strategie adaptată metabolismului tău.</p>
+            </div>
+
+            <div class="flex flex-col items-center text-center px-2">
+                <div class="w-16 h-16 rounded-2xl bg-white border border-line shadow-sm flex items-center justify-center text-primary-ink mb-4 relative z-10">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <div class="ui-badge-brand mb-2">Pasul 3</div>
+                <h3 class="font-bricolage text-xl mb-2 text-ink">Evoluezi și validezi</h3>
+                <p class="text-mid-gray text-sm leading-relaxed max-w-xs">Monitorizează progresul în timp real și programează-te la un expert.</p>
+            </div>
         </div>
     </div>
 </section>
-<!-- ========================= /CTA ========================== -->
 
-
-<!-- ========================= FOOTER ========================= -->
-<footer class="footer">
-    <div class="footer-inner">
-
-        <div class="footer-brand">
-            <div class="logo footer-logo">Vitalis<span>AI</span></div>
-            <p>Nutriție inteligentă pentru un stil de viață mai sănătos. Tehnologie AI la serviciul sănătății tale.</p>
+<!-- CTA -->
+<section id="contact" class="py-20 px-6">
+    <div class="max-w-3xl mx-auto text-center rounded-3xl p-12 sm:p-14 bg-primary border border-primary-dark shadow-md">
+        <h2 class="font-bricolage text-3xl sm:text-4xl text-ink tracking-tight mb-3">Pregătit să începi?</h2>
+        <p class="text-ink/75 text-lg mb-9 leading-relaxed max-w-md mx-auto">Creează-ți contul gratuit și pune-ți toată sănătatea într-un singur loc.</p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="/inregistrare" class="inline-flex items-center justify-center gap-2 px-7 h-12 rounded-md bg-ink text-white font-semibold text-sm hover:bg-dark-gray transition-colors no-underline">
+                Înregistrare gratuită
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="/autentificare" class="inline-flex items-center justify-center gap-2 px-7 h-12 rounded-md bg-white text-ink font-semibold text-sm border border-ink/15 hover:bg-cream transition-colors no-underline">
+                Ai deja cont?
+            </a>
         </div>
-
-        <div class="footer-col">
-            <h4>Navigare</h4>
-            <ul>
-                <li><a href="#hero">Acasă</a></li>
-                <li><a href="#features">Funcționalități</a></li>
-                <li><a href="#how-it-works">Cum funcționează</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </div>
-
-        <div class="footer-col">
-            <h4>Cont</h4>
-            <ul>
-                <li><a href="login.html">Conectare</a></li>
-                <li><a href="register.html">Înregistrare</a></li>
-            </ul>
-        </div>
-
-        <div class="footer-col">
-            <h4>Legal</h4>
-            <ul>
-                <li><a href="#">Politica de confidențialitate</a></li>
-                <li><a href="#">Termeni și condiții</a></li>
-            </ul>
-        </div>
-
     </div>
+</section>
 
-    <div class="footer-bottom">
-        <p>&copy; 2026 Vitalis AI &mdash; Proiect de Licență, Tehnici Web. Toate drepturile rezervate.</p>
+<!-- FOOTER -->
+<footer class="border-t border-line bg-cream">
+    <div class="max-w-screen-xl mx-auto px-6 py-14 grid grid-cols-2 md:grid-cols-4 gap-10">
+        <div class="col-span-2 md:col-span-1">
+            <div class="font-bricolage text-xl text-ink mb-3">Vitalis<span class="text-primary-ink">AI</span></div>
+            <p class="text-sm text-mid-gray leading-relaxed">Nutriție și sănătate inteligentă. Toate datele tale, un singur cont.</p>
+        </div>
+        <div>
+            <h4 class="font-semibold text-ink text-sm mb-4">Aplicație</h4>
+            <ul class="flex flex-col gap-2.5 text-sm">
+                <li><a href="/panou"         class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Acasă</a></li>
+                <li><a href="/jurnal-alimentar"      class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Jurnal alimentar</a></li>
+                <li><a href="/activitate-fizica" class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Activitate fizică</a></li>
+                <li><a href="/obiective"    class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Obiective & progres</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="font-semibold text-ink text-sm mb-4">Comunitate & AI</h4>
+            <ul class="flex flex-col gap-2.5 text-sm">
+                <li><a href="/forum"            class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Forum</a></li>
+                <li><a href="/mesaje"             class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Chat</a></li>
+                <li><a href="/asistent-ai"     class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Asistent AI</a></li>
+                <li><a href="/platforma-medicala" class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Platformă medicală</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="font-semibold text-ink text-sm mb-4">Cont</h4>
+            <ul class="flex flex-col gap-2.5 text-sm">
+                <li><a href="/autentificare"    class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Conectare</a></li>
+                <li><a href="/inregistrare" class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Înregistrare</a></li>
+                <li><a href="/profil"  class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Profil</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="max-w-screen-xl mx-auto px-6 py-6 border-t border-line text-center text-xs text-mid-gray">
+        &copy; 2026 VitalisAI · Proiect de licență (Tehnici Web). Toate drepturile rezervate.
     </div>
 </footer>
-<!-- ======================== /FOOTER ========================= -->
 
-
-<!-- Swiper JS — o singură dată, înainte de </body> -->
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/embla-carousel@8.5.2/embla-carousel.umd.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+/* ── feature slides ── */
+const ICONS = {
+    journal: '<path d="M12 2C8 2 4 6 4 10c0 3.5 2.5 6.5 6 7.4V21h4v-3.6c3.5-.9 6-3.9 6-7.4 0-4-4-8-8-8z"/><path d="M9 10c0-1.7 1.3-3 3-3s3 1.3 3 3"/>',
+    activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+    goals: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    ai: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h.01M15 9h.01M8 14h8"/>',
+    forum: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    medical: '<path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2z"/>',
+};
+const FEATURES = [
+    { icon: 'journal',  title: 'Jurnal alimentar',     desc: 'Loghează mesele și urmărește caloriile, cu obiectivul caloric calculat automat.' },
+    { icon: 'activity', title: 'Activitate fizică',    desc: 'Pași, antrenamente și calorii arse, cu inele de progres și grafice săptămânale.' },
+    { icon: 'goals',    title: 'Obiective & progres',  desc: 'Setează ținte zilnice și vezi evoluția pas cu pas în istoricul tău.' },
+    { icon: 'ai',       title: 'Asistent AI',          desc: 'Recomandări personalizate și răspunsuri la întrebări, oricând ai nevoie.' },
+    { icon: 'forum',    title: 'Forum & Chat',         desc: 'Discută cu comunitatea și ține-te motivat alături de alți utilizatori.' },
+    { icon: 'medical',  title: 'Platformă medicală',   desc: 'Istoric medical, parametri vitali și programări la nutriționiști.' },
+];
 
-        /* ---- Carusel hero (effect: cards — nu necesită imagini externe) ---- */
-        new Swiper('.mySwiper', {
-            effect: 'cards',
-            grabCursor: true,
-            loop: true,
-            cardsEffect: {
-                perSlideOffset: 10,
-                perSlideRotate: 4,
-                rotate: true,
-                slideShadows: false,
-            },
-            autoplay: {
-                delay: 3500,
-                disableOnInteraction: false,
-            },
-            pagination: {
-                el: '.swiper-pagination',
-                clickable: true,
-            },
+document.getElementById('emblaContainer').innerHTML = FEATURES.map(function (f) {
+    return '<div class="embla__slide">' +
+        '<div class="ui-card h-full p-7 flex flex-col gap-4">' +
+            '<div class="w-12 h-12 rounded-xl bg-primary-soft flex items-center justify-center text-primary-ink">' +
+                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[f.icon] + '</svg>' +
+            '</div>' +
+            '<div>' +
+                '<h3 class="font-bricolage text-xl mb-2 text-ink">' + f.title + '</h3>' +
+                '<p class="text-mid-gray text-sm leading-relaxed">' + f.desc + '</p>' +
+            '</div>' +
+            '<a href="/inregistrare" class="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-primary-ink hover:gap-3 transition-all no-underline">' +
+                'Încearcă acum' +
+                '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>' +
+            '</a>' +
+        '</div>' +
+    '</div>';
+}).join('');
+
+/* ── init embla + controls + dots + autoplay ── */
+document.addEventListener('DOMContentLoaded', function () {
+    if (!window.EmblaCarousel) return;
+    const viewport = document.querySelector('.embla__viewport');
+    const embla = EmblaCarousel(viewport, { loop: true, align: 'start' });
+
+    document.querySelector('.embla__prev').addEventListener('click', function () { embla.scrollPrev(); resetAutoplay(); });
+    document.querySelector('.embla__next').addEventListener('click', function () { embla.scrollNext(); resetAutoplay(); });
+
+    // dots
+    const dotsEl = document.getElementById('emblaDots');
+    function renderDots() {
+        dotsEl.innerHTML = embla.scrollSnapList().map(function (_, i) {
+            return '<button data-i="' + i + '" aria-label="Slide ' + (i + 1) + '" class="h-2 rounded-full transition-all"></button>';
+        }).join('');
+        dotsEl.querySelectorAll('button').forEach(function (b) {
+            b.addEventListener('click', function () { embla.scrollTo(+b.dataset.i); resetAutoplay(); });
         });
+        updateDots();
+    }
+    function updateDots() {
+        const sel = embla.selectedScrollSnap();
+        dotsEl.querySelectorAll('button').forEach(function (b, i) {
+            const on = i === sel;
+            b.style.width = on ? '20px' : '8px';
+            b.style.background = on ? '#55620f' : '#d6d8c7';
+        });
+    }
+    embla.on('select', updateDots);
+    embla.on('reInit', renderDots);
+    renderDots();
 
-        /* ---- Scroll activ în navbar ---- */
-        const sections = document.querySelectorAll('section[id]');
-        const navLinks  = document.querySelectorAll('.nav-pills a');
+    // autoplay (pause on hover)
+    let timer = null;
+    function startAutoplay() { timer = setInterval(function () { embla.scrollNext(); }, 4000); }
+    function stopAutoplay() { if (timer) { clearInterval(timer); timer = null; } }
+    function resetAutoplay() { stopAutoplay(); startAutoplay(); }
+    viewport.addEventListener('mouseenter', stopAutoplay);
+    viewport.addEventListener('mouseleave', startAutoplay);
+    startAutoplay();
+});
 
-        const observer = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    navLinks.forEach(a => a.classList.remove('active'));
-                    const active = document.querySelector(`.nav-pills a[href="#${entry.target.id}"]`);
-                    if (active) active.classList.add('active');
-                }
-            });
-        }, { threshold: 0.4 });
-
-        sections.forEach(s => observer.observe(s));
-    });
+/* ── nav: highlight active section ── */
+document.addEventListener('DOMContentLoaded', function () {
+    const navLinks = document.querySelectorAll('.nav-pills a');
+    const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                navLinks.forEach(function (a) { a.classList.remove('active'); });
+                const active = document.querySelector('.nav-pills a[href="#' + entry.target.id + '"]');
+                if (active) active.classList.add('active');
+            }
+        });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('section[id]').forEach(function (s) { observer.observe(s); });
+});
 </script>
-
 </body>
 </html>
