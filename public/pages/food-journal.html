@@ -11,23 +11,63 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script src="/js/shared.js"></script>
     <style>
+        /* hero */
+        .hero-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 40%, #B2C744 100%); }
+
+        /* calorie ring */
         .cal-track { fill: none; stroke: #E7E8DC; }
-        .cal-fill  { fill: none; stroke: #B2C744; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset .5s ease; }
-        .macro-fill { height: 100%; border-radius: 99px; transition: width .4s ease; }
-        .protein-fill { background: #2DA4A8; }
-        .carbs-fill   { background: #C5DC53; }
-        .fat-fill     { background: #E0A93B; }
+        .cal-fill  { fill: none; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset .6s ease; }
+
+        /* macro bars */
+        .macro-fill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+        .protein-fill { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+        .carbs-fill   { background: linear-gradient(90deg, #B2C744, #84cc16); }
+        .fat-fill     { background: linear-gradient(90deg, #f97316, #f59e0b); }
+
+        /* macro icon chips */
+        .macro-chip-p { background: linear-gradient(135deg,#ede9fe,#ddd6fe); color:#7c3aed; }
+        .macro-chip-c { background: linear-gradient(135deg,#f0fdf4,#bbf7d0); color:#16a34a; }
+        .macro-chip-g { background: linear-gradient(135deg,#ffedd5,#fed7aa); color:#ea580c; }
+
+        /* water */
         .water-drop { color: #d6d3d1; transition: color .15s; }
-        .water-drop.filled { color: #2DA4A8; }
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(31,31,31,.4); backdrop-filter: blur(3px); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+        .water-drop.filled { color: #0ea5e9; }
+
+        /* modals */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(31,31,31,.45); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
         .modal-overlay.open { display: flex; }
-        .meal-tab { padding: .375rem .875rem; border-radius: .375rem; font-size: .8125rem; border: 1px solid #E7E8DC; background: #fff; color: #494949; cursor: pointer; transition: all .15s; }
+
+        /* meal tabs in modal */
+        .meal-tab { padding: .375rem .875rem; border-radius: .5rem; font-size: .8125rem; border: 1px solid #E7E8DC; background: #fff; color: #494949; cursor: pointer; transition: all .15s; }
         .meal-tab:hover { background: #F4F2EF; }
-        .meal-tab.active { background: #C5DC53; color: #1F1F1F; border-color: #B2C744; font-weight: 500; }
+        .meal-tab.active { background: linear-gradient(135deg,#C5DC53,#B2C744); color: #1F1F1F; border-color: transparent; font-weight: 600; }
+
+        /* meal card header accent per meal */
+        .meal-hdr-mic_dejun { border-top: 3px solid #f59e0b; }
+        .meal-hdr-pranz     { border-top: 3px solid #B2C744; }
+        .meal-hdr-cina      { border-top: 3px solid #6366f1; }
+        .meal-hdr-gustare   { border-top: 3px solid #f97316; }
+
+        /* meal icon backgrounds */
+        .meal-icon-mic_dejun { background: linear-gradient(135deg,#fef9c3,#fde68a); color:#b45309; }
+        .meal-icon-pranz     { background: linear-gradient(135deg,#f0fdf4,#bbf7d0); color:#16a34a; }
+        .meal-icon-cina      { background: linear-gradient(135deg,#ede9fe,#ddd6fe); color:#7c3aed; }
+        .meal-icon-gustare   { background: linear-gradient(135deg,#ffedd5,#fed7aa); color:#ea580c; }
+
+        /* stats cards */
+        .sc-met    { border-top: 3px solid #B2C744; }
+        .sc-missed { border-top: 3px solid #ef4444; }
+        .sc-logged { border-top: 3px solid #6366f1; }
+        .sc-streak { border-top: 3px solid #f59e0b; }
+
+        /* toast */
         #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; padding: .75rem 1.25rem; border-radius: .625rem; font-size: .875rem; font-weight: 500; background: #1F1F1F; color: #fff; opacity: 0; pointer-events: none; transform: translateY(.5rem); transition: all .25s; box-shadow: 0 10px 30px rgba(31,31,31,.2); }
         #toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
-        #toast.success { background: #166534; }
-        #toast.error   { background: #991b1b; }
+        #toast.success { background: linear-gradient(135deg,#166534,#15803d); }
+        #toast.error   { background: linear-gradient(135deg,#991b1b,#b91c1c); }
+
+        /* date nav pill */
+        .date-nav-wrap { background: #fff; border: 1.5px solid #E7E8DC; border-radius: 9999px; padding: .25rem; display: inline-flex; align-items: center; gap: .5rem; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
     </style>
 </head>
 <body class="font-inter bg-app text-ink min-h-screen">
@@ -37,57 +77,81 @@
 
 <main class="max-w-5xl mx-auto px-4 md:px-6 py-7">
 
-    <!-- Date navigation -->
-    <div class="flex items-center justify-center gap-4 mb-6">
-        <button id="prevDay" class="ui-btn-secondary ui-btn-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-        <div class="text-center min-w-48">
-            <div id="dateBadge" class="text-xs font-semibold text-primary-ink uppercase tracking-wide">Astăzi</div>
-            <div id="dateText" class="text-sm text-dark-gray capitalize">—</div>
+    <!-- Hero -->
+    <div class="rounded-2xl hero-gradient p-7 mb-6 flex items-end justify-between flex-wrap gap-4" style="min-height:110px">
+        <div>
+            <p class="text-white/70 text-sm mb-0.5">Urmărește ce mănânci în fiecare zi</p>
+            <h1 class="font-bricolage text-2xl md:text-3xl text-white tracking-tight">Jurnal alimentar</h1>
         </div>
-        <button id="nextDay" class="ui-btn-secondary ui-btn-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
+        <div class="bg-white/20 text-white text-xs font-medium px-3 py-1.5 rounded-full backdrop-blur-sm flex items-center gap-1.5">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            Nutriție zilnică
+        </div>
+    </div>
+
+    <!-- Date navigation -->
+    <div class="flex items-center justify-center mb-6">
+        <div class="date-nav-wrap">
+            <button id="prevDay" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muddywhite text-mid-gray hover:text-ink transition-colors">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="text-center min-w-44 px-2">
+                <div id="dateBadge" class="text-xs font-bold uppercase tracking-widest" style="color:#7c3aed">Astăzi</div>
+                <div id="dateText" class="text-sm font-medium text-dark-gray capitalize">—</div>
+            </div>
+            <button id="nextDay" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muddywhite text-mid-gray hover:text-ink transition-colors">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+        </div>
     </div>
 
     <!-- Summary card -->
-    <div class="ui-card p-6 mb-6 flex items-center gap-8 flex-wrap">
+    <div class="ui-card p-6 mb-6 flex items-center gap-8 flex-wrap" style="border-top:3px solid #B2C744">
         <div class="relative shrink-0">
-            <svg width="140" height="140" viewBox="0 0 140 140">
-                <circle cx="70" cy="70" r="62" class="cal-track" stroke-width="10"/>
-                <circle cx="70" cy="70" r="62" class="cal-fill" id="calRing" stroke-width="10"/>
+            <svg width="148" height="148" viewBox="0 0 148 148">
+                <defs>
+                    <linearGradient id="ringGradOk" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#B2C744"/>
+                        <stop offset="100%" style="stop-color:#6366f1"/>
+                    </linearGradient>
+                    <linearGradient id="ringGradOver" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#f97316"/>
+                        <stop offset="100%" style="stop-color:#ef4444"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="74" cy="74" r="64" class="cal-track" stroke-width="11"/>
+                <circle cx="74" cy="74" r="64" class="cal-fill" id="calRing" stroke-width="11" stroke="url(#ringGradOk)"/>
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="calConsumed" class="font-bricolage text-2xl text-ink">0</span>
-                <span class="text-xs text-mid-gray">kcal</span>
-                <span id="calGoalLbl" class="text-xs text-mid-gray">/ 2000</span>
+                <span id="calConsumed" class="font-bricolage text-3xl text-ink leading-none">0</span>
+                <span class="text-xs text-mid-gray mt-0.5">kcal consumate</span>
+                <span id="calGoalLbl" class="text-[10px] text-mid-gray mt-0.5">/ 2000 obiectiv</span>
             </div>
         </div>
-        <div class="flex-1 min-w-60 flex flex-col gap-3">
+        <div class="flex-1 min-w-60 flex flex-col gap-4">
             <div class="flex items-baseline gap-2">
-                <span id="remNumber" class="font-bricolage text-2xl text-primary-ink">2000</span>
+                <span id="remNumber" class="font-bricolage text-3xl" style="color:#B2C744">2000</span>
                 <span id="remLabel" class="text-sm text-mid-gray">kcal rămase</span>
             </div>
             <div class="flex items-center gap-3">
-                <span class="w-6 h-6 rounded-md text-white text-xs font-semibold flex items-center justify-center shrink-0" style="background:#2DA4A8">P</span>
+                <span class="w-7 h-7 rounded-lg macro-chip-p text-xs font-bold flex items-center justify-center shrink-0">P</span>
                 <div class="flex-1">
-                    <div class="flex justify-between text-xs text-mid-gray mb-1"><span>Proteine</span><span id="proteinVal">0 / 120g</span></div>
-                    <div class="h-1.5 bg-muddywhite rounded-full overflow-hidden"><div class="protein-fill macro-fill" id="proteinBar" style="width:0%"></div></div>
+                    <div class="flex justify-between text-xs text-mid-gray mb-1.5"><span>Proteine</span><span id="proteinVal" class="font-medium">0 / 120g</span></div>
+                    <div class="h-2 rounded-full overflow-hidden" style="background:#ede9fe"><div class="protein-fill macro-fill" id="proteinBar" style="width:0%"></div></div>
                 </div>
             </div>
             <div class="flex items-center gap-3">
-                <span class="w-6 h-6 rounded-md text-ink text-xs font-semibold flex items-center justify-center shrink-0" style="background:#C5DC53">C</span>
+                <span class="w-7 h-7 rounded-lg macro-chip-c text-xs font-bold flex items-center justify-center shrink-0">C</span>
                 <div class="flex-1">
-                    <div class="flex justify-between text-xs text-mid-gray mb-1"><span>Carbohidrați</span><span id="carbsVal">0 / 250g</span></div>
-                    <div class="h-1.5 bg-muddywhite rounded-full overflow-hidden"><div class="carbs-fill macro-fill" id="carbsBar" style="width:0%"></div></div>
+                    <div class="flex justify-between text-xs text-mid-gray mb-1.5"><span>Carbohidrați</span><span id="carbsVal" class="font-medium">0 / 250g</span></div>
+                    <div class="h-2 rounded-full overflow-hidden" style="background:#f0fdf4"><div class="carbs-fill macro-fill" id="carbsBar" style="width:0%"></div></div>
                 </div>
             </div>
             <div class="flex items-center gap-3">
-                <span class="w-6 h-6 rounded-md text-white text-xs font-semibold flex items-center justify-center shrink-0" style="background:#E0A93B">G</span>
+                <span class="w-7 h-7 rounded-lg macro-chip-g text-xs font-bold flex items-center justify-center shrink-0">G</span>
                 <div class="flex-1">
-                    <div class="flex justify-between text-xs text-mid-gray mb-1"><span>Grăsimi</span><span id="fatVal">0 / 67g</span></div>
-                    <div class="h-1.5 bg-muddywhite rounded-full overflow-hidden"><div class="fat-fill macro-fill" id="fatBar" style="width:0%"></div></div>
+                    <div class="flex justify-between text-xs text-mid-gray mb-1.5"><span>Grăsimi</span><span id="fatVal" class="font-medium">0 / 67g</span></div>
+                    <div class="h-2 rounded-full overflow-hidden" style="background:#ffedd5"><div class="fat-fill macro-fill" id="fatBar" style="width:0%"></div></div>
                 </div>
             </div>
         </div>
@@ -96,100 +160,113 @@
     <!-- Meal cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
 
-        <div class="ui-card overflow-hidden" data-meal="mic_dejun">
+        <div class="ui-card overflow-hidden meal-hdr-mic_dejun" data-meal="mic_dejun">
             <div class="flex items-center gap-3 px-4 py-3 border-b border-line">
-                <span class="w-8 h-8 rounded-md bg-warning-soft text-warning flex items-center justify-center shrink-0">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                <span class="w-9 h-9 rounded-xl meal-icon-mic_dejun flex items-center justify-center shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
                 </span>
                 <div class="flex-1">
                     <div class="text-sm font-semibold text-ink">Mic dejun</div>
-                    <div class="text-xs text-mid-gray" id="kcal-mic_dejun">0 kcal</div>
+                    <div class="text-xs font-medium" style="color:#b45309" id="kcal-mic_dejun">0 kcal</div>
                 </div>
-                <button class="meal-add-btn flex items-center gap-1 text-xs text-primary-ink font-semibold hover:opacity-70 transition-opacity" data-meal="mic_dejun">
+                <button class="meal-add-btn flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full transition-all hover:opacity-80" style="background:#fef9c3;color:#b45309" data-meal="mic_dejun">
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     Adaugă
                 </button>
             </div>
             <div id="entries-mic_dejun" class="divide-y divide-line"></div>
-            <div id="empty-mic_dejun" class="flex flex-col items-center gap-2 py-6 text-line-strong">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <button class="meal-empty-btn text-xs text-mid-gray hover:text-primary-ink transition-colors" data-meal="mic_dejun">Adaugă primul aliment</button>
+            <div id="empty-mic_dejun" class="flex flex-col items-center gap-2 py-7">
+                <div class="w-10 h-10 rounded-xl meal-icon-mic_dejun flex items-center justify-center opacity-40">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </div>
+                <button class="meal-empty-btn text-xs text-mid-gray hover:text-ink transition-colors" data-meal="mic_dejun">Adaugă primul aliment</button>
             </div>
         </div>
 
-        <div class="ui-card overflow-hidden" data-meal="pranz">
+        <div class="ui-card overflow-hidden meal-hdr-pranz" data-meal="pranz">
             <div class="flex items-center gap-3 px-4 py-3 border-b border-line">
-                <span class="w-8 h-8 rounded-md bg-primary-soft text-primary-ink flex items-center justify-center shrink-0">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+                <span class="w-9 h-9 rounded-xl meal-icon-pranz flex items-center justify-center shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
                 </span>
                 <div class="flex-1">
                     <div class="text-sm font-semibold text-ink">Prânz</div>
-                    <div class="text-xs text-mid-gray" id="kcal-pranz">0 kcal</div>
+                    <div class="text-xs font-medium" style="color:#16a34a" id="kcal-pranz">0 kcal</div>
                 </div>
-                <button class="meal-add-btn flex items-center gap-1 text-xs text-primary-ink font-semibold hover:opacity-70 transition-opacity" data-meal="pranz">
+                <button class="meal-add-btn flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full transition-all hover:opacity-80" style="background:#f0fdf4;color:#16a34a" data-meal="pranz">
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     Adaugă
                 </button>
             </div>
             <div id="entries-pranz" class="divide-y divide-line"></div>
-            <div id="empty-pranz" class="flex flex-col items-center gap-2 py-6 text-line-strong">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <button class="meal-empty-btn text-xs text-mid-gray hover:text-primary-ink transition-colors" data-meal="pranz">Adaugă primul aliment</button>
+            <div id="empty-pranz" class="flex flex-col items-center gap-2 py-7">
+                <div class="w-10 h-10 rounded-xl meal-icon-pranz flex items-center justify-center opacity-40">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </div>
+                <button class="meal-empty-btn text-xs text-mid-gray hover:text-ink transition-colors" data-meal="pranz">Adaugă primul aliment</button>
             </div>
         </div>
 
-        <div class="ui-card overflow-hidden" data-meal="cina">
+        <div class="ui-card overflow-hidden meal-hdr-cina" data-meal="cina">
             <div class="flex items-center gap-3 px-4 py-3 border-b border-line">
-                <span class="w-8 h-8 rounded-md bg-info-soft text-info flex items-center justify-center shrink-0">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V8a7 7 0 0 1 14 0v12"/><path d="M12 8v4"/></svg>
+                <span class="w-9 h-9 rounded-xl meal-icon-cina flex items-center justify-center shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M5 20V8a7 7 0 0 1 14 0v12"/><path d="M12 8v4"/></svg>
                 </span>
                 <div class="flex-1">
                     <div class="text-sm font-semibold text-ink">Cină</div>
-                    <div class="text-xs text-mid-gray" id="kcal-cina">0 kcal</div>
+                    <div class="text-xs font-medium" style="color:#7c3aed" id="kcal-cina">0 kcal</div>
                 </div>
-                <button class="meal-add-btn flex items-center gap-1 text-xs text-primary-ink font-semibold hover:opacity-70 transition-opacity" data-meal="cina">
+                <button class="meal-add-btn flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full transition-all hover:opacity-80" style="background:#ede9fe;color:#7c3aed" data-meal="cina">
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     Adaugă
                 </button>
             </div>
             <div id="entries-cina" class="divide-y divide-line"></div>
-            <div id="empty-cina" class="flex flex-col items-center gap-2 py-6 text-line-strong">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <button class="meal-empty-btn text-xs text-mid-gray hover:text-primary-ink transition-colors" data-meal="cina">Adaugă primul aliment</button>
+            <div id="empty-cina" class="flex flex-col items-center gap-2 py-7">
+                <div class="w-10 h-10 rounded-xl meal-icon-cina flex items-center justify-center opacity-40">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </div>
+                <button class="meal-empty-btn text-xs text-mid-gray hover:text-ink transition-colors" data-meal="cina">Adaugă primul aliment</button>
             </div>
         </div>
 
-        <div class="ui-card overflow-hidden" data-meal="gustare">
+        <div class="ui-card overflow-hidden meal-hdr-gustare" data-meal="gustare">
             <div class="flex items-center gap-3 px-4 py-3 border-b border-line">
-                <span class="w-8 h-8 rounded-md bg-danger-soft text-danger flex items-center justify-center shrink-0">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span class="w-9 h-9 rounded-xl meal-icon-gustare flex items-center justify-center shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 </span>
                 <div class="flex-1">
                     <div class="text-sm font-semibold text-ink">Gustări</div>
-                    <div class="text-xs text-mid-gray" id="kcal-gustare">0 kcal</div>
+                    <div class="text-xs font-medium" style="color:#ea580c" id="kcal-gustare">0 kcal</div>
                 </div>
-                <button class="meal-add-btn flex items-center gap-1 text-xs text-primary-ink font-semibold hover:opacity-70 transition-opacity" data-meal="gustare">
+                <button class="meal-add-btn flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full transition-all hover:opacity-80" style="background:#ffedd5;color:#ea580c" data-meal="gustare">
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     Adaugă
                 </button>
             </div>
             <div id="entries-gustare" class="divide-y divide-line"></div>
-            <div id="empty-gustare" class="flex flex-col items-center gap-2 py-6 text-line-strong">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <button class="meal-empty-btn text-xs text-mid-gray hover:text-primary-ink transition-colors" data-meal="gustare">Adaugă primul aliment</button>
+            <div id="empty-gustare" class="flex flex-col items-center gap-2 py-7">
+                <div class="w-10 h-10 rounded-xl meal-icon-gustare flex items-center justify-center opacity-40">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </div>
+                <button class="meal-empty-btn text-xs text-mid-gray hover:text-ink transition-colors" data-meal="gustare">Adaugă primul aliment</button>
             </div>
         </div>
 
     </div>
 
     <!-- Water tracker -->
-    <div class="ui-card p-5">
+    <div class="ui-card p-5" style="border-top:3px solid #0ea5e9">
         <div class="flex items-center gap-3 mb-4">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2DA4A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-            <span class="text-sm font-semibold text-ink">Hidratare</span>
-            <span id="waterTotal" class="ml-auto text-sm text-mid-gray">0 / 2000 ml</span>
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0284c7">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+            <div>
+                <div class="text-sm font-semibold text-ink">Hidratare</div>
+                <div class="text-xs text-mid-gray">Obiectiv: 2000 ml / zi</div>
+            </div>
+            <span id="waterTotal" class="ml-auto text-sm font-bold" style="color:#0284c7">0 / 2000 ml</span>
         </div>
-        <div class="flex items-center gap-2" id="waterDrops"></div>
+        <div class="flex items-center gap-2.5" id="waterDrops"></div>
     </div>
 
 </main>
@@ -274,21 +351,21 @@
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5" id="statsCards">
-        <div class="ui-card p-4 text-center">
-            <div class="font-bricolage text-2xl text-primary-ink" id="sc-met">—</div>
+        <div class="ui-card p-4 text-center sc-met">
+            <div class="font-bricolage text-2xl" style="color:#16a34a" id="sc-met">—</div>
             <div class="text-xs text-mid-gray mt-1">Zile obiectiv atins</div>
         </div>
-        <div class="ui-card p-4 text-center">
-            <div class="font-bricolage text-2xl text-danger" id="sc-missed">—</div>
+        <div class="ui-card p-4 text-center sc-missed">
+            <div class="font-bricolage text-2xl" style="color:#dc2626" id="sc-missed">—</div>
             <div class="text-xs text-mid-gray mt-1">Zile ratat</div>
         </div>
-        <div class="ui-card p-4 text-center">
-            <div class="font-bricolage text-2xl text-ink" id="sc-logged">—</div>
+        <div class="ui-card p-4 text-center sc-logged">
+            <div class="font-bricolage text-2xl" style="color:#6366f1" id="sc-logged">—</div>
             <div class="text-xs text-mid-gray mt-1">Zile înregistrate</div>
         </div>
-        <div class="ui-card p-4 text-center">
-            <div class="font-bricolage text-2xl text-warning" id="sc-streak">—</div>
-            <div class="text-xs text-mid-gray mt-1">Streak actual (zile)</div>
+        <div class="ui-card p-4 text-center sc-streak">
+            <div class="font-bricolage text-2xl" style="color:#d97706" id="sc-streak">—</div>
+            <div class="text-xs text-mid-gray mt-1">🔥 Streak actual</div>
         </div>
     </div>
 
@@ -360,7 +437,7 @@ function renderSummary() {
     const ring = document.getElementById('calRing');
     ring.style.strokeDasharray  = CAL_CIRC;
     ring.style.strokeDashoffset = CAL_CIRC - CAL_CIRC * pct;
-    ring.style.stroke = totals.calories > goal.calories ? '#e74c3c' : '#B2C744';
+    ring.style.stroke = totals.calories > goal.calories ? 'url(#ringGradOver)' : 'url(#ringGradOk)';
     document.getElementById('calConsumed').textContent = Math.round(totals.calories);
     document.getElementById('calGoalLbl').textContent  = '/ ' + goal.calories;
 
@@ -655,7 +732,7 @@ function renderStatsChart(zile, goal) {
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    backgroundColor:'#fff', titleColor:'#1F1F1F', bodyColor:'#494949', borderColor:'#E7E8DC', borderWidth:1, cornerRadius:8, padding:10,
+                    backgroundColor:'#1F1F1F', titleColor:'#fff', bodyColor:'#d1d5db', borderColor:'transparent', borderWidth:0, cornerRadius:10, padding:12,
                     callbacks: {
                         label: ctx => ctx.datasetIndex === 0
                             ? (ctx.raw != null ? ctx.raw + ' kcal' : 'neînregistrat')

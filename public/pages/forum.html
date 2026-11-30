@@ -157,6 +157,45 @@
 /* lightbox */
 .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 9000; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
 .lightbox img { max-width: 92vw; max-height: 92vh; border-radius: .5rem; object-fit: contain; }
+
+/* colored category filter pills */
+.filter-btn.active { background: linear-gradient(135deg,#667eea,#764ba2); border-color: #764ba2; color: #fff; }
+.filter-btn.active:hover { opacity: .9; }
+
+/* post avatar gradient */
+.post-avatar { background: linear-gradient(135deg,#e0e7ff,#f3e8ff); color: #5b21b6; }
+
+/* comment submit gradient */
+.comment-submit { background: linear-gradient(135deg,#667eea,#764ba2); color: #fff; border-color: transparent; }
+.comment-submit:hover { opacity: .85; background: linear-gradient(135deg,#667eea,#764ba2); }
+
+/* create post trigger hover with violet accent */
+.create-post-trigger:hover { border-color: #764ba2; box-shadow: 0 0 0 3px rgba(118,75,162,.12); }
+
+/* modal submit button gradient */
+.btn-primary { background: linear-gradient(135deg,#667eea,#764ba2); color: #fff; border-color: transparent; }
+.btn-primary:hover { opacity: .9; }
+
+/* new posts banner gradient */
+.new-posts-banner { background: linear-gradient(135deg,rgba(102,126,234,.12),rgba(118,75,162,.12)); border-color: #764ba2; color: #5b21b6; }
+
+/* post card hover accent */
+.post-card { transition: box-shadow .2s, border-color .2s; }
+.post-card:hover { border-color: #c4b5fd; box-shadow: 0 4px 16px rgba(118,75,162,.1); }
+
+/* like btn gradient on active */
+.like-btn.liked { background: linear-gradient(135deg,#fee2e2,#fecaca); border-color: #991b1b; color: #991b1b; }
+
+/* search focus violet */
+.nav-search input:focus { border-color: #764ba2; box-shadow: 0 0 0 3px rgba(118,75,162,.18); }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: #764ba2; box-shadow: 0 0 0 3px rgba(118,75,162,.18); }
+
+/* upload zone violet hover */
+.upload-zone:hover, .upload-zone.drag { border-color: #764ba2; color: #5b21b6; }
+.upload-progress-bar { background: linear-gradient(90deg,#667eea,#764ba2); }
+
+/* attachment hover violet */
+.att-file:hover { border-color: #764ba2; color: #5b21b6; }
 </style>
 </head>
 <body class="font-inter bg-app text-ink min-h-screen">
@@ -166,9 +205,15 @@
 
 <main class="max-w-5xl mx-auto px-4 md:px-8 py-7">
 
-    <div class="flex items-center justify-between gap-3 mb-4 flex-wrap">
-        <h1 class="font-bricolage text-2xl md:text-3xl text-ink tracking-tight">Forum comunitate</h1>
-        <button class="ui-btn-primary ui-btn-sm" onclick="openPostModal()"><i class="bi bi-plus-lg"></i> Postare nouă</button>
+    <!-- Hero -->
+    <div class="rounded-2xl p-7 mb-6 flex items-end justify-between flex-wrap gap-4" style="background:linear-gradient(135deg,#667eea 0%,#764ba2 40%,#B2C744 100%);min-height:110px">
+        <div>
+            <p class="text-sm mb-0.5" style="color:rgba(255,255,255,.7)">Împărtășește experiențe cu comunitatea</p>
+            <h1 class="font-bricolage text-2xl md:text-3xl tracking-tight" style="color:#fff">Forum comunitate</h1>
+        </div>
+        <button class="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-full transition-all hover:opacity-90" style="background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(4px);border:1.5px solid rgba(255,255,255,.35)" onclick="openPostModal()">
+            <i class="bi bi-plus-lg"></i> Postare nouă
+        </button>
     </div>
 
     <div class="flex items-center gap-2 mb-3 flex-wrap">

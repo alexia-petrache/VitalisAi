@@ -8,98 +8,304 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/tailwind.css"/>
-    <style>
-        .skeleton-row td > span { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg,#F4F2EF 25%,#E7E8DC 50%,#F4F2EF 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
-        @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-        thead th[data-col] { cursor: pointer; user-select: none; }
-        thead th.sorted { color: #55620f; }
-        #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; padding: .75rem 1.25rem; border-radius: .625rem; font-size: .875rem; font-weight: 500; background: #1F1F1F; color: #fff; opacity: 0; pointer-events: none; transform: translateY(.5rem); transition: all .25s; box-shadow: 0 10px 30px rgba(31,31,31,.2); }
-        #toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
-        #toast.success { background: #166534; }
-        #toast.error   { background: #991b1b; }
-    </style>
     <script src="/js/shared.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        /* ── HERO ─────────────────────────────────────────── */
+        .admin-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 42%, #B2C744 100%);
+            border-radius: 20px; padding: 28px 32px; margin-bottom: 24px;
+            position: relative; overflow: hidden;
+        }
+        .admin-hero::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at 85% 40%, rgba(255,255,255,.08) 0%, transparent 55%);
+        }
+        .hero-icon-box {
+            width: 52px; height: 52px; border-radius: 14px;
+            background: rgba(255,255,255,.2); border: 1.5px solid rgba(255,255,255,.3);
+            display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+        }
+        .hero-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.55rem; font-weight: 800; color: #fff; line-height: 1.2;
+        }
+        .hero-sub { font-size: .875rem; color: rgba(255,255,255,.72); margin-top: 3px; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3);
+            color: #fff; padding: 4px 12px; border-radius: 20px;
+            font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+        }
+
+        /* ── STAT CARDS ───────────────────────────────────── */
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+        @media (max-width: 768px) { .stat-grid { grid-template-columns: 1fr 1fr; } }
+
+        .stat-card {
+            background: #fff; border: 1.5px solid #E7E8DC;
+            border-radius: 16px; padding: 18px 20px;
+            display: flex; align-items: flex-start; gap: 14px;
+            transition: box-shadow .2s, transform .2s;
+        }
+        .stat-card:hover { box-shadow: 0 4px 18px rgba(118,75,162,.1); transform: translateY(-1px); }
+        .stat-icon {
+            width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+        }
+        .si-violet { background: linear-gradient(135deg, #ede9fe, #c4b5fd); }
+        .si-blue   { background: linear-gradient(135deg, #dbeafe, #93c5fd); }
+        .si-amber  { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+        .si-green  { background: linear-gradient(135deg, #dcfce7, #86efac); }
+        .stat-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #7c7f74; margin-bottom: 4px; }
+        .stat-val   { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.8rem; font-weight: 800; line-height: 1; }
+        .sv-violet { color: #5b21b6; }
+        .sv-blue   { color: #1d4ed8; }
+        .sv-amber  { color: #b45309; }
+        .sv-green  { color: #047857; }
+
+        /* ── TOOLBAR ──────────────────────────────────────── */
+        .toolbar {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px;
+        }
+        .search-wrap {
+            display: flex; align-items: center; gap: 8px;
+            background: #fff; border: 1.5px solid #E7E8DC; border-radius: 10px;
+            padding: 0 12px; height: 40px; flex: 1; min-width: 200px;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .search-wrap:focus-within { border-color: #764ba2; box-shadow: 0 0 0 3px rgba(118,75,162,.12); }
+        .search-wrap input { flex: 1; border: none; outline: none; font-size: .875rem; color: #1F1F1F; background: transparent; font-family: 'Inter', sans-serif; }
+        .search-wrap input::placeholder { color: #aaa; }
+        .tb-select {
+            height: 40px; padding: 0 10px; border: 1.5px solid #E7E8DC; border-radius: 10px;
+            font-size: .8rem; color: #1F1F1F; background: #fff; outline: none;
+            font-family: 'Inter', sans-serif; cursor: pointer; transition: border-color .15s;
+        }
+        .tb-select:focus { border-color: #764ba2; box-shadow: 0 0 0 3px rgba(118,75,162,.12); }
+        .results-count { font-size: .78rem; color: #7c7f74; margin-left: auto; white-space: nowrap; }
+
+        /* ── TABLE CARD ───────────────────────────────────── */
+        .table-card {
+            background: #fff; border: 1.5px solid #E7E8DC;
+            border-radius: 16px; overflow: hidden;
+        }
+        .table-card table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+
+        .table-card thead tr {
+            background: linear-gradient(135deg, rgba(102,126,234,.06), rgba(118,75,162,.04));
+            border-bottom: 1.5px solid #E7E8DC;
+        }
+        .table-card thead th {
+            padding: 12px 16px; text-align: left;
+            font-size: .68rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: .07em; color: #7c7f74; white-space: nowrap;
+        }
+        thead th[data-col] { cursor: pointer; user-select: none; transition: color .15s; }
+        thead th[data-col]:hover { color: #5b21b6; }
+        thead th.sorted { color: #5b21b6; }
+        .sort-arrow { opacity: .5; font-size: .6rem; margin-left: 3px; }
+        thead th.sorted .sort-arrow { opacity: 1; color: #5b21b6; }
+
+        .table-card tbody tr {
+            border-bottom: 1px solid #F4F2EF;
+            transition: background .12s;
+        }
+        .table-card tbody tr:last-child { border-bottom: none; }
+        .table-card tbody tr:hover { background: rgba(102,126,234,.04); }
+        .table-card tbody td { padding: 12px 16px; color: #494949; vertical-align: middle; }
+
+        /* user avatar in table */
+        .u-avatar {
+            width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .7rem; font-weight: 800; color: #fff;
+        }
+        .u-name  { font-weight: 600; color: #1F1F1F; font-size: .84rem; }
+        .u-email { font-size: .72rem; color: #7c7f74; margin-top: 1px; }
+
+        /* role badges */
+        .role-badge {
+            display: inline-flex; align-items: center;
+            padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700;
+            white-space: nowrap;
+        }
+        .rb-user    { background: #F4F2EF; color: #494949; }
+        .rb-admin   { background: linear-gradient(135deg,rgba(102,126,234,.18),rgba(118,75,162,.14)); color: #5b21b6; }
+        .rb-nutri   { background: linear-gradient(135deg,rgba(5,150,105,.12),rgba(4,120,87,.08)); color: #047857; }
+        .rb-doctor  { background: linear-gradient(135deg,rgba(29,78,216,.12),rgba(30,64,175,.08)); color: #1d4ed8; }
+        .rb-mod     { background: linear-gradient(135deg,rgba(180,83,9,.1),rgba(146,64,14,.08)); color: #b45309; }
+
+        /* status badges */
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700;
+        }
+        .sb-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .sb-activ   { background: rgba(5,150,105,.1);  color: #047857; }
+        .sb-inactiv { background: rgba(225,29,72,.09); color: #be123c; }
+        .sb-activ   .sb-dot { background: #10b981; }
+        .sb-inactiv .sb-dot { background: #e11d48; }
+
+        /* action buttons */
+        .act-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 5px 12px; border-radius: 8px; font-size: .75rem; font-weight: 600;
+            border: 1.5px solid; cursor: pointer; transition: all .15s;
+            font-family: 'Inter', sans-serif; white-space: nowrap;
+        }
+        .act-btn-deactivate {
+            border-color: rgba(225,29,72,.25); color: #be123c; background: rgba(225,29,72,.06);
+        }
+        .act-btn-deactivate:hover { background: rgba(225,29,72,.12); border-color: rgba(225,29,72,.4); }
+        .act-btn-activate {
+            border-color: rgba(5,150,105,.25); color: #047857; background: rgba(5,150,105,.07);
+        }
+        .act-btn-activate:hover { background: rgba(5,150,105,.13); border-color: rgba(5,150,105,.4); }
+        .act-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        /* skeleton */
+        .skeleton-row td > span {
+            display: block; height: 11px; border-radius: 6px;
+            background: linear-gradient(90deg,#F4F2EF 25%,#E7E8DC 50%,#F4F2EF 75%);
+            background-size: 200% 100%; animation: shimmer 1.4s infinite;
+        }
+        @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+        /* empty state */
+        .empty-state {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 60px 20px; gap: 12px;
+        }
+        .empty-icon {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: linear-gradient(135deg, #ede9fe, #c4b5fd);
+            display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+        }
+        .empty-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1rem; font-weight: 700; color: #1F1F1F; }
+        .empty-sub   { font-size: .84rem; color: #7c7f74; text-align: center; }
+
+        /* toast */
+        #toast {
+            position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999;
+            padding: .75rem 1.25rem; border-radius: .75rem; font-size: .875rem; font-weight: 600;
+            background: #1F1F1F; color: #fff; opacity: 0; pointer-events: none;
+            transform: translateY(.5rem); transition: all .25s; box-shadow: 0 10px 30px rgba(0,0,0,.2);
+            display: flex; align-items: center; gap: 8px; min-width: 220px;
+        }
+        #toast.show    { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        #toast.success { background: linear-gradient(135deg,#059669,#047857); }
+        #toast.error   { background: linear-gradient(135deg,#e11d48,#be123c); }
+    </style>
 </head>
 <body class="font-inter bg-app text-ink min-h-screen">
 
-<!-- TOPNAV (shared) -->
 <div id="vNav"></div>
 
-<main class="max-w-7xl mx-auto px-4 md:px-8 py-7">
+<main class="max-w-7xl mx-auto px-4 md:px-6 py-7">
 
-    <!-- Header -->
-    <div class="mb-6">
-        <h1 class="text-2xl font-bricolage text-ink tracking-tight">Membri înregistrați</h1>
-        <p class="text-sm text-mid-gray mt-1">Toți utilizatorii care și-au creat cont pe VitalisAI</p>
-    </div>
-
-    <!-- Stats -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-        <div class="ui-card p-4">
-            <div class="text-xs text-mid-gray mb-1">Total utilizatori</div>
-            <div id="sTotal" class="font-bricolage text-2xl text-primary-ink">—</div>
-        </div>
-        <div class="ui-card p-4">
-            <div class="text-xs text-mid-gray mb-1">Conturi active</div>
-            <div id="sActivi" class="font-bricolage text-2xl text-info">—</div>
-        </div>
-        <div class="ui-card p-4">
-            <div class="text-xs text-mid-gray mb-1">Înregistrați azi</div>
-            <div id="sAzi" class="font-bricolage text-2xl text-warning">—</div>
-        </div>
-        <div class="ui-card p-4">
-            <div class="text-xs text-mid-gray mb-1">Ultima săptămână</div>
-            <div id="sSaptamana" class="font-bricolage text-2xl text-danger">—</div>
+    <!-- ── HERO ───────────────────────────────────────────── -->
+    <div class="admin-hero" style="margin-bottom:22px">
+        <div style="display:flex;align-items:center;gap:18px;position:relative;z-index:1;flex-wrap:wrap">
+            <div class="hero-icon-box">🛡️</div>
+            <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+                    <div class="hero-title">Panou de administrare</div>
+                    <span class="hero-badge">ADMIN</span>
+                </div>
+                <div class="hero-sub">Gestionează utilizatorii, rolurile și activitatea din platformă</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <div style="text-align:right">
+                    <div style="font-size:.7rem;color:rgba(255,255,255,.6);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Ultima sincronizare</div>
+                    <div style="font-size:.84rem;color:#fff;font-weight:600" id="lastSync">—</div>
+                </div>
+                <button onclick="fetchStats();fetchUsers();" style="background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.3);color:#fff;padding:8px 16px;border-radius:10px;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif" onmouseover="this.style.background='rgba(255,255,255,.3)'" onmouseout="this.style.background='rgba(255,255,255,.2)'">
+                    ↺ Reîncarcă
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- Toolbar -->
-    <div class="flex flex-wrap items-center gap-3 mb-4">
-        <div class="flex items-center gap-2 bg-white border border-line rounded-md px-3 h-10 flex-1 min-w-48">
-            <svg class="w-4 h-4 text-mid-gray shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="searchInput" placeholder="Caută după nume sau email…" class="flex-1 text-sm outline-none bg-transparent text-ink placeholder:text-mid-gray">
+    <!-- ── STAT CARDS ─────────────────────────────────────── -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-icon si-violet">👥</div>
+            <div>
+                <div class="stat-label">Total utilizatori</div>
+                <div class="stat-val sv-violet" id="sTotal">—</div>
+            </div>
         </div>
-        <div class="w-44">
-            <select id="filterRole" data-ui class="ui-input">
-                <option value="">Toate rolurile</option>
-                <option value="USER">User</option>
-                <option value="NUTRITIONIST">Nutriționist</option>
-                <option value="DOCTOR">Doctor</option>
-                <option value="MODERATOR">Moderator</option>
-                <option value="ADMIN">Admin</option>
-            </select>
+        <div class="stat-card">
+            <div class="stat-icon si-green">✅</div>
+            <div>
+                <div class="stat-label">Conturi active</div>
+                <div class="stat-val sv-green" id="sActivi">—</div>
+            </div>
         </div>
-        <div class="w-40">
-            <select id="filterStatus" data-ui class="ui-input">
-                <option value="">Orice status</option>
-                <option value="activ">Activi</option>
-                <option value="inactiv">Inactivi</option>
-            </select>
+        <div class="stat-card">
+            <div class="stat-icon si-amber">⭐</div>
+            <div>
+                <div class="stat-label">Înregistrați azi</div>
+                <div class="stat-val sv-amber" id="sAzi">—</div>
+            </div>
         </div>
-        <span id="resultsCount" class="text-xs text-mid-gray ml-auto"></span>
+        <div class="stat-card">
+            <div class="stat-icon si-blue">📈</div>
+            <div>
+                <div class="stat-label">Ultima săptămână</div>
+                <div class="stat-val sv-blue" id="sSaptamana">—</div>
+            </div>
+        </div>
     </div>
 
-    <!-- Table -->
-    <div class="ui-card overflow-hidden">
-        <div class="overflow-x-auto">
-            <table id="usersTable" class="w-full text-sm">
+    <!-- ── TOOLBAR ─────────────────────────────────────────── -->
+    <div class="toolbar">
+        <div class="search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Caută după nume sau email…">
+        </div>
+        <select id="filterRole" class="tb-select">
+            <option value="">Toate rolurile</option>
+            <option value="USER">User</option>
+            <option value="NUTRITIONIST">Nutriționist</option>
+            <option value="DOCTOR">Doctor</option>
+            <option value="MODERATOR">Moderator</option>
+            <option value="ADMIN">Admin</option>
+        </select>
+        <select id="filterStatus" class="tb-select">
+            <option value="">Orice status</option>
+            <option value="activ">Activi</option>
+            <option value="inactiv">Inactivi</option>
+        </select>
+        <span class="results-count" id="resultsCount"></span>
+    </div>
+
+    <!-- ── TABLE ──────────────────────────────────────────── -->
+    <div class="table-card">
+        <div style="overflow-x:auto">
+            <table id="usersTable">
                 <thead>
-                    <tr class="border-b border-line text-xs text-mid-gray">
-                        <th class="text-left px-4 py-3 font-medium" data-col="full_name">Utilizator <span class="sort-arrow">↕</span></th>
-                        <th class="text-left px-4 py-3 font-medium" data-col="role">Rol <span class="sort-arrow">↕</span></th>
-                        <th class="text-left px-4 py-3 font-medium" data-col="created_at">Înregistrat <span class="sort-arrow">↕</span></th>
-                        <th class="text-left px-4 py-3 font-medium" data-col="last_login_at">Ultima autentificare <span class="sort-arrow">↕</span></th>
-                        <th class="text-left px-4 py-3 font-medium hidden md:table-cell" data-col="bmi">IMC <span class="sort-arrow">↕</span></th>
-                        <th class="text-left px-4 py-3 font-medium hidden lg:table-cell" data-col="age">Vârstă <span class="sort-arrow">↕</span></th>
-                        <th class="text-left px-4 py-3 font-medium hidden lg:table-cell" data-col="goal">Obiectiv <span class="sort-arrow">↕</span></th>
-                        <th class="text-left px-4 py-3 font-medium" data-col="is_active">Status <span class="sort-arrow">↕</span></th>
-                        <th class="text-left px-4 py-3 font-medium">Acțiuni</th>
+                    <tr>
+                        <th data-col="full_name">Utilizator <span class="sort-arrow">↕</span></th>
+                        <th data-col="role">Rol <span class="sort-arrow">↕</span></th>
+                        <th data-col="created_at">Înregistrat <span class="sort-arrow">↕</span></th>
+                        <th data-col="last_login_at">Ultima autentif. <span class="sort-arrow">↕</span></th>
+                        <th data-col="bmi" class="hidden md:table-cell">IMC <span class="sort-arrow">↕</span></th>
+                        <th data-col="age" class="hidden lg:table-cell">Vârstă <span class="sort-arrow">↕</span></th>
+                        <th data-col="goal" class="hidden lg:table-cell">Obiectiv <span class="sort-arrow">↕</span></th>
+                        <th data-col="is_active">Status <span class="sort-arrow">↕</span></th>
+                        <th>Acțiuni</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody">
-                    <tr class="skeleton-row border-b border-line"><td class="px-4 py-3"><span style="width:60%"></span></td><td class="px-4 py-3"><span style="width:50%"></span></td><td class="px-4 py-3"><span style="width:70%"></span></td><td class="px-4 py-3"><span style="width:55%"></span></td><td class="px-4 py-3 hidden md:table-cell"><span style="width:30%"></span></td><td class="px-4 py-3 hidden lg:table-cell"><span style="width:25%"></span></td><td class="px-4 py-3 hidden lg:table-cell"><span style="width:60%"></span></td><td class="px-4 py-3"><span style="width:40%"></span></td><td class="px-4 py-3"><span style="width:50%"></span></td></tr>
-                    <tr class="skeleton-row border-b border-line"><td class="px-4 py-3"><span style="width:55%"></span></td><td class="px-4 py-3"><span style="width:40%"></span></td><td class="px-4 py-3"><span style="width:65%"></span></td><td class="px-4 py-3"><span style="width:60%"></span></td><td class="px-4 py-3 hidden md:table-cell"><span style="width:35%"></span></td><td class="px-4 py-3 hidden lg:table-cell"><span style="width:28%"></span></td><td class="px-4 py-3 hidden lg:table-cell"><span style="width:55%"></span></td><td class="px-4 py-3"><span style="width:40%"></span></td><td class="px-4 py-3"><span style="width:50%"></span></td></tr>
-                    <tr class="skeleton-row"><td class="px-4 py-3"><span style="width:70%"></span></td><td class="px-4 py-3"><span style="width:45%"></span></td><td class="px-4 py-3"><span style="width:60%"></span></td><td class="px-4 py-3"><span style="width:50%"></span></td><td class="px-4 py-3 hidden md:table-cell"><span style="width:30%"></span></td><td class="px-4 py-3 hidden lg:table-cell"><span style="width:22%"></span></td><td class="px-4 py-3 hidden lg:table-cell"><span style="width:65%"></span></td><td class="px-4 py-3"><span style="width:40%"></span></td><td class="px-4 py-3"><span style="width:50%"></span></td></tr>
+                    <!-- skeleton rows -->
+                    <tr class="skeleton-row"><td class="px-4 py-3"><span style="width:65%"></span></td><td><span style="width:45%"></span></td><td><span style="width:55%"></span></td><td><span style="width:50%"></span></td><td class="hidden md:table-cell"><span style="width:30%"></span></td><td class="hidden lg:table-cell"><span style="width:28%"></span></td><td class="hidden lg:table-cell"><span style="width:60%"></span></td><td><span style="width:40%"></span></td><td><span style="width:55%"></span></td></tr>
+                    <tr class="skeleton-row"><td class="px-4 py-3"><span style="width:55%"></span></td><td><span style="width:38%"></span></td><td><span style="width:62%"></span></td><td><span style="width:48%"></span></td><td class="hidden md:table-cell"><span style="width:32%"></span></td><td class="hidden lg:table-cell"><span style="width:22%"></span></td><td class="hidden lg:table-cell"><span style="width:52%"></span></td><td><span style="width:42%"></span></td><td><span style="width:58%"></span></td></tr>
+                    <tr class="skeleton-row"><td class="px-4 py-3"><span style="width:72%"></span></td><td><span style="width:50%"></span></td><td><span style="width:58%"></span></td><td><span style="width:44%"></span></td><td class="hidden md:table-cell"><span style="width:28%"></span></td><td class="hidden lg:table-cell"><span style="width:25%"></span></td><td class="hidden lg:table-cell"><span style="width:65%"></span></td><td><span style="width:38%"></span></td><td><span style="width:50%"></span></td></tr>
+                    <tr class="skeleton-row"><td class="px-4 py-3"><span style="width:60%"></span></td><td><span style="width:42%"></span></td><td><span style="width:66%"></span></td><td><span style="width:52%"></span></td><td class="hidden md:table-cell"><span style="width:34%"></span></td><td class="hidden lg:table-cell"><span style="width:26%"></span></td><td class="hidden lg:table-cell"><span style="width:58%"></span></td><td><span style="width:44%"></span></td><td><span style="width:54%"></span></td></tr>
                 </tbody>
             </table>
         </div>
@@ -112,7 +318,6 @@
 <script>
 const TOKEN = localStorage.getItem('vitalis_token');
 if (!TOKEN) window.location.replace('/autentificare');
-
 try {
     const payload = JSON.parse(atob(TOKEN.split('.')[1]));
     if (payload.role !== 'ADMIN') window.location.replace('/403');
@@ -123,6 +328,13 @@ renderTopnav('admin');
 let totiUtilizatorii = [];
 let sortCol = 'created_at', sortDir = 'desc';
 
+/* ── sync timestamp ──────────────────────────────────────── */
+function setSyncTime() {
+    document.getElementById('lastSync').textContent =
+        new Date().toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+/* ── fetch stats ─────────────────────────────────────────── */
 async function fetchStats() {
     try {
         const r = await fetch('/api/admin/stats', { headers: { Authorization: 'Bearer ' + TOKEN } });
@@ -132,107 +344,157 @@ async function fetchStats() {
         document.getElementById('sActivi').textContent    = s.activi;
         document.getElementById('sAzi').textContent       = s.noi_azi;
         document.getElementById('sSaptamana').textContent = s.noi_saptamana;
-    } catch { /**/ }
+    } catch { /* ignore */ }
 }
 
+/* ── fetch users ─────────────────────────────────────────── */
 async function fetchUsers() {
     try {
         const r = await fetch('/api/admin/users', { headers: { Authorization: 'Bearer ' + TOKEN } });
         if (r.status === 403) { window.location.replace('/panou'); return; }
         const { utilizatori } = await r.json();
         totiUtilizatorii = utilizatori;
+        setSyncTime();
         renderTable();
     } catch { window.showToast('Eroare la încărcarea utilizatorilor.', 'error'); }
 }
 
+/* ── render table ────────────────────────────────────────── */
 function renderTable() {
     const search     = document.getElementById('searchInput').value.trim().toLowerCase();
     const roleFilter = document.getElementById('filterRole').value;
     const statFilter = document.getElementById('filterStatus').value;
 
     let lista = totiUtilizatorii.filter(u => {
-        const matchSearch = !search || u.full_name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search);
-        const matchRole   = !roleFilter || u.role === roleFilter;
-        const matchStatus = !statFilter || (statFilter==='activ'&&u.is_active) || (statFilter==='inactiv'&&!u.is_active);
-        return matchSearch && matchRole && matchStatus;
+        const mS = !search || u.full_name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search);
+        const mR = !roleFilter || u.role === roleFilter;
+        const mA = !statFilter || (statFilter === 'activ' && u.is_active) || (statFilter === 'inactiv' && !u.is_active);
+        return mS && mR && mA;
     });
 
-    lista.sort((a,b) => {
-        let va=a[sortCol], vb=b[sortCol];
-        if (va==null) va=''; if (vb==null) vb='';
-        if (typeof va==='boolean') va=va?1:0;
-        if (typeof vb==='boolean') vb=vb?1:0;
-        const cmp = String(va).localeCompare(String(vb),'ro',{numeric:true});
-        return sortDir==='asc'?cmp:-cmp;
+    lista.sort((a, b) => {
+        let va = a[sortCol], vb = b[sortCol];
+        if (va == null) va = ''; if (vb == null) vb = '';
+        if (typeof va === 'boolean') va = va ? 1 : 0;
+        if (typeof vb === 'boolean') vb = vb ? 1 : 0;
+        const cmp = String(va).localeCompare(String(vb), 'ro', { numeric: true });
+        return sortDir === 'asc' ? cmp : -cmp;
     });
 
-    document.getElementById('resultsCount').textContent = lista.length + ' din ' + totiUtilizatorii.length + ' utilizatori';
+    document.getElementById('resultsCount').textContent =
+        lista.length + ' din ' + totiUtilizatorii.length + ' utilizatori';
+
     const tbody = document.getElementById('tableBody');
 
     if (lista.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-12 text-center text-mid-gray text-sm">Niciun utilizator găsit pentru filtrele selectate.</td></tr>`;
+        tbody.innerHTML = `
+            <tr><td colspan="9">
+                <div class="empty-state">
+                    <div class="empty-icon">🔍</div>
+                    <div class="empty-title">Niciun utilizator găsit</div>
+                    <div class="empty-sub">Schimbă filtrele sau termenul de căutare pentru a vedea rezultate.</div>
+                </div>
+            </td></tr>`;
         return;
     }
 
-    const roleBadgeClass = { USER:'bg-muddywhite text-dark-gray', ADMIN:'bg-primary-soft text-primary-ink', NUTRITIONIST:'bg-info-soft text-info', DOCTOR:'bg-info-soft text-info', MODERATOR:'bg-warning-soft text-warning' };
-    const goalMap = { slabire:'Slăbire', mentinere:'Menținere', masa_musculara:'Masă musc.', sanatate_generala:'Sănătate' };
+    const ROLE_CLS = {
+        USER: 'rb-user', ADMIN: 'rb-admin',
+        NUTRITIONIST: 'rb-nutri', DOCTOR: 'rb-doctor', MODERATOR: 'rb-mod'
+    };
+    const ROLE_LABEL = {
+        USER: 'User', ADMIN: 'Admin', NUTRITIONIST: 'Nutriționist',
+        DOCTOR: 'Doctor', MODERATOR: 'Moderator'
+    };
+    const GOAL_MAP = {
+        slabire: 'Slăbire', mentinere: 'Menținere',
+        masa_musculara: 'Masă musc.', sanatate_generala: 'Sănătate'
+    };
 
     tbody.innerHTML = lista.map(u => {
-        const initiale  = u.full_name.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2);
+        const initiale  = u.full_name.split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2);
         const dataCont  = new Date(u.created_at).toLocaleDateString('ro-RO');
-        const ultimLogin = u.last_login_at ? new Date(u.last_login_at).toLocaleDateString('ro-RO') : '—';
-        const roleCls   = roleBadgeClass[u.role] || 'bg-muddywhite text-dark-gray';
-        const roleBadge = `<span class="text-xs px-2 py-0.5 rounded-md font-medium ${roleCls}">${escHtml(u.role)}</span>`;
-        const statusBadge = u.is_active
-            ? `<span class="text-xs px-2 py-0.5 rounded-md bg-success-soft text-success font-medium">Activ</span>`
-            : `<span class="text-xs px-2 py-0.5 rounded-md bg-danger-soft text-danger font-medium">Inactiv</span>`;
-        const btnToggle = u.role !== 'ADMIN'
-            ? `<button onclick="toggleUser(${u.id},this)" class="ui-btn-secondary ui-btn-sm">${u.is_active?'Dezactivează':'Activează'}</button>`
-            : `<span class="text-xs text-line-strong">—</span>`;
+        const ultimLogin = u.last_login_at
+            ? new Date(u.last_login_at).toLocaleDateString('ro-RO') : '—';
+        const roleCls   = ROLE_CLS[u.role] || 'rb-user';
+        const roleLabel = ROLE_LABEL[u.role] || u.role;
 
-        return `<tr class="border-b border-line hover:bg-muddywhite transition-colors" data-id="${u.id}">
-            <td class="px-4 py-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-full bg-primary-soft text-primary-ink text-xs font-semibold flex items-center justify-center shrink-0">${escHtml(initiale)}</div>
-                    <div><div class="font-medium text-ink">${escHtml(u.full_name)}</div><div class="text-xs text-mid-gray">${escHtml(u.email)}</div></div>
+        const roleBadge = `<span class="role-badge ${roleCls}">${escHtml(roleLabel)}</span>`;
+        const statusBadge = u.is_active
+            ? `<span class="status-badge sb-activ"><span class="sb-dot"></span>Activ</span>`
+            : `<span class="status-badge sb-inactiv"><span class="sb-dot"></span>Inactiv</span>`;
+
+        let btnToggle;
+        if (u.role === 'ADMIN') {
+            btnToggle = `<span style="font-size:.72rem;color:#aaa">—</span>`;
+        } else if (u.is_active) {
+            btnToggle = `<button onclick="toggleUser(${u.id},this)" class="act-btn act-btn-deactivate">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Dezactivează
+            </button>`;
+        } else {
+            btnToggle = `<button onclick="toggleUser(${u.id},this)" class="act-btn act-btn-activate">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Activează
+            </button>`;
+        }
+
+        return `<tr data-id="${u.id}">
+            <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                    <div class="u-avatar">${escHtml(initiale)}</div>
+                    <div>
+                        <div class="u-name">${escHtml(u.full_name)}</div>
+                        <div class="u-email">${escHtml(u.email)}</div>
+                    </div>
                 </div>
             </td>
-            <td class="px-4 py-3">${roleBadge}</td>
-            <td class="px-4 py-3 text-dark-gray">${dataCont}</td>
-            <td class="px-4 py-3 text-dark-gray">${ultimLogin}</td>
-            <td class="px-4 py-3 text-dark-gray hidden md:table-cell">${u.bmi??'—'}</td>
-            <td class="px-4 py-3 text-dark-gray hidden lg:table-cell">${u.age?u.age+' ani':'—'}</td>
-            <td class="px-4 py-3 text-dark-gray hidden lg:table-cell">${goalMap[u.goal]||'—'}</td>
-            <td class="px-4 py-3">${statusBadge}</td>
-            <td class="px-4 py-3">${btnToggle}</td>
+            <td>${roleBadge}</td>
+            <td style="color:#7c7f74;font-size:.82rem">${dataCont}</td>
+            <td style="color:#7c7f74;font-size:.82rem">${ultimLogin}</td>
+            <td class="hidden md:table-cell" style="color:#7c7f74;font-size:.82rem">${u.bmi ?? '—'}</td>
+            <td class="hidden lg:table-cell" style="color:#7c7f74;font-size:.82rem">${u.age ? u.age + ' ani' : '—'}</td>
+            <td class="hidden lg:table-cell" style="color:#7c7f74;font-size:.82rem">${GOAL_MAP[u.goal] || '—'}</td>
+            <td>${statusBadge}</td>
+            <td>${btnToggle}</td>
         </tr>`;
     }).join('');
 
+    /* update sort arrows */
     document.querySelectorAll('thead th[data-col]').forEach(th => {
+        const arrow = th.querySelector('.sort-arrow');
         th.classList.toggle('sorted', th.dataset.col === sortCol);
-        th.querySelector('.sort-arrow').textContent = th.dataset.col===sortCol?(sortDir==='asc'?'↑':'↓'):'↕';
+        if (arrow) arrow.textContent = th.dataset.col === sortCol
+            ? (sortDir === 'asc' ? '↑' : '↓') : '↕';
     });
 }
 
+/* ── toggle user ─────────────────────────────────────────── */
 async function toggleUser(id, btn) {
     btn.disabled = true;
     try {
-        const r = await fetch(`/api/admin/users/${id}/toggle-active`, { method:'PUT', headers:{Authorization:'Bearer '+TOKEN} });
+        const r = await fetch(`/api/admin/users/${id}/toggle-active`, {
+            method: 'PUT', headers: { Authorization: 'Bearer ' + TOKEN }
+        });
         const data = await r.json();
-        if (!r.ok) { window.showToast(data.eroare||'Eroare.','error'); btn.disabled=false; return; }
-        const idx = totiUtilizatorii.findIndex(u=>u.id===id);
-        if (idx!==-1) totiUtilizatorii[idx].is_active = data.utilizator.is_active;
+        if (!r.ok) { window.showToast(data.eroare || 'Eroare.', 'error'); btn.disabled = false; return; }
+        const idx = totiUtilizatorii.findIndex(u => u.id === id);
+        if (idx !== -1) totiUtilizatorii[idx].is_active = data.utilizator.is_active;
         renderTable();
-        window.showToast(data.utilizator.is_active?`Contul „${data.utilizator.full_name}" a fost activat.`:`Contul „${data.utilizator.full_name}" a fost dezactivat.`,'success');
+        const msg = data.utilizator.is_active
+            ? `✓ Contul „${data.utilizator.full_name}" a fost activat.`
+            : `✓ Contul „${data.utilizator.full_name}" a fost dezactivat.`;
+        window.showToast(msg, 'success');
         fetchStats();
-    } catch { window.showToast('Eroare de rețea.','error'); btn.disabled=false; }
+    } catch { window.showToast('Eroare de rețea.', 'error'); btn.disabled = false; }
 }
 
+/* ── sort headers ────────────────────────────────────────── */
 document.querySelectorAll('thead th[data-col]').forEach(th => {
     th.addEventListener('click', () => {
         const col = th.dataset.col;
-        if (sortCol===col) sortDir=sortDir==='asc'?'desc':'asc';
-        else { sortCol=col; sortDir='asc'; }
+        sortDir = (sortCol === col && sortDir === 'asc') ? 'desc' : 'asc';
+        sortCol = col;
         renderTable();
     });
 });
@@ -242,7 +504,9 @@ document.getElementById('filterRole').addEventListener('change', renderTable);
 document.getElementById('filterStatus').addEventListener('change', renderTable);
 
 function escHtml(str) {
-    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 fetchStats();

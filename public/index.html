@@ -6,315 +6,701 @@
     <title>VitalisAI · Nutriție Inteligentă</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/tailwind.css"/>
     <style>
-    /* embla carousel (same engine shadcn/ui uses) */
-    .embla { position: relative; }
-    .embla__viewport { overflow: hidden; }
-    .embla__container { display: flex; margin-left: -1rem; }
-    .embla__slide { flex: 0 0 100%; min-width: 0; padding-left: 1rem; }
-    @media (min-width: 640px)  { .embla__slide { flex-basis: 50%; } }
-    @media (min-width: 1024px) { .embla__slide { flex-basis: 33.3333%; } }
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background: #F8F9F3; color: #1F1F1F; overflow-x: hidden; }
 
-    /* steps connector line */
-    .steps-connector { position: absolute; top: 32px; left: 16.66%; right: 16.66%; height: 1px; background: linear-gradient(90deg, transparent, #d6d8c7, transparent); pointer-events: none; }
-    @media (max-width: 768px) { .steps-connector { display: none; } }
+        /* ── NAVBAR ───────────────────────────────────────── */
+        .navbar {
+            position: fixed; top: 16px; left: 0; right: 0; z-index: 100;
+            display: flex; justify-content: center; padding: 0 20px;
+        }
+        .navbar-inner {
+            background: rgba(255,255,255,.88); backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(231,232,220,.8); border-radius: 20px;
+            padding: 10px 20px; display: flex; align-items: center; gap: 28px;
+            max-width: 900px; width: 100%;
+            box-shadow: 0 4px 24px rgba(102,126,234,.1);
+            transition: box-shadow .3s;
+        }
+        .navbar-inner.scrolled { box-shadow: 0 8px 32px rgba(102,126,234,.18); }
+        .nav-brand {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.25rem; font-weight: 800; color: #1F1F1F;
+            text-decoration: none; letter-spacing: -.02em; flex-shrink: 0;
+        }
+        .nav-brand span { color: #5b21b6; }
+        .nav-links { display: flex; gap: 24px; flex: 1; justify-content: center; }
+        .nav-links a {
+            font-size: .85rem; font-weight: 500; color: #7c7f74;
+            text-decoration: none; transition: color .15s; white-space: nowrap;
+        }
+        .nav-links a:hover, .nav-links a.active { color: #5b21b6; }
+        .nav-cta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .btn-ghost-nav {
+            padding: 7px 16px; border-radius: 9px; font-size: .84rem; font-weight: 600;
+            color: #494949; text-decoration: none; border: 1.5px solid #E7E8DC;
+            background: transparent; transition: all .15s;
+        }
+        .btn-ghost-nav:hover { border-color: #c4b5fd; color: #5b21b6; }
+        .btn-primary-nav {
+            padding: 8px 18px; border-radius: 9px; font-size: .84rem; font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff; text-decoration: none; transition: all .2s;
+            box-shadow: 0 3px 12px rgba(118,75,162,.35);
+        }
+        .btn-primary-nav:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 5px 16px rgba(118,75,162,.4); }
 
-    /* navbar active pill */
-    .nav-pills a.active { color: #55620f; font-weight: 600; }
+        /* ── HERO ─────────────────────────────────────────── */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden; padding: 100px 24px 60px;
+        }
+        .hero-bg {
+            position: absolute; inset: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 900px 700px at 50% -10%, rgba(102,126,234,.22) 0%, transparent 60%),
+                radial-gradient(ellipse 500px 500px at 85% 80%, rgba(178,199,68,.18) 0%, transparent 55%),
+                radial-gradient(ellipse 400px 400px at 10% 90%, rgba(118,75,162,.12) 0%, transparent 50%);
+        }
+        /* floating orbs */
+        .orb {
+            position: absolute; border-radius: 50%; pointer-events: none;
+            animation: float 8s ease-in-out infinite;
+        }
+        .orb-1 {
+            width: 320px; height: 320px; top: 15%; right: -80px;
+            background: linear-gradient(135deg, rgba(102,126,234,.15), rgba(118,75,162,.1));
+            animation-delay: 0s;
+        }
+        .orb-2 {
+            width: 200px; height: 200px; bottom: 20%; left: -60px;
+            background: linear-gradient(135deg, rgba(178,199,68,.18), rgba(102,126,234,.1));
+            animation-delay: -3s;
+        }
+        .orb-3 {
+            width: 140px; height: 140px; top: 60%; right: 15%;
+            background: linear-gradient(135deg, rgba(118,75,162,.12), rgba(178,199,68,.1));
+            animation-delay: -5s;
+        }
+        @keyframes float {
+            0%,100% { transform: translateY(0) rotate(0deg); }
+            33%      { transform: translateY(-20px) rotate(3deg); }
+            66%      { transform: translateY(10px) rotate(-2deg); }
+        }
+
+        .hero-content { position: relative; z-index: 1; max-width: 760px; text-align: center; }
+        .hero-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: linear-gradient(135deg, rgba(102,126,234,.12), rgba(118,75,162,.09));
+            border: 1.5px solid rgba(118,75,162,.25); border-radius: 20px;
+            padding: 6px 16px; font-size: .78rem; font-weight: 700; color: #5b21b6;
+            letter-spacing: .04em; margin-bottom: 24px;
+        }
+        .hero-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: #667eea; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+
+        .hero-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            font-weight: 800; line-height: 1.1; letter-spacing: -.03em;
+            color: #1F1F1F; margin-bottom: 20px;
+        }
+        .hero-title .grad {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #B2C744 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-sub {
+            font-size: 1.1rem; color: #7c7f74; line-height: 1.7;
+            margin-bottom: 36px; max-width: 560px; margin-left: auto; margin-right: auto;
+        }
+        .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 52px; }
+        .btn-hero-primary {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 28px; border-radius: 12px; font-size: .95rem; font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff; text-decoration: none; transition: all .2s;
+            box-shadow: 0 6px 20px rgba(118,75,162,.4);
+        }
+        .btn-hero-primary:hover { opacity: .9; transform: translateY(-2px); box-shadow: 0 10px 28px rgba(118,75,162,.45); }
+        .btn-hero-secondary {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 14px 28px; border-radius: 12px; font-size: .95rem; font-weight: 600;
+            background: #fff; border: 1.5px solid #E7E8DC; color: #494949; text-decoration: none;
+            transition: all .2s;
+        }
+        .btn-hero-secondary:hover { border-color: #c4b5fd; color: #5b21b6; transform: translateY(-1px); }
+
+        /* trust stats */
+        .trust-strip {
+            display: flex; align-items: center; justify-content: center;
+            gap: 0; flex-wrap: wrap;
+            background: #fff; border: 1.5px solid #E7E8DC; border-radius: 16px;
+            padding: 4px; max-width: 480px; margin: 0 auto;
+        }
+        .trust-item {
+            flex: 1; min-width: 120px; text-align: center; padding: 16px 12px;
+        }
+        .trust-divider { width: 1px; height: 40px; background: #E7E8DC; }
+        .trust-num { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+        .trust-label { font-size: .72rem; color: #7c7f74; font-weight: 600; margin-top: 2px; }
+
+        /* ── FEATURES SECTION ─────────────────────────────── */
+        .section { padding: 100px 24px; }
+        .section-alt { background: #fff; border-top: 1.5px solid #E7E8DC; border-bottom: 1.5px solid #E7E8DC; }
+        .section-label {
+            font-size: .72rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: .1em; color: #5b21b6; margin-bottom: 10px;
+        }
+        .section-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+            font-weight: 800; color: #1F1F1F; line-height: 1.2; letter-spacing: -.025em;
+        }
+        .section-sub { font-size: 1rem; color: #7c7f74; line-height: 1.65; margin-top: 10px; }
+
+        /* feature cards grid */
+        .features-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px;
+        }
+        @media (max-width: 900px) { .features-grid { grid-template-columns: repeat(2,1fr); } }
+        @media (max-width: 580px) { .features-grid { grid-template-columns: 1fr; } }
+
+        .feat-card {
+            background: #FAFBF3; border: 1.5px solid #E7E8DC; border-radius: 18px;
+            padding: 24px; display: flex; flex-direction: column; gap: 14px;
+            transition: all .25s; cursor: default;
+        }
+        .feat-card:hover {
+            border-color: rgba(118,75,162,.3);
+            box-shadow: 0 8px 30px rgba(118,75,162,.12);
+            transform: translateY(-3px);
+            background: #fff;
+        }
+        .feat-icon {
+            width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+        }
+        .feat-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.05rem; font-weight: 700; color: #1F1F1F; }
+        .feat-desc  { font-size: .84rem; color: #7c7f74; line-height: 1.6; flex: 1; }
+        .feat-link  {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: .8rem; font-weight: 700; color: #5b21b6; text-decoration: none;
+            transition: gap .15s;
+        }
+        .feat-link:hover { gap: 10px; }
+        .feat-link svg { transition: transform .15s; }
+        .feat-card:hover .feat-link svg { transform: translateX(3px); }
+
+        /* big feature highlight */
+        .feat-highlight {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+            margin-top: 64px;
+        }
+        @media (max-width: 768px) { .feat-highlight { grid-template-columns: 1fr; gap: 32px; } }
+        .fh-visual {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 45%, #B2C744 100%);
+            border-radius: 20px; padding: 32px; position: relative; overflow: hidden; min-height: 260px;
+            display: flex; align-items: flex-end;
+        }
+        .fh-visual::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.1) 0%, transparent 50%);
+        }
+        .fh-visual-content { position: relative; z-index: 1; width: 100%; }
+        .fh-mockup-row {
+            background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.2);
+            border-radius: 10px; padding: 10px 14px; margin-bottom: 8px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .fh-mockup-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.6); flex-shrink:0; }
+        .fh-mockup-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.4); flex: 1; }
+        .fh-mockup-val { font-size: .78rem; font-weight: 700; color: #fff; flex-shrink:0; }
+
+        /* ── HOW IT WORKS ─────────────────────────────────── */
+        .steps-grid {
+            display: grid; grid-template-columns: repeat(3,1fr); gap: 32px;
+            margin-top: 56px; position: relative;
+        }
+        @media (max-width: 700px) { .steps-grid { grid-template-columns: 1fr; } }
+        .steps-line {
+            position: absolute; top: 36px; left: calc(16.66% + 18px); right: calc(16.66% + 18px);
+            height: 1.5px;
+            background: linear-gradient(90deg, transparent, rgba(118,75,162,.25), rgba(178,199,68,.4), rgba(118,75,162,.25), transparent);
+        }
+        @media (max-width: 700px) { .steps-line { display: none; } }
+
+        .step-card { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 12px; }
+        .step-num-wrap {
+            width: 72px; height: 72px; border-radius: 50%; position: relative; z-index: 1; margin-bottom: 20px;
+            background: #fff; border: 2px solid #E7E8DC;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 16px rgba(118,75,162,.15);
+        }
+        .step-num-inner {
+            width: 52px; height: 52px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.2rem; font-weight: 800; color: #fff;
+        }
+        .step-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.05rem; font-weight: 700; color: #1F1F1F; margin-bottom: 8px; }
+        .step-desc  { font-size: .84rem; color: #7c7f74; line-height: 1.65; max-width: 240px; }
+
+        /* ── TESTIMONIALS ─────────────────────────────────── */
+        .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 48px; }
+        @media (max-width: 900px) { .testi-grid { grid-template-columns: repeat(2,1fr); } }
+        @media (max-width: 580px) { .testi-grid { grid-template-columns: 1fr; } }
+
+        .testi-card {
+            background: #fff; border: 1.5px solid #E7E8DC; border-radius: 16px; padding: 22px;
+            display: flex; flex-direction: column; gap: 14px;
+            transition: box-shadow .2s;
+        }
+        .testi-card:hover { box-shadow: 0 6px 24px rgba(118,75,162,.1); }
+        .testi-stars { display: flex; gap: 3px; }
+        .star { color: #f59e0b; font-size: .9rem; }
+        .testi-text { font-size: .875rem; color: #494949; line-height: 1.65; font-style: italic; flex: 1; }
+        .testi-author { display: flex; align-items: center; gap: 10px; }
+        .testi-avatar {
+            width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .75rem; font-weight: 800; color: #fff;
+        }
+        .testi-name { font-size: .84rem; font-weight: 700; color: #1F1F1F; }
+        .testi-role { font-size: .72rem; color: #7c7f74; margin-top: 1px; }
+
+        /* ── CTA SECTION ──────────────────────────────────── */
+        .cta-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 45%, #B2C744 100%);
+            border-radius: 24px; padding: 64px 40px; text-align: center; position: relative; overflow: hidden;
+        }
+        .cta-section::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.1) 0%, transparent 45%),
+                        radial-gradient(circle at 80% 70%, rgba(255,255,255,.07) 0%, transparent 40%);
+        }
+        .cta-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(1.8rem,3vw,2.8rem); font-weight: 800; color: #fff; margin-bottom: 14px; position: relative; z-index: 1; }
+        .cta-sub   { font-size: 1rem; color: rgba(255,255,255,.78); margin-bottom: 36px; position: relative; z-index: 1; max-width: 420px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+        .cta-btns  { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1; }
+        .btn-cta-white {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 13px 28px; border-radius: 12px; font-size: .92rem; font-weight: 700;
+            background: #fff; color: #5b21b6; text-decoration: none; transition: all .2s;
+            box-shadow: 0 4px 16px rgba(0,0,0,.15);
+        }
+        .btn-cta-white:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+        .btn-cta-ghost {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 13px 28px; border-radius: 12px; font-size: .92rem; font-weight: 600;
+            background: rgba(255,255,255,.15); border: 1.5px solid rgba(255,255,255,.35);
+            color: #fff; text-decoration: none; transition: all .2s;
+        }
+        .btn-cta-ghost:hover { background: rgba(255,255,255,.25); transform: translateY(-1px); }
+
+        /* ── FOOTER ───────────────────────────────────────── */
+        .footer { background: #1F1F1F; padding: 64px 24px 0; }
+        .footer-grid {
+            max-width: 1100px; margin: 0 auto;
+            display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px;
+        }
+        @media (max-width: 800px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+        .footer-brand-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.3rem; font-weight: 800; color: #fff; margin-bottom: 10px; }
+        .footer-brand-name span { color: #a78bfa; }
+        .footer-brand-desc { font-size: .84rem; color: rgba(255,255,255,.45); line-height: 1.65; margin-bottom: 20px; }
+        .footer-social { display: flex; gap: 8px; }
+        .social-btn {
+            width: 34px; height: 34px; border-radius: 8px; background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center;
+            text-decoration: none; color: rgba(255,255,255,.55); transition: all .15s; font-size: .85rem;
+        }
+        .social-btn:hover { background: rgba(255,255,255,.15); color: #fff; }
+        .footer-col-title { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.35); margin-bottom: 16px; }
+        .footer-links { display: flex; flex-direction: column; gap: 10px; }
+        .footer-links a { font-size: .84rem; color: rgba(255,255,255,.5); text-decoration: none; transition: color .15s; }
+        .footer-links a:hover { color: #a78bfa; }
+        .footer-bottom { max-width: 1100px; margin: 48px auto 0; padding: 20px 0; border-top: 1px solid rgba(255,255,255,.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .footer-bottom-text { font-size: .75rem; color: rgba(255,255,255,.3); }
+        .footer-bottom-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; color: rgba(255,255,255,.25); }
+
+        /* embla */
+        .embla { position: relative; }
+        .embla__viewport { overflow: hidden; }
+        .embla__container { display: flex; margin-left: -16px; }
+        .embla__slide { flex: 0 0 100%; min-width: 0; padding-left: 16px; }
+        @media (min-width: 640px)  { .embla__slide { flex-basis: 50%; } }
+        @media (min-width: 1024px) { .embla__slide { flex-basis: 33.333%; } }
+
+        /* max width util */
+        .mw { max-width: 1100px; margin: 0 auto; }
     </style>
 </head>
-<body class="font-inter bg-cream text-ink overflow-x-hidden">
+<body>
 
-<!-- NAVBAR -->
-<header class="fixed top-4 left-0 w-full z-50 flex justify-center px-4">
-    <div class="bg-white/90 backdrop-blur-xl border border-line rounded-2xl shadow-sm px-5 py-2.5 flex items-center gap-6 max-w-4xl w-full">
-        <a href="#hero" class="font-bricolage text-lg tracking-tight flex-shrink-0 no-underline text-ink">Vitalis<span class="text-primary-ink">AI</span></a>
-
-        <nav class="nav-pills hidden md:flex gap-5 flex-1 justify-center">
-            <a href="#hero"         class="text-sm text-mid-gray hover:text-primary-ink transition-colors active no-underline">Acasă</a>
-            <a href="#features"     class="text-sm text-mid-gray hover:text-primary-ink transition-colors no-underline">Funcționalități</a>
-            <a href="#how-it-works" class="text-sm text-mid-gray hover:text-primary-ink transition-colors no-underline">Cum funcționează</a>
-            <a href="#contact"      class="text-sm text-mid-gray hover:text-primary-ink transition-colors no-underline">Contact</a>
+<!-- ── NAVBAR ──────────────────────────────────────────────── -->
+<header class="navbar">
+    <div class="navbar-inner" id="navInner">
+        <a href="#hero" class="nav-brand">Vitalis<span>AI</span></a>
+        <nav class="nav-links hidden md:flex">
+            <a href="#hero" class="active">Acasă</a>
+            <a href="#features">Funcționalități</a>
+            <a href="#how-it-works">Cum funcționează</a>
+            <a href="#testimonials">Testimoniale</a>
         </nav>
-
-        <div class="flex items-center gap-2 flex-shrink-0">
-            <a href="/autentificare" class="ui-btn-ghost ui-btn-sm no-underline">Conectare</a>
-            <a href="/inregistrare" class="ui-btn-primary ui-btn-sm no-underline">Înregistrare</a>
+        <div class="nav-cta">
+            <a href="/autentificare" class="btn-ghost-nav">Conectare</a>
+            <a href="/inregistrare" class="btn-primary-nav">Înregistrare</a>
         </div>
     </div>
 </header>
 
-<!-- HERO (normal height, not full screen) -->
-<section id="hero" class="relative pt-36 pb-20 px-6">
-    <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 760px 460px at 50% -5%, rgba(197,220,83,.28) 0%, transparent 65%);"></div>
+<!-- ── HERO ────────────────────────────────────────────────── -->
+<section id="hero" class="hero">
+    <div class="hero-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
 
-    <div class="relative z-10 max-w-3xl mx-auto text-center">
-        <span class="inline-flex items-center gap-2 bg-primary-soft text-primary-ink text-xs font-semibold px-4 py-1.5 rounded-full mb-6">
-            <span class="w-2 h-2 rounded-full bg-primary-dark animate-pulse"></span>
-            AI Health Technology 2026
-        </span>
+    <div class="hero-content">
+        <div class="hero-pill">
+            <span class="hero-pill-dot"></span>
+            Platformă AI de sănătate &amp; nutriție · 2026
+        </div>
 
-        <h1 class="font-bricolage text-4xl sm:text-5xl leading-[1.1] tracking-tight mb-5">
-            Echilibrul tău, <span class="text-primary-ink">definit de AI</span>
+        <h1 class="hero-title">
+            Sănătatea ta,<br>
+            <span class="grad">inteligent definită</span>
         </h1>
 
-        <p class="text-mid-gray text-lg leading-relaxed mb-8 max-w-xl mx-auto">
-            Toate datele tale de sănătate, într-un singur cont: jurnal alimentar, activitate, obiective și un asistent AI, totul într-o experiență curată și personalizată.
+        <p class="hero-sub">
+            Jurnal alimentar, activitate fizică, obiective personalizate și un asistent AI care te ghidează —
+            toate într-o singură experiență curată.
         </p>
 
-        <div class="flex flex-col sm:flex-row gap-3 justify-center mb-12">
-            <a href="/inregistrare" class="ui-btn-primary no-underline px-7 h-12">
+        <div class="hero-cta">
+            <a href="/inregistrare" class="btn-hero-primary">
                 Începe gratuit
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
-            <a href="#features" class="ui-btn-secondary no-underline px-7 h-12">Vezi funcționalitățile</a>
+            <a href="#features" class="btn-hero-secondary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                Descoperă funcțiile
+            </a>
         </div>
 
         <!-- trust stats -->
-        <div class="flex items-center gap-8 justify-center flex-wrap">
-            <div class="text-center">
-                <div class="font-bricolage text-2xl text-ink">10K+</div>
-                <div class="text-xs text-mid-gray mt-0.5">Utilizatori activi</div>
+        <div class="trust-strip">
+            <div class="trust-item">
+                <div class="trust-num">10K+</div>
+                <div class="trust-label">Utilizatori activi</div>
             </div>
-            <div class="w-px h-9 bg-line"></div>
-            <div class="text-center">
-                <div class="font-bricolage text-2xl text-ink">98%</div>
-                <div class="text-xs text-mid-gray mt-0.5">Acuratețe AI</div>
+            <div class="trust-divider"></div>
+            <div class="trust-item">
+                <div class="trust-num">98%</div>
+                <div class="trust-label">Acuratețe AI</div>
             </div>
-            <div class="w-px h-9 bg-line"></div>
-            <div class="text-center">
-                <div class="font-bricolage text-2xl text-ink">24/7</div>
-                <div class="text-xs text-mid-gray mt-0.5">Asistent disponibil</div>
+            <div class="trust-divider"></div>
+            <div class="trust-item">
+                <div class="trust-num">24/7</div>
+                <div class="trust-label">Asistent activ</div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- FEATURES (working embla carousel) -->
-<section id="features" class="py-20 px-6 bg-white border-y border-line">
-    <div class="max-w-screen-xl mx-auto">
-        <div class="flex items-end justify-between gap-6 flex-wrap mb-10">
+<!-- ── FEATURES ────────────────────────────────────────────── -->
+<section id="features" class="section section-alt">
+    <div class="mw">
+        <div style="text-align:center">
+            <div class="section-label">Funcționalități</div>
+            <h2 class="section-title">Tot ce ai nevoie, într-un loc</h2>
+            <p class="section-sub" style="max-width:480px;margin:0 auto">
+                De la nutriție la activitate fizică și consultații medicale — VitalisAI acoperă întreaga ta rutină de sănătate.
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feat-card">
+                <div class="feat-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">🥗</div>
+                <div>
+                    <div class="feat-title">Jurnal alimentar</div>
+                    <div class="feat-desc">Loghează mesele, urmărește caloriile și macronutrienții cu obiectivul calculat automat după profilul tău.</div>
+                </div>
+                <a href="/inregistrare" class="feat-link">Încearcă acum <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon" style="background:linear-gradient(135deg,#dcfce7,#86efac)">💪</div>
+                <div>
+                    <div class="feat-title">Activitate fizică</div>
+                    <div class="feat-desc">Pași, antrenamente și calorii arse — cu inele de progres animate și grafice săptămânale clare.</div>
+                </div>
+                <a href="/inregistrare" class="feat-link">Încearcă acum <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon" style="background:linear-gradient(135deg,#ede9fe,#c4b5fd)">🎯</div>
+                <div>
+                    <div class="feat-title">Obiective &amp; progres</div>
+                    <div class="feat-desc">Setează ținte personalizate și monitorizează evoluția pas cu pas în istoricul grafic al obiectivelor tale.</div>
+                </div>
+                <a href="/inregistrare" class="feat-link">Încearcă acum <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon" style="background:linear-gradient(135deg,#dbeafe,#93c5fd)">🤖</div>
+                <div>
+                    <div class="feat-title">Asistent AI</div>
+                    <div class="feat-desc">Recomandări nutriționale personalizate, răspunsuri instant la întrebări despre sănătate și planuri adaptate.</div>
+                </div>
+                <a href="/inregistrare" class="feat-link">Încearcă acum <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon" style="background:linear-gradient(135deg,#ffedd5,#fed7aa)">💬</div>
+                <div>
+                    <div class="feat-title">Forum &amp; Chat</div>
+                    <div class="feat-desc">Discută cu comunitatea, împărtășește experiențe și rămâi motivat alături de alți utilizatori activi.</div>
+                </div>
+                <a href="/inregistrare" class="feat-link">Încearcă acum <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon" style="background:linear-gradient(135deg,#ffe4e6,#fecdd3)">🏥</div>
+                <div>
+                    <div class="feat-title">Platformă medicală</div>
+                    <div class="feat-desc">Istoric medical, parametri vitali, programări la nutriționiști și medici — totul organizat digital.</div>
+                </div>
+                <a href="/inregistrare" class="feat-link">Încearcă acum <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            </div>
+        </div>
+
+        <!-- visual highlight -->
+        <div class="feat-highlight">
+            <div class="fh-visual">
+                <div class="fh-visual-content">
+                    <div style="font-size:.7rem;font-weight:700;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px">Dashboard live</div>
+                    <div class="fh-mockup-row">
+                        <div class="fh-mockup-dot"></div>
+                        <div class="fh-mockup-bar" style="max-width:60%"></div>
+                        <div class="fh-mockup-val">1840 kcal</div>
+                    </div>
+                    <div class="fh-mockup-row">
+                        <div class="fh-mockup-dot"></div>
+                        <div class="fh-mockup-bar" style="max-width:40%"></div>
+                        <div class="fh-mockup-val">Proteine 42%</div>
+                    </div>
+                    <div class="fh-mockup-row">
+                        <div class="fh-mockup-dot"></div>
+                        <div class="fh-mockup-bar" style="max-width:75%"></div>
+                        <div class="fh-mockup-val">7.240 pași</div>
+                    </div>
+                    <div style="margin-top:18px;display:flex;gap:8px">
+                        <div style="background:rgba(255,255,255,.2);border-radius:8px;padding:8px 14px;font-size:.78rem;font-weight:700;color:#fff">+12% față de ieri</div>
+                        <div style="background:rgba(178,199,68,.3);border-radius:8px;padding:8px 14px;font-size:.78rem;font-weight:700;color:#d4e96b">Obiectiv atins ✓</div>
+                    </div>
+                </div>
+            </div>
             <div>
-                <span class="inline-block text-xs font-semibold uppercase tracking-widest text-primary-ink mb-2">Funcționalități</span>
-                <h2 class="font-bricolage text-3xl sm:text-4xl tracking-tight">Tot ce ai nevoie, într-un loc</h2>
-            </div>
-            <!-- carousel controls -->
-            <div class="flex items-center gap-2">
-                <button class="embla__prev ui-btn-secondary ui-btn-icon h-12 w-12" aria-label="Anterior">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
-                <button class="embla__next ui-btn-secondary ui-btn-icon h-12 w-12" aria-label="Următor">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                </button>
-            </div>
-        </div>
-
-        <div class="embla">
-            <div class="embla__viewport">
-                <div class="embla__container" id="emblaContainer">
-                    <!-- slides injected by JS -->
+                <div class="section-label">Dashboard inteligent</div>
+                <h3 class="section-title" style="font-size:1.9rem">Totul vizualizat în timp real</h3>
+                <p class="section-sub">
+                    Dashboard-ul tău personal afișează caloriile, macronutrienții, activitatea și progresul față de obiective —
+                    actualizat instant la fiecare intrare nouă.
+                </p>
+                <div style="display:flex;flex-direction:column;gap:10px;margin-top:24px">
+                    <div style="display:flex;align-items:center;gap:10px;font-size:.875rem;color:#494949">
+                        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,rgba(102,126,234,.15),rgba(118,75,162,.1));display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0">📊</div>
+                        Grafice de evoluție pe 7, 30 și 90 de zile
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;font-size:.875rem;color:#494949">
+                        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,rgba(102,126,234,.15),rgba(118,75,162,.1));display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0">⚡</div>
+                        Adaugă alimente cu un singur click
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;font-size:.875rem;color:#494949">
+                        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,rgba(102,126,234,.15),rgba(118,75,162,.1));display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0">🎯</div>
+                        Obiectiv caloric calculat după profilul tău
+                    </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- dots -->
-        <div class="flex items-center justify-center gap-2 mt-7" id="emblaDots"></div>
-    </div>
-</section>
-
-<!-- HOW IT WORKS -->
-<section id="how-it-works" class="py-20 px-6">
-    <div class="max-w-screen-xl mx-auto">
-        <div class="text-center mb-14">
-            <span class="inline-block text-xs font-semibold uppercase tracking-widest text-primary-ink mb-2">Proces</span>
-            <h2 class="font-bricolage text-3xl sm:text-4xl tracking-tight">Trei pași simpli</h2>
-        </div>
-
-        <div class="relative grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="steps-connector hidden md:block"></div>
-
-            <div class="flex flex-col items-center text-center px-2">
-                <div class="w-16 h-16 rounded-2xl bg-white border border-line shadow-sm flex items-center justify-center text-primary-ink mb-4 relative z-10">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                </div>
-                <div class="ui-badge-brand mb-2">Pasul 1</div>
-                <h3 class="font-bricolage text-xl mb-2 text-ink">Crează-ți profilul</h3>
-                <p class="text-mid-gray text-sm leading-relaxed max-w-xs">Introdu datele fizice, obiectivele și preferințele pentru o experiență personalizată.</p>
-            </div>
-
-            <div class="flex flex-col items-center text-center px-2">
-                <div class="w-16 h-16 rounded-2xl bg-white border border-line shadow-sm flex items-center justify-center text-primary-ink mb-4 relative z-10">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M8 10h.01M12 10h.01M16 10h.01"/><path d="M6 6l3 3M15 6l3 3M6 18l3-3M15 18l3-3"/></svg>
-                </div>
-                <div class="ui-badge-brand mb-2">Pasul 2</div>
-                <h3 class="font-bricolage text-xl mb-2 text-ink">AI generează planul</h3>
-                <p class="text-mid-gray text-sm leading-relaxed max-w-xs">Asistentul analizează datele tale și creează o strategie adaptată metabolismului tău.</p>
-            </div>
-
-            <div class="flex flex-col items-center text-center px-2">
-                <div class="w-16 h-16 rounded-2xl bg-white border border-line shadow-sm flex items-center justify-center text-primary-ink mb-4 relative z-10">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                </div>
-                <div class="ui-badge-brand mb-2">Pasul 3</div>
-                <h3 class="font-bricolage text-xl mb-2 text-ink">Evoluezi și validezi</h3>
-                <p class="text-mid-gray text-sm leading-relaxed max-w-xs">Monitorizează progresul în timp real și programează-te la un expert.</p>
+                <a href="/inregistrare" class="btn-hero-primary" style="margin-top:28px;display:inline-flex">
+                    Creează cont gratuit
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
             </div>
         </div>
     </div>
 </section>
 
-<!-- CTA -->
-<section id="contact" class="py-20 px-6">
-    <div class="max-w-3xl mx-auto text-center rounded-3xl p-12 sm:p-14 bg-primary border border-primary-dark shadow-md">
-        <h2 class="font-bricolage text-3xl sm:text-4xl text-ink tracking-tight mb-3">Pregătit să începi?</h2>
-        <p class="text-ink/75 text-lg mb-9 leading-relaxed max-w-md mx-auto">Creează-ți contul gratuit și pune-ți toată sănătatea într-un singur loc.</p>
-        <div class="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="/inregistrare" class="inline-flex items-center justify-center gap-2 px-7 h-12 rounded-md bg-ink text-white font-semibold text-sm hover:bg-dark-gray transition-colors no-underline">
-                Înregistrare gratuită
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-            <a href="/autentificare" class="inline-flex items-center justify-center gap-2 px-7 h-12 rounded-md bg-white text-ink font-semibold text-sm border border-ink/15 hover:bg-cream transition-colors no-underline">
-                Ai deja cont?
-            </a>
+<!-- ── HOW IT WORKS ─────────────────────────────────────────── -->
+<section id="how-it-works" class="section">
+    <div class="mw">
+        <div style="text-align:center">
+            <div class="section-label">Proces</div>
+            <h2 class="section-title">Trei pași simpli</h2>
+            <p class="section-sub" style="max-width:400px;margin:0 auto">De la zero la un profil complet, în mai puțin de 2 minute.</p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="steps-line hidden md:block"></div>
+
+            <div class="step-card">
+                <div class="step-num-wrap">
+                    <div class="step-num-inner">1</div>
+                </div>
+                <div class="step-title">Crează-ți profilul</div>
+                <p class="step-desc">Introdu datele fizice, obiectivele și nivelul de activitate pentru o experiență complet personalizată.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num-wrap">
+                    <div class="step-num-inner">2</div>
+                </div>
+                <div class="step-title">AI îți calculează planul</div>
+                <p class="step-desc">Asistentul analizează profilul tău și generează obiective calorice, macronutrienți și recomandări adaptate.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num-wrap">
+                    <div class="step-num-inner">3</div>
+                </div>
+                <div class="step-title">Evoluezi și progresezi</div>
+                <p class="step-desc">Loghează zilnic, urmărești graficele, ajustezi obiectivele și programezi consultații cu experți.</p>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- FOOTER -->
-<footer class="border-t border-line bg-cream">
-    <div class="max-w-screen-xl mx-auto px-6 py-14 grid grid-cols-2 md:grid-cols-4 gap-10">
-        <div class="col-span-2 md:col-span-1">
-            <div class="font-bricolage text-xl text-ink mb-3">Vitalis<span class="text-primary-ink">AI</span></div>
-            <p class="text-sm text-mid-gray leading-relaxed">Nutriție și sănătate inteligentă. Toate datele tale, un singur cont.</p>
+<!-- ── TESTIMONIALS ─────────────────────────────────────────── -->
+<section id="testimonials" class="section section-alt">
+    <div class="mw">
+        <div style="text-align:center">
+            <div class="section-label">Testimoniale</div>
+            <h2 class="section-title">Ce spun utilizatorii</h2>
+            <p class="section-sub" style="max-width:400px;margin:0 auto">Mii de oameni și-au schimbat stilul de viață cu VitalisAI.</p>
         </div>
-        <div>
-            <h4 class="font-semibold text-ink text-sm mb-4">Aplicație</h4>
-            <ul class="flex flex-col gap-2.5 text-sm">
-                <li><a href="/panou"         class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Acasă</a></li>
-                <li><a href="/jurnal-alimentar"      class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Jurnal alimentar</a></li>
-                <li><a href="/activitate-fizica" class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Activitate fizică</a></li>
-                <li><a href="/obiective"    class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Obiective & progres</a></li>
-            </ul>
-        </div>
-        <div>
-            <h4 class="font-semibold text-ink text-sm mb-4">Comunitate & AI</h4>
-            <ul class="flex flex-col gap-2.5 text-sm">
-                <li><a href="/forum"            class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Forum</a></li>
-                <li><a href="/mesaje"             class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Chat</a></li>
-                <li><a href="/asistent-ai"     class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Asistent AI</a></li>
-                <li><a href="/platforma-medicala" class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Platformă medicală</a></li>
-            </ul>
-        </div>
-        <div>
-            <h4 class="font-semibold text-ink text-sm mb-4">Cont</h4>
-            <ul class="flex flex-col gap-2.5 text-sm">
-                <li><a href="/autentificare"    class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Conectare</a></li>
-                <li><a href="/inregistrare" class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Înregistrare</a></li>
-                <li><a href="/profil"  class="text-mid-gray hover:text-primary-ink transition-colors no-underline">Profil</a></li>
-            </ul>
+
+        <div class="testi-grid">
+            <div class="testi-card">
+                <div class="testi-stars">★★★★★</div>
+                <div class="testi-text">„Am slăbit 8 kg în 3 luni. Jurnalul alimentar e simplu și nu simți că ții dietă — simți că ai control."</div>
+                <div class="testi-author">
+                    <div class="testi-avatar">MP</div>
+                    <div>
+                        <div class="testi-name">Maria P.</div>
+                        <div class="testi-role">Cluj-Napoca · -8 kg în 3 luni</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testi-card">
+                <div class="testi-stars">★★★★★</div>
+                <div class="testi-text">„Asistentul AI mi-a explicat de ce nu dădeam jos, deși mâncam puțin. A fost o revelație pentru mine."</div>
+                <div class="testi-author">
+                    <div class="testi-avatar" style="background:linear-gradient(135deg,#059669,#047857)">AR</div>
+                    <div>
+                        <div class="testi-name">Andrei R.</div>
+                        <div class="testi-role">București · Masă musculară +4 kg</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testi-card">
+                <div class="testi-stars">★★★★★</div>
+                <div class="testi-text">„Platforma medicală mi-a schimbat complet modul în care interacționez cu medicul nutriționist. Totul e acolo."</div>
+                <div class="testi-author">
+                    <div class="testi-avatar" style="background:linear-gradient(135deg,#d97706,#b45309)">EV</div>
+                    <div>
+                        <div class="testi-name">Elena V.</div>
+                        <div class="testi-role">Timișoara · Utilizatoare din 2025</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-    <div class="max-w-screen-xl mx-auto px-6 py-6 border-t border-line text-center text-xs text-mid-gray">
-        &copy; 2026 VitalisAI · Proiect de licență (Tehnici Web). Toate drepturile rezervate.
+</section>
+
+<!-- ── CTA ──────────────────────────────────────────────────── -->
+<section class="section" id="contact">
+    <div class="mw">
+        <div class="cta-section">
+            <h2 class="cta-title">Pregătit să începi?</h2>
+            <p class="cta-sub">Creează-ți contul gratuit și pune-ți toată sănătatea într-un singur loc. Fără card, fără abonament.</p>
+            <div class="cta-btns">
+                <a href="/inregistrare" class="btn-cta-white">
+                    Înregistrare gratuită
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
+                <a href="/autentificare" class="btn-cta-ghost">Ai deja cont? Conectează-te</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── FOOTER ───────────────────────────────────────────────── -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div>
+            <div class="footer-brand-name">Vitalis<span>AI</span></div>
+            <p class="footer-brand-desc">Nutriție și sănătate inteligentă. Toate datele tale, un singur cont — simplu, clar, personalizat.</p>
+            <div class="footer-social">
+                <a href="#" class="social-btn">✉</a>
+                <a href="#" class="social-btn">⭐</a>
+                <a href="#" class="social-btn">🔗</a>
+            </div>
+        </div>
+        <div>
+            <div class="footer-col-title">Aplicație</div>
+            <div class="footer-links">
+                <a href="/panou">Dashboard</a>
+                <a href="/jurnal-alimentar">Jurnal alimentar</a>
+                <a href="/activitate-fizica">Activitate fizică</a>
+                <a href="/obiective">Obiective &amp; progres</a>
+            </div>
+        </div>
+        <div>
+            <div class="footer-col-title">Comunitate &amp; AI</div>
+            <div class="footer-links">
+                <a href="/forum">Forum</a>
+                <a href="/mesaje">Chat</a>
+                <a href="/asistent-ai">Asistent AI</a>
+                <a href="/platforma-medicala">Platformă medicală</a>
+            </div>
+        </div>
+        <div>
+            <div class="footer-col-title">Cont</div>
+            <div class="footer-links">
+                <a href="/autentificare">Conectare</a>
+                <a href="/inregistrare">Înregistrare</a>
+                <a href="/profil">Profilul meu</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="footer-bottom-text">&copy; 2026 VitalisAI · Proiect de licență (Tehnici Web). Toate drepturile rezervate.</div>
+        <div class="footer-bottom-badge">
+            <span style="width:6px;height:6px;border-radius:50%;background:#667eea;display:inline-block"></span>
+            Construit cu ❤ pentru sănătatea ta
+        </div>
     </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/embla-carousel@8.5.2/embla-carousel.umd.js"></script>
 <script>
-/* ── feature slides ── */
-const ICONS = {
-    journal: '<path d="M12 2C8 2 4 6 4 10c0 3.5 2.5 6.5 6 7.4V21h4v-3.6c3.5-.9 6-3.9 6-7.4 0-4-4-8-8-8z"/><path d="M9 10c0-1.7 1.3-3 3-3s3 1.3 3 3"/>',
-    activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
-    goals: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-    ai: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 9h.01M15 9h.01M8 14h8"/>',
-    forum: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-    medical: '<path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2z"/>',
-};
-const FEATURES = [
-    { icon: 'journal',  title: 'Jurnal alimentar',     desc: 'Loghează mesele și urmărește caloriile, cu obiectivul caloric calculat automat.' },
-    { icon: 'activity', title: 'Activitate fizică',    desc: 'Pași, antrenamente și calorii arse, cu inele de progres și grafice săptămânale.' },
-    { icon: 'goals',    title: 'Obiective & progres',  desc: 'Setează ținte zilnice și vezi evoluția pas cu pas în istoricul tău.' },
-    { icon: 'ai',       title: 'Asistent AI',          desc: 'Recomandări personalizate și răspunsuri la întrebări, oricând ai nevoie.' },
-    { icon: 'forum',    title: 'Forum & Chat',         desc: 'Discută cu comunitatea și ține-te motivat alături de alți utilizatori.' },
-    { icon: 'medical',  title: 'Platformă medicală',   desc: 'Istoric medical, parametri vitali și programări la nutriționiști.' },
-];
-
-document.getElementById('emblaContainer').innerHTML = FEATURES.map(function (f) {
-    return '<div class="embla__slide">' +
-        '<div class="ui-card h-full p-7 flex flex-col gap-4">' +
-            '<div class="w-12 h-12 rounded-xl bg-primary-soft flex items-center justify-center text-primary-ink">' +
-                '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[f.icon] + '</svg>' +
-            '</div>' +
-            '<div>' +
-                '<h3 class="font-bricolage text-xl mb-2 text-ink">' + f.title + '</h3>' +
-                '<p class="text-mid-gray text-sm leading-relaxed">' + f.desc + '</p>' +
-            '</div>' +
-            '<a href="/inregistrare" class="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-primary-ink hover:gap-3 transition-all no-underline">' +
-                'Încearcă acum' +
-                '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>' +
-            '</a>' +
-        '</div>' +
-    '</div>';
-}).join('');
-
-/* ── init embla + controls + dots + autoplay ── */
-document.addEventListener('DOMContentLoaded', function () {
-    if (!window.EmblaCarousel) return;
-    const viewport = document.querySelector('.embla__viewport');
-    const embla = EmblaCarousel(viewport, { loop: true, align: 'start' });
-
-    document.querySelector('.embla__prev').addEventListener('click', function () { embla.scrollPrev(); resetAutoplay(); });
-    document.querySelector('.embla__next').addEventListener('click', function () { embla.scrollNext(); resetAutoplay(); });
-
-    // dots
-    const dotsEl = document.getElementById('emblaDots');
-    function renderDots() {
-        dotsEl.innerHTML = embla.scrollSnapList().map(function (_, i) {
-            return '<button data-i="' + i + '" aria-label="Slide ' + (i + 1) + '" class="h-2 rounded-full transition-all"></button>';
-        }).join('');
-        dotsEl.querySelectorAll('button').forEach(function (b) {
-            b.addEventListener('click', function () { embla.scrollTo(+b.dataset.i); resetAutoplay(); });
-        });
-        updateDots();
-    }
-    function updateDots() {
-        const sel = embla.selectedScrollSnap();
-        dotsEl.querySelectorAll('button').forEach(function (b, i) {
-            const on = i === sel;
-            b.style.width = on ? '20px' : '8px';
-            b.style.background = on ? '#55620f' : '#d6d8c7';
-        });
-    }
-    embla.on('select', updateDots);
-    embla.on('reInit', renderDots);
-    renderDots();
-
-    // autoplay (pause on hover)
-    let timer = null;
-    function startAutoplay() { timer = setInterval(function () { embla.scrollNext(); }, 4000); }
-    function stopAutoplay() { if (timer) { clearInterval(timer); timer = null; } }
-    function resetAutoplay() { stopAutoplay(); startAutoplay(); }
-    viewport.addEventListener('mouseenter', stopAutoplay);
-    viewport.addEventListener('mouseleave', startAutoplay);
-    startAutoplay();
+/* navbar scroll shadow */
+window.addEventListener('scroll', function () {
+    document.getElementById('navInner').classList.toggle('scrolled', window.scrollY > 40);
 });
 
-/* ── nav: highlight active section ── */
-document.addEventListener('DOMContentLoaded', function () {
-    const navLinks = document.querySelectorAll('.nav-pills a');
+/* nav active highlight on scroll */
+(function () {
+    const navLinks = document.querySelectorAll('.nav-links a');
+    const sections = document.querySelectorAll('section[id]');
     const observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
             if (entry.isIntersecting) {
                 navLinks.forEach(function (a) { a.classList.remove('active'); });
-                const active = document.querySelector('.nav-pills a[href="#' + entry.target.id + '"]');
-                if (active) active.classList.add('active');
+                const match = document.querySelector('.nav-links a[href="#' + entry.target.id + '"]');
+                if (match) match.classList.add('active');
             }
         });
     }, { threshold: 0.4 });
-    document.querySelectorAll('section[id]').forEach(function (s) { observer.observe(s); });
-});
+    sections.forEach(function (s) { observer.observe(s); });
+})();
 </script>
 </body>
 </html>

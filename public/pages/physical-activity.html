@@ -13,16 +13,55 @@
 #toast { position:fixed; bottom:1.5rem; right:1.5rem; background:#1F1F1F; color:#fff; padding:.75rem 1.25rem; border-radius:.625rem; font-weight:500; font-size:.875rem; box-shadow:0 10px 30px rgba(31,31,31,.2); z-index:9999; transition:all .25s; opacity:0; transform:translateY(.5rem); pointer-events:none; max-width:90vw; }
 #toast.show { opacity:1; transform:translateY(0); pointer-events:auto; }
 #confetti-canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:9998; display:none; }
+
+/* rings */
 .ring-track-dark { fill:none; stroke:#E7E8DC; }
-.ring-calories { fill:none; stroke:#B2C744; stroke-linecap:round; transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1); }
-.ring-steps { fill:none; stroke:#2DA4A8; stroke-linecap:round; transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1); }
-@keyframes pulseRing { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
+.ring-calories { fill:none; stroke:url(#gradCal); stroke-linecap:round; transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1); }
+.ring-steps { fill:none; stroke:url(#gradStep); stroke-linecap:round; transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1); }
+@keyframes pulseRing { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
 .goal-reached { animation:pulseRing 1.6s ease-in-out infinite; }
+
+/* hero */
+.hero-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 40%, #B2C744 100%); }
+
+/* stat mini-bars */
 .cal-preview-box { display:none; }
 .cal-preview-box.visible { display:flex; }
 .mini-bar { height:100%; border-radius:99px; transition:width 1s cubic-bezier(.4,0,.2,1); }
-.bar-cal { background:#B2C744; }
-.bar-step { background:#2DA4A8; }
+.bar-cal  { background: linear-gradient(90deg,#f97316,#ef4444); }
+.bar-step { background: linear-gradient(90deg,#6366f1,#8b5cf6); }
+
+/* stat card accents */
+.stat-steps { border-top: 3px solid #8b5cf6; }
+.stat-dist  { border-top: 3px solid #0ea5e9; }
+.stat-cal   { border-top: 3px solid #f97316; }
+.stat-mins  { border-top: 3px solid #10b981; }
+
+/* icon backgrounds */
+.icon-steps { background: linear-gradient(135deg,#ede9fe,#ddd6fe); color:#7c3aed; }
+.icon-dist  { background: linear-gradient(135deg,#e0f2fe,#bae6fd); color:#0284c7; }
+.icon-cal   { background: linear-gradient(135deg,#ffedd5,#fed7aa); color:#ea580c; }
+.icon-mins  { background: linear-gradient(135deg,#d1fae5,#a7f3d0); color:#059669; }
+
+/* pct pill badges */
+.pct-badge { font-size:.7rem; font-weight:700; padding:.15rem .5rem; border-radius:9999px; }
+.pct-cal   { color:#ea580c; background:#ffedd5; }
+.pct-step  { color:#7c3aed; background:#ede9fe; }
+
+/* progress rows inside ring card */
+.prog-row { background: linear-gradient(135deg,#fafafa,#f5f5f0); border:1px solid #E7E8DC; border-radius:.75rem; padding:1rem; }
+
+/* badge cards */
+.badge-card { border-radius:1rem; border:1.5px solid #E7E8DC; background:#fafafa; transition:transform .15s, box-shadow .15s; }
+.badge-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.07); }
+.badge-card.earned { border-color:transparent; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+.badge-card.locked { opacity:.5; filter:grayscale(.4); }
+.badge-icon-wrap { width:52px; height:52px; border-radius:.875rem; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; }
+.badge-new-pill { position:absolute; top:10px; right:10px; font-size:.6rem; font-weight:800; letter-spacing:.03em; padding:.2rem .5rem; border-radius:9999px; background:linear-gradient(135deg,#818cf8,#a78bfa); color:#fff; }
+/* progress bar in awards header */
+.awards-prog-track { height:6px; border-radius:9999px; background:#E7E8DC; overflow:hidden; }
+.awards-prog-fill  { height:100%; border-radius:9999px; background:linear-gradient(90deg,#f59e0b,#B2C744); transition:width .8s cubic-bezier(.4,0,.2,1); }
+
 .chart-box { position:relative; height:220px; }
 @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
 </style>
@@ -39,14 +78,14 @@
 <main class="max-w-7xl mx-auto px-4 md:px-8 py-7">
 
     <!-- Header -->
-    <header class="flex items-end justify-between flex-wrap gap-3 mb-6">
+    <header class="rounded-2xl hero-gradient p-7 mb-6 flex items-end justify-between flex-wrap gap-4" style="min-height:110px">
         <div>
-            <p class="text-sm text-mid-gray mb-0.5">Monitorizează-ți progresul zilnic</p>
-            <h1 class="font-bricolage text-2xl md:text-3xl text-ink tracking-tight">Activitate fizică</h1>
+            <p class="text-white/70 text-sm mb-0.5">Monitorizează-ți progresul zilnic</p>
+            <h1 class="font-bricolage text-2xl md:text-3xl text-white tracking-tight">Activitate fizică</h1>
         </div>
         <div class="flex items-center gap-2">
-            <span id="streakBadge" class="hidden items-center gap-1.5 ui-badge-warning"><span id="streakCount">0</span> zile la rând</span>
-            <span id="dateBadge" class="ui-badge-neutral">—</span>
+            <span id="streakBadge" class="hidden items-center gap-1.5 bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur-sm">🔥 <span id="streakCount">0</span> zile la rând</span>
+            <span id="dateBadge" class="bg-white/20 text-white text-xs font-medium px-3 py-1.5 rounded-full backdrop-blur-sm">—</span>
         </div>
     </header>
 
@@ -55,6 +94,16 @@
         <div class="flex justify-center">
             <div id="ringContainer" class="relative w-64 h-64 shrink-0">
                 <svg class="-rotate-90 w-64 h-64 overflow-visible" viewBox="0 0 300 300">
+                    <defs>
+                        <linearGradient id="gradCal" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#f97316"/>
+                            <stop offset="100%" style="stop-color:#ef4444"/>
+                        </linearGradient>
+                        <linearGradient id="gradStep" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#6366f1"/>
+                            <stop offset="100%" style="stop-color:#8b5cf6"/>
+                        </linearGradient>
+                    </defs>
                     <circle class="ring-track-dark" cx="150" cy="150" r="130" stroke-width="14"/>
                     <circle class="ring-calories"   cx="150" cy="150" r="130" stroke-width="14" id="ringCal" stroke-dasharray="817" stroke-dashoffset="817"/>
                     <circle class="ring-track-dark" cx="150" cy="150" r="100" stroke-width="14"/>
@@ -63,55 +112,79 @@
                 <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
                     <div id="cVal" class="font-bricolage text-4xl leading-none text-ink">0</div>
                     <div class="text-xs uppercase tracking-widest text-mid-gray mt-1.5">pași azi</div>
-                    <div id="cPct" class="text-xs text-primary-ink font-semibold mt-1">0% din obiectiv</div>
+                    <div id="cPct" class="text-xs font-semibold mt-1" style="color:#7c3aed">0% din obiectiv</div>
                 </div>
             </div>
         </div>
 
-        <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-3">
             <div class="font-bricolage text-base text-ink mb-1">Progres zilnic</div>
-            <div class="flex items-center gap-3 ui-surface p-4">
-                <span class="w-3 h-3 rounded-full bg-primary-dark shrink-0"></span>
+            <div class="prog-row flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl icon-cal flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                </div>
                 <div class="flex-1 min-w-0">
                     <div class="ui-stat-label">Calorii arse</div>
                     <div class="font-bricolage text-2xl leading-tight text-ink"><span id="infoCal">0</span> <span class="text-sm font-normal text-mid-gray">kcal</span></div>
                     <div class="text-xs text-mid-gray">din <span id="infoCalGoal">500</span> kcal obiectiv</div>
-                    <div class="h-1.5 bg-muddywhite rounded-full mt-2 overflow-hidden"><div class="mini-bar bar-cal" id="barCal" style="width:0%"></div></div>
+                    <div class="h-2 rounded-full mt-2 overflow-hidden" style="background:#ffedd5"><div class="mini-bar bar-cal" id="barCal" style="width:0%"></div></div>
                 </div>
-                <span id="pctCal" class="ui-badge-brand shrink-0">0%</span>
+                <span id="pctCal" class="pct-badge pct-cal shrink-0">0%</span>
             </div>
-            <div class="flex items-center gap-3 ui-surface p-4">
-                <span class="w-3 h-3 rounded-full shrink-0" style="background:#2DA4A8"></span>
+            <div class="prog-row flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl icon-steps flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>
+                </div>
                 <div class="flex-1 min-w-0">
                     <div class="ui-stat-label">Pași</div>
                     <div class="font-bricolage text-2xl leading-tight text-ink"><span id="infoStep">0</span></div>
                     <div class="text-xs text-mid-gray">din <span id="infoStepGoal">10.000</span> pași obiectiv</div>
-                    <div class="h-1.5 bg-muddywhite rounded-full mt-2 overflow-hidden"><div class="mini-bar bar-step" id="barStep" style="width:0%"></div></div>
+                    <div class="h-2 rounded-full mt-2 overflow-hidden" style="background:#ede9fe"><div class="mini-bar bar-step" id="barStep" style="width:0%"></div></div>
                 </div>
-                <span id="pctStep" class="ui-badge-info shrink-0">0%</span>
+                <span id="pctStep" class="pct-badge pct-step shrink-0">0%</span>
             </div>
         </div>
     </div>
 
     <!-- Stats grid -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-        <div class="ui-card p-4">
-            <div class="ui-stat-label mb-1">Pași azi</div>
+        <div class="ui-card p-4 stat-steps">
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 rounded-lg icon-steps flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>
+                </div>
+                <div class="ui-stat-label">Pași azi</div>
+            </div>
             <div id="sSteps" class="font-bricolage text-2xl text-ink">0 <span class="text-sm font-normal text-mid-gray">pași</span></div>
             <div id="sStepsPct" class="ui-hint mt-0.5">0% din obiectiv</div>
         </div>
-        <div class="ui-card p-4">
-            <div class="ui-stat-label mb-1">Distanță</div>
+        <div class="ui-card p-4 stat-dist">
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 rounded-lg icon-dist flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div class="ui-stat-label">Distanță</div>
+            </div>
             <div id="sDist" class="font-bricolage text-2xl text-ink">0 <span class="text-sm font-normal text-mid-gray">m</span></div>
             <div class="ui-hint mt-0.5">lungime medie pas: 0,75 m</div>
         </div>
-        <div class="ui-card p-4">
-            <div class="ui-stat-label mb-1">Calorii arse</div>
+        <div class="ui-card p-4 stat-cal">
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 rounded-lg icon-cal flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                </div>
+                <div class="ui-stat-label">Calorii arse</div>
+            </div>
             <div id="sCal" class="font-bricolage text-2xl text-ink">0 <span class="text-sm font-normal text-mid-gray">kcal</span></div>
             <div id="sCalPct" class="ui-hint mt-0.5">0% din obiectiv</div>
         </div>
-        <div class="ui-card p-4">
-            <div class="ui-stat-label mb-1">Minute active</div>
+        <div class="ui-card p-4 stat-mins">
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 rounded-lg icon-mins flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+                </div>
+                <div class="ui-stat-label">Minute active</div>
+            </div>
             <div id="sMins" class="font-bricolage text-2xl text-ink">0 <span class="text-sm font-normal text-mid-gray">min</span></div>
             <div id="sMinsDetail" class="ui-hint mt-0.5">—</div>
         </div>
@@ -195,7 +268,12 @@
 
     <!-- Connect card -->
     <div class="ui-card p-6 mb-4">
-        <div class="font-bricolage text-base text-ink mb-4">Conectare la aplicația de fitness</div>
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl icon-mins flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+            </div>
+            <div class="font-bricolage text-base text-ink">Conectare la aplicația de fitness</div>
+        </div>
         <div id="connectStatus" class="ui-badge-warning mb-4">
             <span class="w-2 h-2 rounded-full bg-current" style="animation:blink 1.5s ease-in-out infinite"></span>
             <span id="connectTxt">Neconectat</span>
@@ -212,9 +290,20 @@
 
     <!-- Awards -->
     <div class="ui-card p-6">
-        <div class="flex items-center justify-between mb-5">
-            <div class="font-bricolage text-base text-ink">Insigne &amp; Premii</div>
-            <span id="awardsCount" class="ui-badge-neutral">0 / 10 obținute</span>
+        <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,#fef9c3,#fde68a);color:#b45309">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                </div>
+                <div>
+                    <div class="font-bricolage text-base text-ink">Insigne &amp; Premii</div>
+                    <div class="text-xs text-mid-gray">Completează activități pentru a debloca insigne</div>
+                </div>
+            </div>
+            <span id="awardsCount" class="text-xs font-semibold px-3 py-1 rounded-full" style="background:#fef9c3;color:#b45309">0 / 10 obținute</span>
+        </div>
+        <div class="awards-prog-track mb-5">
+            <div class="awards-prog-fill" id="awardsProgFill" style="width:0%"></div>
         </div>
         <div id="badgesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
     </div>
@@ -286,16 +375,16 @@ const I = {
 };
 
 const BADGES = [
-    { id:'first_win',  icon:I.trophy,     name:'Prima victorie',    desc:'Obiectiv zilnic atins pentru prima dată',         check: s=>s.totalGoalDays>=1 },
-    { id:'streak_3',   icon:I.flame,      name:'Torent de foc',     desc:'3 zile consecutive cu obiectiv atins',            check: s=>s.streak>=3 },
-    { id:'streak_7',   icon:I.zap,        name:'Săptămâna activă',  desc:'7 zile consecutive cu obiectiv atins',            check: s=>s.streak>=7 },
-    { id:'steps_50k',  icon:I.footprints, name:'Maratonist',        desc:'50.000 pași totali înregistrați',                 check: s=>s.totalSteps>=50000 },
-    { id:'cal_5k',     icon:I.activity,   name:'Incendiator',       desc:'5.000 calorii arse în total',                     check: s=>s.totalCal>=5000 },
-    { id:'early_bird', icon:I.sunrise,    name:'Dimineața devreme', desc:'Activitate înregistrată înainte de ora 8:00',     check: s=>s.earlyBird },
-    { id:'swimmer',    icon:I.waves,      name:'Delfin',            desc:'30+ minute de înot înregistrate',                 check: s=>s.swimMin>=30 },
-    { id:'cyclist',    icon:I.bike,       name:'Ciclist',           desc:'30+ minute de ciclism înregistrate',              check: s=>s.cycleMin>=30 },
-    { id:'runner',     icon:I.medal,      name:'Alergător',         desc:'30+ minute de alergare înregistrate',             check: s=>s.runMin>=30 },
-    { id:'ovr50',      icon:I.star,       name:'Super Erou',        desc:'Depășit obiectivul de pași cu 50% sau mai mult',  check: s=>s.goalSteps>0&&s.steps>=s.goalSteps*1.5 },
+    { id:'first_win',  icon:I.trophy,     name:'Prima victorie',    desc:'Obiectiv zilnic atins pentru prima dată',        check: s=>s.totalGoalDays>=1,  grad:'linear-gradient(135deg,#fef9c3,#fde68a)', color:'#b45309' },
+    { id:'streak_3',   icon:I.flame,      name:'Torent de foc',     desc:'3 zile consecutive cu obiectiv atins',           check: s=>s.streak>=3,         grad:'linear-gradient(135deg,#ffedd5,#fed7aa)', color:'#ea580c' },
+    { id:'streak_7',   icon:I.zap,        name:'Săptămâna activă',  desc:'7 zile consecutive cu obiectiv atins',           check: s=>s.streak>=7,         grad:'linear-gradient(135deg,#fce7f3,#fbcfe8)', color:'#be185d' },
+    { id:'steps_50k',  icon:I.footprints, name:'Maratonist',        desc:'50.000 pași totali înregistrați',                check: s=>s.totalSteps>=50000, grad:'linear-gradient(135deg,#ede9fe,#ddd6fe)', color:'#7c3aed' },
+    { id:'cal_5k',     icon:I.activity,   name:'Incendiator',       desc:'5.000 calorii arse în total',                    check: s=>s.totalCal>=5000,    grad:'linear-gradient(135deg,#fee2e2,#fecaca)', color:'#dc2626' },
+    { id:'early_bird', icon:I.sunrise,    name:'Dimineața devreme', desc:'Activitate înregistrată înainte de ora 8:00',    check: s=>s.earlyBird,         grad:'linear-gradient(135deg,#fef3c7,#fde68a)', color:'#d97706' },
+    { id:'swimmer',    icon:I.waves,      name:'Delfin',            desc:'30+ minute de înot înregistrate',                check: s=>s.swimMin>=30,       grad:'linear-gradient(135deg,#e0f2fe,#bae6fd)', color:'#0284c7' },
+    { id:'cyclist',    icon:I.bike,       name:'Ciclist',           desc:'30+ minute de ciclism înregistrate',             check: s=>s.cycleMin>=30,      grad:'linear-gradient(135deg,#d1fae5,#a7f3d0)', color:'#059669' },
+    { id:'runner',     icon:I.medal,      name:'Alergător',         desc:'30+ minute de alergare înregistrate',            check: s=>s.runMin>=30,        grad:'linear-gradient(135deg,#e0e7ff,#c7d2fe)', color:'#4338ca' },
+    { id:'ovr50',      icon:I.star,       name:'Super Erou',        desc:'Depășit obiectivul de pași cu 50% sau mai mult', check: s=>s.goalSteps>0&&s.steps>=s.goalSteps*1.5, grad:'linear-gradient(135deg,#f0fdf4,#bbf7d0)', color:'#16a34a' },
 ];
 
 function calcCal(met,durMin,kg){ return Math.round(met*kg*(durMin/60)); }
@@ -308,7 +397,7 @@ function pct(val,max){ return max>0?Math.min(100,(val/max)*100):0; }
 Chart.defaults.font.family = "'Inter', sans-serif";
 Chart.defaults.font.size = 11;
 Chart.defaults.color = '#7c7f74';
-const TOOLTIP = { backgroundColor:'#fff', titleColor:'#1F1F1F', bodyColor:'#494949', borderColor:'#E7E8DC', borderWidth:1, cornerRadius:8, padding:10, boxPadding:4, usePointStyle:true, titleFont:{weight:'600'} };
+const TOOLTIP = { backgroundColor:'#1F1F1F', titleColor:'#fff', bodyColor:'#d1d5db', borderColor:'transparent', borderWidth:0, cornerRadius:10, padding:12, boxPadding:4, usePointStyle:true, titleFont:{weight:'600'} };
 let weeklyChart;
 function buildWeeklyWithData(weekRows) {
     const byDate = {};
@@ -322,17 +411,21 @@ function buildWeeklyWithData(weekRows) {
         cals.push(byDate[key]?.cal || 0);
     }
     if (weeklyChart) weeklyChart.destroy();
-    weeklyChart = new Chart(document.getElementById('weeklyChart'), {
+    const ctx = document.getElementById('weeklyChart').getContext('2d');
+    const gradSteps = ctx.createLinearGradient(0,0,0,220);
+    gradSteps.addColorStop(0,'rgba(99,102,241,.85)');
+    gradSteps.addColorStop(1,'rgba(139,92,246,.25)');
+    weeklyChart = new Chart(ctx, {
         data:{ labels, datasets:[
-            { type:'bar', label:'Pași', data:steps, backgroundColor:'#C5DC53', borderRadius:6, maxBarThickness:30, yAxisID:'y' },
-            { type:'line', label:'Calorii', data:cals, borderColor:'#2DA4A8', backgroundColor:'#2DA4A8', tension:.35, borderWidth:2, pointRadius:3, yAxisID:'y1' }
+            { type:'bar', label:'Pași', data:steps, backgroundColor: gradSteps, borderColor:'#8b5cf6', borderWidth:1.5, borderRadius:8, maxBarThickness:32, yAxisID:'y' },
+            { type:'line', label:'Calorii', data:cals, borderColor:'#f97316', backgroundColor:'rgba(249,115,22,.15)', fill:true, tension:.4, borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#f97316', yAxisID:'y1' }
         ]},
         options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
-            plugins:{ legend:{ display:true, position:'bottom', labels:{ boxWidth:8, boxHeight:8, usePointStyle:true, padding:16 }}, tooltip:TOOLTIP },
+            plugins:{ legend:{ display:true, position:'bottom', labels:{ boxWidth:8, boxHeight:8, usePointStyle:true, padding:16, color:'#7c7f74' }}, tooltip:TOOLTIP },
             scales:{
-                x:{ grid:{ display:false }, border:{ display:false }},
-                y:{ position:'left', beginAtZero:true, grid:{ color:'#E7E8DC', drawTicks:false }, border:{ display:false }, ticks:{ maxTicksLimit:5 }},
-                y1:{ position:'right', beginAtZero:true, grid:{ display:false }, border:{ display:false }, ticks:{ maxTicksLimit:5 }}
+                x:{ grid:{ display:false }, border:{ display:false }, ticks:{ color:'#7c7f74' }},
+                y:{ position:'left', beginAtZero:true, grid:{ color:'#E7E8DC', drawTicks:false }, border:{ display:false }, ticks:{ maxTicksLimit:5, color:'#7c7f74' }},
+                y1:{ position:'right', beginAtZero:true, grid:{ display:false }, border:{ display:false }, ticks:{ maxTicksLimit:5, color:'#7c7f74' }}
             }}
     });
 }
@@ -403,17 +496,24 @@ function renderActList() {
 let newBadgeIds = new Set();
 function renderBadges() {
     const earned = new Set(ST.badges);
+    const n = BADGES.filter(b=>earned.has(b.id)).length;
     document.getElementById('badgesGrid').innerHTML = BADGES.map(b=>{
         const ok=earned.has(b.id), isN=newBadgeIds.has(b.id);
-        return `<div class="relative border border-line rounded-md p-4 text-center transition-all ${ok?'bg-white':'bg-app opacity-60'}">
-            ${isN?'<span class="absolute top-2 right-2 ui-badge-brand">Nou</span>':''}
-            <span class="inline-flex items-center justify-center mb-1.5 ${ok?'text-primary-ink':'text-mid-gray'}">${b.icon}</span>
-            <div class="font-semibold text-xs mb-1 text-ink">${b.name}</div>
-            <div class="text-xs text-mid-gray leading-tight">${b.desc}</div>
+        const iconBg = ok ? b.grad : 'linear-gradient(135deg,#f0f0ec,#e8e8e0)';
+        const iconColor = ok ? b.color : '#9ca3af';
+        return `<div class="badge-card relative p-4 text-center ${ok?'earned':'locked'}">
+            ${isN?'<span class="badge-new-pill">NOU</span>':''}
+            <div class="badge-icon-wrap" style="background:${iconBg}">
+                <span style="color:${iconColor}">${b.icon}</span>
+            </div>
+            <div class="font-bricolage font-semibold text-sm mb-1 ${ok?'text-ink':'text-mid-gray'}">${b.name}</div>
+            <div class="text-xs leading-snug ${ok?'text-mid-gray':'text-mid-gray/70'}">${b.desc}</div>
+            ${ok?`<div class="mt-2.5 inline-flex items-center gap-1 text-[10px] font-bold rounded-full px-2 py-0.5" style="background:${b.grad};color:${b.color}">✓ Obținut</div>`:'<div class="mt-2.5 inline-flex items-center gap-1 text-[10px] font-medium rounded-full px-2 py-0.5 bg-muddywhite text-mid-gray">🔒 Blocat</div>'}
         </div>`;
     }).join('');
-    const n = BADGES.filter(b=>earned.has(b.id)).length;
     document.getElementById('awardsCount').textContent = n+' / '+BADGES.length+' obținute';
+    const fill = document.getElementById('awardsProgFill');
+    if (fill) fill.style.width = (n/BADGES.length*100)+'%';
 }
 
 function checkBadges() {

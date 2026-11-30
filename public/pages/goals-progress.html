@@ -9,15 +9,50 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tailwind.css"/>
 <style>
-.gc-bar { height: 100%; border-radius: 9999px; background: #B2C744; transition: width 1s cubic-bezier(.4,0,.2,1); }
+/* progress bars - per card accent */
+.gc-bar { height: 100%; border-radius: 9999px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+.gc-bar-steps { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+.gc-bar-cal   { background: linear-gradient(90deg, #f97316, #ef4444); }
+.gc-bar-dist  { background: linear-gradient(90deg, #0ea5e9, #06b6d4); }
+.gc-bar-time  { background: linear-gradient(90deg, #10b981, #84cc16); }
+
+/* goal card icon backgrounds */
+.icon-steps { background: linear-gradient(135deg, #ede9fe, #ddd6fe); color: #7c3aed; }
+.icon-cal   { background: linear-gradient(135deg, #ffedd5, #fed7aa); color: #ea580c; }
+.icon-dist  { background: linear-gradient(135deg, #e0f2fe, #bae6fd); color: #0284c7; }
+.icon-time  { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #059669; }
+
+/* stat cards top border accent */
+.stat-card-steps { border-top: 3px solid #8b5cf6; }
+.stat-card-cal   { border-top: 3px solid #f97316; }
+.stat-card-dist  { border-top: 3px solid #0ea5e9; }
+.stat-card-time  { border-top: 3px solid #10b981; }
+
+/* summary stat accent icons */
+.ss-icon-1 { color: #8b5cf6; }
+.ss-icon-2 { color: #f97316; }
+.ss-icon-3 { color: #0ea5e9; }
+.ss-icon-4 { color: #10b981; }
+
 .cmt-btn { transition: all .15s; }
 .cmt-btn.active { background: #1F1F1F; color: #fff; border-color: transparent; }
 .editing-banner { display: none; }
 .editing-banner.show { display: flex; }
+
+/* hero gradient bar */
+.hero-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 40%, #B2C744 100%); }
+
+/* pct badge per metric */
+.pct-steps { color: #7c3aed; background: #ede9fe; }
+.pct-cal   { color: #ea580c; background: #ffedd5; }
+.pct-dist  { color: #0284c7; background: #e0f2fe; }
+.pct-time  { color: #059669; background: #d1fae5; }
+.pct-badge { font-size: .7rem; font-weight: 700; padding: .15rem .5rem; border-radius: 9999px; }
+
 #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; transition: all .25s; display: flex; align-items: center; gap: .5rem; background: #1F1F1F; color: #fff; padding: .75rem 1.25rem; border-radius: .625rem; font-weight: 500; font-size: .875rem; max-width: 90vw; opacity: 0; transform: translateY(.5rem); pointer-events: none; box-shadow: 0 10px 30px rgba(31,31,31,.2); }
 #toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-#toast.green { background: #166534; }
-#toast.red   { background: #991b1b; }
+#toast.green { background: linear-gradient(135deg, #166534, #15803d); }
+#toast.red   { background: linear-gradient(135deg, #991b1b, #b91c1c); }
 .modal-overlay { display: none; }
 .modal-overlay.open { display: flex; }
 </style>
@@ -49,38 +84,54 @@
 <main class="max-w-7xl mx-auto px-4 md:px-8 pb-16">
 
     <!-- HERO -->
-    <div class="py-7 flex justify-between items-end flex-wrap gap-4">
+    <div class="rounded-2xl hero-gradient p-7 mb-6 mt-5 flex justify-between items-end flex-wrap gap-4" style="min-height:110px">
         <div>
-            <h1 class="font-bricolage text-2xl md:text-3xl tracking-tight text-ink">Obiective &amp; Progres</h1>
-            <p class="text-mid-gray text-sm mt-1">Setează-ți obiectivele, înregistrează progresul zilnic și urmărește evoluția</p>
+            <h1 class="font-bricolage text-2xl md:text-3xl tracking-tight text-white">Obiective &amp; Progres</h1>
+            <p class="text-white/75 text-sm mt-1">Setează-ți obiectivele, înregistrează progresul zilnic și urmărește evoluția</p>
         </div>
-        <span class="ui-badge-neutral" id="heroDate">—</span>
+        <span class="bg-white/20 text-white text-xs font-medium px-3 py-1.5 rounded-full backdrop-blur-sm" id="heroDate">—</span>
     </div>
 
     <!-- SUMMARY STATS -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="ui-card p-5">
-            <svg class="w-5 h-5 text-mid-gray mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>
-            <div class="ui-stat-label">Total pași înregistrați</div>
-            <div class="font-bricolage text-2xl text-ink leading-none mt-1" id="ssTotalSteps">0</div>
+        <div class="ui-card p-5 stat-card-steps">
+            <div class="flex items-center gap-2 mb-3">
+                <div class="w-8 h-8 rounded-lg icon-steps flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>
+                </div>
+                <div class="ui-stat-label">Total pași înregistrați</div>
+            </div>
+            <div class="font-bricolage text-2xl text-ink leading-none" id="ssTotalSteps">0</div>
             <div class="text-xs text-mid-gray mt-1">în tot istoricul</div>
         </div>
-        <div class="ui-card p-5">
-            <svg class="w-5 h-5 text-mid-gray mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-            <div class="ui-stat-label">Zile cu obiectiv atins</div>
-            <div class="font-bricolage text-2xl text-ink leading-none mt-1" id="ssGoalDays">0</div>
+        <div class="ui-card p-5 stat-card-cal">
+            <div class="flex items-center gap-2 mb-3">
+                <div class="w-8 h-8 rounded-lg icon-cal flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                </div>
+                <div class="ui-stat-label">Zile cu obiectiv atins</div>
+            </div>
+            <div class="font-bricolage text-2xl text-ink leading-none" id="ssGoalDays">0</div>
             <div class="text-xs text-mid-gray mt-1">obiectiv de pași</div>
         </div>
-        <div class="ui-card p-5">
-            <svg class="w-5 h-5 text-mid-gray mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-            <div class="ui-stat-label">Media pași/zi</div>
-            <div class="font-bricolage text-2xl text-ink leading-none mt-1" id="ssAvgSteps">0</div>
+        <div class="ui-card p-5 stat-card-dist">
+            <div class="flex items-center gap-2 mb-3">
+                <div class="w-8 h-8 rounded-lg icon-dist flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                </div>
+                <div class="ui-stat-label">Media pași/zi</div>
+            </div>
+            <div class="font-bricolage text-2xl text-ink leading-none" id="ssAvgSteps">0</div>
             <div class="text-xs text-mid-gray mt-1">din zilele cu date</div>
         </div>
-        <div class="ui-card p-5">
-            <svg class="w-5 h-5 text-mid-gray mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <div class="ui-stat-label">Cea mai activă zi</div>
-            <div class="font-bricolage text-2xl text-ink leading-none mt-1" id="ssBestDay">—</div>
+        <div class="ui-card p-5 stat-card-time">
+            <div class="flex items-center gap-2 mb-3">
+                <div class="w-8 h-8 rounded-lg icon-time flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div class="ui-stat-label">Cea mai activă zi</div>
+            </div>
+            <div class="font-bricolage text-2xl text-ink leading-none" id="ssBestDay">—</div>
             <div class="text-xs text-mid-gray mt-1" id="ssBestDaySteps">— pași</div>
         </div>
     </div>
@@ -92,19 +143,19 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
 
         <!-- Steps -->
-        <div class="ui-card p-5 flex flex-col" id="gc-steps">
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-9 h-9 rounded-md bg-muddywhite text-dark-gray flex items-center justify-center">
-                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>
-                </div>
-                <div>
+        <div class="ui-card p-5 flex flex-col stat-card-steps" id="gc-steps">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl icon-steps flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/></svg>
+                    </div>
                     <div class="ui-stat-label">Pași zilnici</div>
-                    <div class="text-sm font-semibold text-ink" id="gp-steps">0%</div>
                 </div>
+                <span class="pct-badge pct-steps" id="gp-steps">0%</span>
             </div>
             <div class="font-bricolage text-3xl leading-none tracking-tight mb-1 text-ink" id="gv-steps">0</div>
             <div class="text-xs text-mid-gray mb-3">din <span id="gt-steps">10.000</span> pași obiectiv</div>
-            <div class="bg-muddywhite rounded-full h-1.5 overflow-hidden mb-4"><div class="gc-bar" id="gb-steps" style="width:0%"></div></div>
+            <div class="rounded-full h-2 overflow-hidden mb-4" style="background:#ede9fe"><div class="gc-bar gc-bar-steps" id="gb-steps" style="width:0%"></div></div>
             <div class="flex gap-2 items-center mt-auto">
                 <input class="ui-input flex-1" type="number" id="gi-steps" placeholder="Obiectiv nou…" min="100">
                 <button class="ui-btn-secondary ui-btn-sm shrink-0" onclick="saveGoal('steps')">Salvează</button>
@@ -112,19 +163,19 @@
         </div>
 
         <!-- Calories -->
-        <div class="ui-card p-5 flex flex-col" id="gc-cal">
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-9 h-9 rounded-md bg-muddywhite text-dark-gray flex items-center justify-center">
-                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-                </div>
-                <div>
+        <div class="ui-card p-5 flex flex-col stat-card-cal" id="gc-cal">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl icon-cal flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                    </div>
                     <div class="ui-stat-label">Calorii arse</div>
-                    <div class="text-sm font-semibold text-ink" id="gp-cal">0%</div>
                 </div>
+                <span class="pct-badge pct-cal" id="gp-cal">0%</span>
             </div>
             <div class="font-bricolage text-3xl leading-none tracking-tight mb-1 text-ink" id="gv-cal">0</div>
             <div class="text-xs text-mid-gray mb-3">din <span id="gt-cal">500</span> kcal obiectiv</div>
-            <div class="bg-muddywhite rounded-full h-1.5 overflow-hidden mb-4"><div class="gc-bar" id="gb-cal" style="width:0%"></div></div>
+            <div class="rounded-full h-2 overflow-hidden mb-4" style="background:#ffedd5"><div class="gc-bar gc-bar-cal" id="gb-cal" style="width:0%"></div></div>
             <div class="flex gap-2 items-center mt-auto">
                 <input class="ui-input flex-1" type="number" id="gi-cal" placeholder="Obiectiv nou…" min="50">
                 <button class="ui-btn-secondary ui-btn-sm shrink-0" onclick="saveGoal('cal')">Salvează</button>
@@ -132,19 +183,19 @@
         </div>
 
         <!-- Distance -->
-        <div class="ui-card p-5 flex flex-col" id="gc-dist">
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-9 h-9 rounded-md bg-muddywhite text-dark-gray flex items-center justify-center">
-                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                </div>
-                <div>
+        <div class="ui-card p-5 flex flex-col stat-card-dist" id="gc-dist">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl icon-dist flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </div>
                     <div class="ui-stat-label">Distanță parcursă</div>
-                    <div class="text-sm font-semibold text-ink" id="gp-dist">0%</div>
                 </div>
+                <span class="pct-badge pct-dist" id="gp-dist">0%</span>
             </div>
             <div class="font-bricolage text-3xl leading-none tracking-tight mb-1 text-ink" id="gv-dist">0</div>
             <div class="text-xs text-mid-gray mb-3">din <span id="gt-dist">8</span> km obiectiv</div>
-            <div class="bg-muddywhite rounded-full h-1.5 overflow-hidden mb-4"><div class="gc-bar" id="gb-dist" style="width:0%"></div></div>
+            <div class="rounded-full h-2 overflow-hidden mb-4" style="background:#e0f2fe"><div class="gc-bar gc-bar-dist" id="gb-dist" style="width:0%"></div></div>
             <div class="flex gap-2 items-center mt-auto">
                 <input class="ui-input flex-1" type="number" id="gi-dist" placeholder="Obiectiv nou…" min="0.5" step="0.5">
                 <button class="ui-btn-secondary ui-btn-sm shrink-0" onclick="saveGoal('dist')">Salvează</button>
@@ -152,19 +203,19 @@
         </div>
 
         <!-- Active time -->
-        <div class="ui-card p-5 flex flex-col" id="gc-time">
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-9 h-9 rounded-md bg-muddywhite text-dark-gray flex items-center justify-center">
-                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
-                </div>
-                <div>
+        <div class="ui-card p-5 flex flex-col stat-card-time" id="gc-time">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl icon-time flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+                    </div>
                     <div class="ui-stat-label">Timp activ</div>
-                    <div class="text-sm font-semibold text-ink" id="gp-time">0%</div>
                 </div>
+                <span class="pct-badge pct-time" id="gp-time">0%</span>
             </div>
             <div class="font-bricolage text-3xl leading-none tracking-tight mb-1 text-ink" id="gv-time">0</div>
             <div class="text-xs text-mid-gray mb-3">din <span id="gt-time">30</span> min obiectiv</div>
-            <div class="bg-muddywhite rounded-full h-1.5 overflow-hidden mb-4"><div class="gc-bar" id="gb-time" style="width:0%"></div></div>
+            <div class="rounded-full h-2 overflow-hidden mb-4" style="background:#d1fae5"><div class="gc-bar gc-bar-time" id="gb-time" style="width:0%"></div></div>
             <div class="flex gap-2 items-center mt-auto">
                 <input class="ui-input flex-1" type="number" id="gi-time" placeholder="Obiectiv nou…" min="5">
                 <button class="ui-btn-secondary ui-btn-sm shrink-0" onclick="saveGoal('time')">Salvează</button>
@@ -221,10 +272,10 @@
         <div class="ui-card p-6">
             <div class="font-bricolage text-base text-ink mb-3">Evoluție, ultimele 7 zile</div>
             <div class="flex gap-2 flex-wrap mb-4">
-                <button class="cmt-btn active px-3 py-1 rounded-md text-xs font-medium border border-line text-dark-gray" onclick="setChartMetric('steps',this)">Pași</button>
-                <button class="cmt-btn px-3 py-1 rounded-md text-xs font-medium border border-line text-dark-gray" onclick="setChartMetric('cal',this)">Calorii</button>
-                <button class="cmt-btn px-3 py-1 rounded-md text-xs font-medium border border-line text-dark-gray" onclick="setChartMetric('dist',this)">Distanță</button>
-                <button class="cmt-btn px-3 py-1 rounded-md text-xs font-medium border border-line text-dark-gray" onclick="setChartMetric('time',this)">Timp</button>
+                <button class="cmt-btn active px-3 py-1.5 rounded-lg text-xs font-semibold border border-line text-dark-gray" data-metric="steps" onclick="setChartMetric('steps',this)">👟 Pași</button>
+                <button class="cmt-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-line text-dark-gray" data-metric="cal" onclick="setChartMetric('cal',this)">🔥 Calorii</button>
+                <button class="cmt-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-line text-dark-gray" data-metric="dist" onclick="setChartMetric('dist',this)">📍 Distanță</button>
+                <button class="cmt-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-line text-dark-gray" data-metric="time" onclick="setChartMetric('time',this)">⏱ Timp</button>
             </div>
             <div class="relative" style="height:260px">
                 <canvas id="progressChart"></canvas>
@@ -397,10 +448,10 @@ function renderStats() {
 }
 
 const METRIC_META = {
-    steps: { label:'Pași',            unit:'pași', goal:() => goals.steps },
-    cal:   { label:'Calorii (kcal)',   unit:'kcal', goal:() => goals.cal   },
-    dist:  { label:'Distanță (km)',    unit:'km',   goal:() => goals.dist  },
-    time:  { label:'Timp activ (min)', unit:'min',  goal:() => goals.time  },
+    steps: { label:'Pași',            unit:'pași', goal:() => goals.steps, barColor:'rgba(139,92,246,.75)', barBorder:'#8b5cf6', gradStart:'rgba(139,92,246,.85)', gradEnd:'rgba(139,92,246,.2)', goalColor:'#a78bfa' },
+    cal:   { label:'Calorii (kcal)',   unit:'kcal', goal:() => goals.cal,   barColor:'rgba(249,115,22,.75)', barBorder:'#f97316', gradStart:'rgba(249,115,22,.85)', gradEnd:'rgba(249,115,22,.2)', goalColor:'#fb923c' },
+    dist:  { label:'Distanță (km)',    unit:'km',   goal:() => goals.dist,  barColor:'rgba(14,165,233,.75)', barBorder:'#0ea5e9', gradStart:'rgba(14,165,233,.85)', gradEnd:'rgba(14,165,233,.2)', goalColor:'#38bdf8' },
+    time:  { label:'Timp activ (min)', unit:'min',  goal:() => goals.time,  barColor:'rgba(16,185,129,.75)', barBorder:'#10b981', gradStart:'rgba(16,185,129,.85)', gradEnd:'rgba(16,185,129,.2)', goalColor:'#34d399' },
 };
 
 function renderChart() {
@@ -417,19 +468,23 @@ function renderChart() {
     const goalLine = Array(7).fill(meta.goal());
 
     if (chart) chart.destroy();
-    chart = new Chart(document.getElementById('progressChart').getContext('2d'), {
+    const ctx = document.getElementById('progressChart').getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 260);
+    grad.addColorStop(0, meta.gradStart);
+    grad.addColorStop(1, meta.gradEnd);
+    chart = new Chart(ctx, {
         data: {
             labels,
             datasets: [
-                { type:'bar', label: meta.label, data, backgroundColor:'#C5DC53', borderColor:'#B2C744', borderWidth:1, borderRadius:6, order:2, maxBarThickness:34 },
-                { type:'line', label:'Obiectiv', data: goalLine, borderColor:'#7c7f74', borderDash:[5,4], borderWidth:1.5, pointRadius:0, fill:false, order:1 },
+                { type:'bar', label: meta.label, data, backgroundColor: grad, borderColor: meta.barBorder, borderWidth:1.5, borderRadius:8, order:2, maxBarThickness:36 },
+                { type:'line', label:'Obiectiv', data: goalLine, borderColor: meta.goalColor, borderDash:[6,4], borderWidth:2, pointRadius:0, fill:false, order:1 },
             ],
         },
         options: {
             responsive:true, maintainAspectRatio:false, font:{ family:"'Inter', sans-serif" },
             plugins: {
                 legend: { labels:{ color:'#7c7f74', font:{size:11}, boxWidth:10, usePointStyle:true } },
-                tooltip: { backgroundColor:'#fff', titleColor:'#1F1F1F', bodyColor:'#494949', borderColor:'#E7E8DC', borderWidth:1, cornerRadius:8, padding:10,
+                tooltip: { backgroundColor:'#1F1F1F', titleColor:'#fff', bodyColor:'#d1d5db', borderColor:'transparent', borderWidth:0, cornerRadius:10, padding:12,
                     callbacks: { label: c => ' ' + c.dataset.label + ': ' + c.parsed.y.toLocaleString('ro-RO') + ' ' + meta.unit } },
             },
             scales: {

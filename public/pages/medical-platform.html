@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>MedVitalis · Platformă Medicală</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="/css/tailwind.css"/>
@@ -210,6 +210,141 @@ tbody tr:hover{background:var(--surface2)}
   .vitals-form-row{grid-template-columns:1fr 1fr}
   .profile-grid{grid-template-columns:1fr}
 }
+
+/* ── DESIGN ÎMBUNĂTĂȚIT ─────────────────────────────────── */
+
+/* Hero banner comun */
+.hero-banner {
+    background: linear-gradient(135deg,#667eea 0%,#764ba2 40%,#B2C744 100%);
+    border-radius: 16px; padding: 24px 28px; margin-bottom: 1.5rem;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem; min-height: 110px;
+}
+.hero-banner h2 { font-size: 1.45rem; font-weight: 800; color: #fff; font-family: 'Bricolage Grotesque', 'Inter', sans-serif; letter-spacing: -.3px; }
+.hero-banner p  { font-size: .82rem; color: rgba(255,255,255,.72); margin-top: 3px; }
+.hero-banner-icon {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(255,255,255,.2); border: 2px solid rgba(255,255,255,.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0;
+}
+.hero-btn {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .5rem 1.1rem; border-radius: 20px; font-size: .82rem; font-weight: 600;
+    background: rgba(255,255,255,.2); color: #fff;
+    border: 1.5px solid rgba(255,255,255,.4);
+    backdrop-filter: blur(4px); transition: all .2s; cursor: pointer;
+}
+.hero-btn:hover { background: rgba(255,255,255,.3); }
+
+/* Sidebar redesign */
+.sidebar { background: #fff; border-right: 1px solid var(--border); }
+.sidebar-brand {
+    display: flex; align-items: center; gap: .6rem;
+    padding: 1rem .85rem 1.25rem; margin-bottom: .25rem;
+    border-bottom: 1px solid var(--border);
+}
+.sidebar-brand-icon {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1rem; flex-shrink: 0;
+}
+.sidebar-brand-name { font-size: .9rem; font-weight: 700; color: var(--text); }
+.side-item.active {
+    background: linear-gradient(135deg,rgba(102,126,234,.15),rgba(118,75,162,.12));
+    color: #5b21b6; font-weight: 600;
+    border-left: 3px solid #764ba2; padding-left: calc(.85rem - 3px);
+}
+.side-item { transition: all .15s; border-left: 3px solid transparent; }
+.side-item:hover { background: rgba(102,126,234,.07); color: #5b21b6; }
+
+/* Stat cards colorate */
+.stat-card { border-top: 3px solid var(--sc-color, var(--border)); }
+.stat-card-violet { --sc-color: #764ba2; }
+.stat-card-teal   { --sc-color: #0d9488; }
+.stat-card-amber  { --sc-color: #d97706; }
+.stat-card-rose   { --sc-color: #e11d48; }
+.stat-icon-box {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; margin-bottom: .5rem;
+}
+.sib-violet { background: linear-gradient(135deg,#ede9fe,#c4b5fd); }
+.sib-teal   { background: linear-gradient(135deg,#ccfbf1,#99f6e4); }
+.sib-amber  { background: linear-gradient(135deg,#fef3c7,#fde68a); }
+.sib-rose   { background: linear-gradient(135deg,#ffe4e6,#fecdd3); }
+
+/* Butoane primare gradient violet */
+.btn-primary {
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: #fff; border-radius: 10px; padding: .75rem 1.25rem;
+    font-size: .9rem; font-weight: 600; transition: all .2s;
+    display: inline-flex; align-items: center; gap: .45rem; border: none;
+    box-shadow: 0 3px 10px rgba(118,75,162,.3);
+}
+.btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+.btn-green {
+    background: linear-gradient(135deg,#10b981,#059669);
+    color: #fff; border-radius: 9px; padding: .65rem 1.1rem;
+    font-size: .86rem; font-weight: 600; transition: all .2s;
+    display: inline-flex; align-items: center; gap: .4rem; border: none;
+    box-shadow: 0 2px 8px rgba(16,185,129,.3);
+}
+.btn-green:hover { opacity: .9; transform: translateY(-1px); }
+
+/* Filter pills gradient active */
+.filter-pill:hover, .filter-pill.active {
+    background: linear-gradient(135deg,rgba(102,126,234,.15),rgba(118,75,162,.12));
+    border-color: #764ba2; color: #5b21b6;
+}
+
+/* Search box focus violet */
+.search-box input:focus { border-color: #764ba2; box-shadow: 0 0 0 3px rgba(118,75,162,.12); }
+.f-input:focus { border-color: #764ba2; outline: none; box-shadow: 0 0 0 3px rgba(118,75,162,.15); }
+.f-textarea:focus { border-color: #764ba2; outline: none; box-shadow: 0 0 0 3px rgba(118,75,162,.15); }
+.f-select:focus { border-color: #764ba2; }
+
+/* Appointment date box gradient */
+.appt-date-box {
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: #fff; border-radius: 12px;
+}
+.appt-card { border-left: 3px solid #764ba2; transition: box-shadow .2s, transform .15s; }
+.appt-card:hover { box-shadow: 0 6px 20px rgba(118,75,162,.15); transform: translateX(2px); }
+
+/* Nutritionist card cover gradient */
+.nut-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(118,75,162,.18); }
+.nut-avatar { background: linear-gradient(135deg,#e0e7ff,#f3e8ff); border-color: #c4b5fd; }
+.nut-spec { color: #5b21b6; }
+
+/* Chip violet */
+.chip-blue { background: linear-gradient(135deg,rgba(102,126,234,.15),rgba(118,75,162,.12)); color: #5b21b6; }
+
+/* Profile avatar gradient */
+.profile-avatar-big {
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: #fff; border-color: #c4b5fd;
+}
+
+/* Card hover gradient border accent */
+.card { transition: box-shadow .2s, transform .15s; }
+.card:hover { box-shadow: 0 4px 20px rgba(118,75,162,.1); }
+
+/* Table header violet accent */
+thead th { color: #5b21b6; border-bottom-color: #c4b5fd; }
+tbody tr:hover { background: rgba(102,126,234,.05); }
+
+/* Modal header gradient line */
+.modal-header { border-bottom: 2px solid; border-image: linear-gradient(90deg,#667eea,#764ba2,#B2C744) 1; }
+.modal-title { background: linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+/* Toast info violet */
+.toast.info { border-color: #764ba2; color: #5b21b6; }
+
+/* Topnav logo gradient */
+.nav-logo { background: linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.nav-logo span { background: linear-gradient(135deg,#764ba2,#B2C744); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 </style>
 </head>
 <body>
@@ -264,6 +399,10 @@ tbody tr:hover{background:var(--surface2)}
   <!-- SIDEBAR + MAIN -->
   <div class="app-layout">
     <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+        <div class="sidebar-brand-name">MedVitalis</div>
+      </div>
       <button class="side-item active" id="si-dashboard" onclick="showSection('dashboard')"><i class="bi bi-speedometer2"></i> Panou</button>
       <button class="side-item" id="si-history" onclick="showSection('history')"><i class="bi bi-journal-medical"></i> Istoric Medical</button>
       <button class="side-item" id="si-vitals" onclick="showSection('vitals')"><i class="bi bi-heart-pulse"></i> Parametri Vitali</button>
@@ -283,24 +422,46 @@ tbody tr:hover{background:var(--surface2)}
       <!-- DASHBOARD -->
       <section id="sec-dashboard">
         <div id="todayAlert"></div>
-        <div class="section-head">
-          <div class="section-title"><i class="bi bi-speedometer2"></i> <span id="dashWelcome">Bun venit!</span></div>
+        <div class="hero-banner">
+          <div>
+            <p style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.7);margin-bottom:4px">Platforma ta medicală</p>
+            <h2 id="dashWelcome">Bun venit!</h2>
+            <p>Monitorizează-ți sănătatea și gestionează consultațiile</p>
+          </div>
+          <div class="hero-banner-icon">🏥</div>
         </div>
         <div class="dash-grid" id="dashStats"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem" id="dashChartRow">
-          <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.75rem"><i class="bi bi-bar-chart"></i> Evoluție greutate (ultimele 6 înregistrări)</div><div class="chart-wrap"><canvas id="dashWeightChart"></canvas></div></div>
-          <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.75rem"><i class="bi bi-activity"></i> Ultima activitate</div><div id="dashActivity"></div></div>
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem">
+              <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#ede9fe,#c4b5fd);display:flex;align-items:center;justify-content:center;font-size:.9rem">📊</div>
+              <span style="font-weight:700;font-size:.9rem">Evoluție greutate</span>
+              <span style="font-size:.75rem;color:var(--text2);margin-left:auto">ultimele 6 înregistrări</span>
+            </div>
+            <div class="chart-wrap"><canvas id="dashWeightChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem">
+              <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#ccfbf1,#99f6e4);display:flex;align-items:center;justify-content:center;font-size:.9rem">⚡</div>
+              <span style="font-weight:700;font-size:.9rem">Ultima activitate</span>
+            </div>
+            <div id="dashActivity"></div>
+          </div>
         </div>
       </section>
 
       <!-- HISTORY -->
       <section id="sec-history" class="hidden">
-        <div class="section-head">
-          <div class="section-title"><i class="bi bi-journal-medical"></i> Istoric Medical</div>
-          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-            <button class="btn-green btn-sm" onclick="openHistoryModal()"><i class="bi bi-plus-lg"></i> Adaugă înregistrare</button>
-            <button class="btn-ghost btn-sm" onclick="exportMedical()"><i class="bi bi-download"></i> Export</button>
-            <button class="btn-ghost btn-sm" onclick="document.getElementById('importMedInput').click()"><i class="bi bi-upload"></i> Import</button>
+        <div class="hero-banner">
+          <div>
+            <p style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.7);margin-bottom:4px">Dosarul tău medical</p>
+            <h2>Istoric Medical</h2>
+            <p>Consultații, analize, tratamente și vaccinuri</p>
+          </div>
+          <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+            <button class="hero-btn" onclick="openHistoryModal()"><i class="bi bi-plus-lg"></i> Adaugă</button>
+            <button class="hero-btn" onclick="exportMedical()"><i class="bi bi-download"></i> Export</button>
+            <button class="hero-btn" onclick="document.getElementById('importMedInput').click()"><i class="bi bi-upload"></i> Import</button>
             <input type="file" id="importMedInput" accept=".json" hidden/>
           </div>
         </div>
@@ -330,15 +491,40 @@ tbody tr:hover{background:var(--surface2)}
 
       <!-- VITALS -->
       <section id="sec-vitals" class="hidden">
-        <div class="section-head">
-          <div class="section-title"><i class="bi bi-heart-pulse"></i> Parametri Vitali</div>
-          <button class="btn-green btn-sm" onclick="openVitalsModal()"><i class="bi bi-plus-lg"></i> Adaugă înregistrare</button>
+        <div class="hero-banner">
+          <div>
+            <p style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.7);margin-bottom:4px">Sănătatea ta în cifre</p>
+            <h2>Parametri Vitali</h2>
+            <p>Greutate, tensiune, glicemie și puls</p>
+          </div>
+          <button class="hero-btn" onclick="openVitalsModal()"><i class="bi bi-plus-lg"></i> Adaugă înregistrare</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
-          <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.5rem">Evoluție greutate (kg)</div><div class="chart-wrap"><canvas id="weightChart"></canvas></div></div>
-          <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.5rem">Evoluție glicemie (mg/dL)</div><div class="chart-wrap"><canvas id="glycChart"></canvas></div></div>
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem">
+              <div style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#ede9fe,#c4b5fd);display:flex;align-items:center;justify-content:center;font-size:.85rem">⚖️</div>
+              <span style="font-weight:700;font-size:.875rem">Evoluție greutate</span>
+              <span style="font-size:.72rem;color:var(--text2);margin-left:auto">kg</span>
+            </div>
+            <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem">
+              <div style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#fef3c7,#fde68a);display:flex;align-items:center;justify-content:center;font-size:.85rem">🩸</div>
+              <span style="font-weight:700;font-size:.875rem">Evoluție glicemie</span>
+              <span style="font-size:.72rem;color:var(--text2);margin-left:auto">mg/dL</span>
+            </div>
+            <div class="chart-wrap"><canvas id="glycChart"></canvas></div>
+          </div>
         </div>
-        <div class="card"><div style="font-weight:600;font-size:.9rem;margin-bottom:.5rem">Evoluție tensiune arterială (mmHg)</div><div class="chart-wrap" style="height:200px"><canvas id="bpChart"></canvas></div></div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem">
+            <div style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#ffe4e6,#fecdd3);display:flex;align-items:center;justify-content:center;font-size:.85rem">❤️</div>
+            <span style="font-weight:700;font-size:.875rem">Evoluție tensiune arterială</span>
+            <span style="font-size:.72rem;color:var(--text2);margin-left:auto">mmHg</span>
+          </div>
+          <div class="chart-wrap" style="height:200px"><canvas id="bpChart"></canvas></div>
+        </div>
         <div class="card" style="padding:0;overflow:hidden;margin-top:1.25rem">
           <div class="tbl-wrap">
             <table>
@@ -351,8 +537,13 @@ tbody tr:hover{background:var(--surface2)}
 
       <!-- NUTRITIONISTS -->
       <section id="sec-nutritionists" class="hidden">
-        <div class="section-head">
-          <div class="section-title"><i class="bi bi-people"></i> Nutriționiști Parteneri</div>
+        <div class="hero-banner">
+          <div>
+            <p style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.7);margin-bottom:4px">Echipa ta de experți</p>
+            <h2>Nutriționiști Parteneri</h2>
+            <p>Găsește specialistul potrivit pentru obiectivele tale</p>
+          </div>
+          <div class="hero-banner-icon">🥗</div>
         </div>
         <div class="filter-bar">
           <div class="search-box"><i class="bi bi-search"></i><input id="nutSearch" type="text" placeholder="Caută după nume..." oninput="renderNutritionists()"/></div>
@@ -377,9 +568,13 @@ tbody tr:hover{background:var(--surface2)}
 
       <!-- APPOINTMENTS -->
       <section id="sec-appointments" class="hidden">
-        <div class="section-head">
-          <div class="section-title"><i class="bi bi-calendar-check"></i> Programări</div>
-          <button class="btn-green btn-sm" onclick="openApptModal()"><i class="bi bi-plus-lg"></i> Programare nouă</button>
+        <div class="hero-banner">
+          <div>
+            <p style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.7);margin-bottom:4px">Agenda ta medicală</p>
+            <h2>Programări</h2>
+            <p>Consultații viitoare și istoricul vizitelor</p>
+          </div>
+          <button class="hero-btn" onclick="openApptModal()"><i class="bi bi-plus-lg"></i> Programare nouă</button>
         </div>
         <div id="apptUpcoming"></div>
         <div style="margin-top:1.25rem" id="apptPast"></div>
@@ -387,9 +582,13 @@ tbody tr:hover{background:var(--surface2)}
 
       <!-- PROFILE -->
       <section id="sec-profile" class="hidden">
-        <div class="section-head">
-          <div class="section-title"><i class="bi bi-person-circle"></i> Profilul meu</div>
-          <button class="btn-ghost btn-sm" onclick="openProfileEditModal()"><i class="bi bi-pencil"></i> Editează</button>
+        <div class="hero-banner">
+          <div>
+            <p style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.7);margin-bottom:4px">Datele tale personale</p>
+            <h2>Profilul meu</h2>
+            <p>Informații de sănătate și preferințe medicale</p>
+          </div>
+          <button class="hero-btn" onclick="openProfileEditModal()"><i class="bi bi-pencil"></i> Editează profilul</button>
         </div>
         <div class="profile-grid">
           <div class="card" style="text-align:center">
@@ -727,10 +926,30 @@ function renderDashboard() {
   const bmi = lastVital && currentUser.height ? (lastVital.weight / Math.pow(currentUser.height/100,2)).toFixed(1) : (currentUser.height && currentUser.weight ? (currentUser.weight/Math.pow(currentUser.height/100,2)).toFixed(1) : '—');
 
   document.getElementById('dashStats').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Înregistrări medicale</div><div class="stat-value" style="color:var(--primary)">${history.length}</div><div class="stat-sub">total în istoric</div></div>
-    <div class="stat-card"><div class="stat-label">Programări viitoare</div><div class="stat-value" style="color:var(--green)">${futureAppts.length}</div><div class="stat-sub">${futureAppts[0] ? 'Urm: '+fmtDate(futureAppts[0].date) : 'niciuna'}</div></div>
-    <div class="stat-card"><div class="stat-label">Ultima consultație</div><div class="stat-value" style="color:var(--amber);font-size:1.1rem">${lastConsult ? fmtDate(lastConsult.date) : '—'}</div><div class="stat-sub">${lastConsult ? esc(lastConsult.doctor||'') : '—'}</div></div>
-    <div class="stat-card"><div class="stat-label">IMC curent</div><div class="stat-value" style="color:var(--purple)">${bmi}</div><div class="stat-sub">${lastVital ? lastVital.weight+'kg' : currentUser.weight ? currentUser.weight+'kg' : '—'}</div></div>
+    <div class="stat-card stat-card-violet">
+      <div class="stat-icon-box sib-violet">📋</div>
+      <div class="stat-label">Înregistrări medicale</div>
+      <div class="stat-value" style="color:#5b21b6">${history.length}</div>
+      <div class="stat-sub">total în istoric</div>
+    </div>
+    <div class="stat-card stat-card-teal">
+      <div class="stat-icon-box sib-teal">📅</div>
+      <div class="stat-label">Programări viitoare</div>
+      <div class="stat-value" style="color:#0d9488">${futureAppts.length}</div>
+      <div class="stat-sub">${futureAppts[0] ? 'Urm: '+fmtDate(futureAppts[0].date) : 'niciuna'}</div>
+    </div>
+    <div class="stat-card stat-card-amber">
+      <div class="stat-icon-box sib-amber">🩺</div>
+      <div class="stat-label">Ultima consultație</div>
+      <div class="stat-value" style="color:#d97706;font-size:1.1rem">${lastConsult ? fmtDate(lastConsult.date) : '—'}</div>
+      <div class="stat-sub">${lastConsult ? esc(lastConsult.doctor||'') : '—'}</div>
+    </div>
+    <div class="stat-card stat-card-rose">
+      <div class="stat-icon-box sib-rose">⚖️</div>
+      <div class="stat-label">IMC curent</div>
+      <div class="stat-value" style="color:#e11d48">${bmi}</div>
+      <div class="stat-sub">${lastVital ? lastVital.weight+'kg' : currentUser.weight ? currentUser.weight+'kg' : '—'}</div>
+    </div>
   `;
 
   // weight chart

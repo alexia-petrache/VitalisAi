@@ -158,6 +158,55 @@ input,textarea{font-family:var(--font)}
 .lightbox { position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:9000; display:flex; align-items:center; justify-content:center; cursor:zoom-out; }
 .lightbox img { max-width:92vw; max-height:92vh; border-radius:.5rem; }
 
+/* sidebar header gradient accent */
+.conv-sidebar-header { background:linear-gradient(135deg,rgba(102,126,234,.08),rgba(178,199,68,.06)); }
+.conv-sidebar-title { background:linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-weight:700; }
+
+/* active tab indicator violet */
+.sidebar-tab.active { color:#5b21b6; border-bottom-color:#764ba2; }
+.sidebar-tab:hover { color:#374151; }
+
+/* active conv item violet */
+.conv-item.active { background:linear-gradient(135deg,rgba(102,126,234,.12),rgba(118,75,162,.1)); }
+.conv-item:hover { background:rgba(102,126,234,.06); }
+
+/* conv avatar gradient */
+.conv-avatar { background:linear-gradient(135deg,#e0e7ff,#f3e8ff); color:#5b21b6; }
+.conv-avatar.group { background:linear-gradient(135deg,#dbeafe,#e0e7ff); color:#1e5f8a; }
+
+/* unread badge violet */
+.conv-unread { background:linear-gradient(135deg,#667eea,#764ba2); }
+
+/* message bubbles — own messages gradient */
+.msg-group.mine .msg-bubble { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; border-color:#764ba2; }
+.msg-group.mine .msg-att-file { background:rgba(255,255,255,.18); color:#fff; }
+
+/* send button gradient */
+.send-btn { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; border-color:#764ba2; }
+.send-btn:hover { opacity:.85; background:linear-gradient(135deg,#667eea,#764ba2); }
+
+/* attach button hover violet */
+.attach-btn:hover { background:linear-gradient(135deg,rgba(102,126,234,.15),rgba(118,75,162,.12)); border-color:#764ba2; color:#5b21b6; }
+
+/* msg input focus violet */
+.msg-input:focus { border-color:#764ba2; box-shadow:0 0 0 3px rgba(118,75,162,.18); }
+.conv-search input:focus { border-color:#764ba2; box-shadow:0 0 0 3px rgba(118,75,162,.18); }
+.form-input:focus { border-color:#764ba2; box-shadow:0 0 0 3px rgba(118,75,162,.18); }
+
+/* chat header avatar gradient */
+.chat-header-avatar { background:linear-gradient(135deg,#e0e7ff,#f3e8ff); color:#5b21b6; }
+
+/* chat empty state gradient icon */
+.chat-empty-state .bi { background:linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+/* modal primary btn gradient */
+.btn-primary { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; border-color:transparent; }
+.btn-primary:hover { opacity:.9; }
+
+/* user result selected violet */
+.user-result-item.selected { background:linear-gradient(135deg,rgba(102,126,234,.12),rgba(118,75,162,.1)); }
+.emoji-opt.selected { border-color:#764ba2; background:linear-gradient(135deg,rgba(102,126,234,.12),rgba(118,75,162,.1)); }
+
 ::-webkit-scrollbar { width:5px; }
 ::-webkit-scrollbar-track { background:transparent; }
 ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
@@ -200,7 +249,9 @@ input,textarea{font-family:var(--font)}
 <!-- CHAT AREA -->
 <div class="chat-area" id="chatArea">
     <div class="chat-empty-state" id="emptyState">
-        <i class="bi bi-chat-heart"></i>
+        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;margin-bottom:.5rem">
+            <i class="bi bi-chat-heart" style="font-size:2rem;color:#fff;background:none;-webkit-text-fill-color:#fff"></i>
+        </div>
         <h3>Bine ai venit în Mesaje</h3>
         <p>Selectează o conversație sau pornește una nouă.</p>
         <div style="display:flex;gap:.5rem;margin-top:.5rem">

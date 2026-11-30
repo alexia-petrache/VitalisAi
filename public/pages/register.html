@@ -9,368 +9,620 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/tailwind.css"/>
     <style>
-    body::before {
-        content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-        background:
-            radial-gradient(ellipse 620px 520px at 8% 0%,   rgba(197,220,83,.20) 0%, transparent 60%),
-            radial-gradient(ellipse 520px 420px at 100% 70%, rgba(197,220,83,.14) 0%, transparent 60%);
-    }
-    .input-error { border-color: #991b1b !important; }
-    .input-error:focus { box-shadow: 0 0 0 3px rgba(153,27,27,.25) !important; }
-    .input-ok { border-color: #16a34a !important; }
+        *, *::before, *::after { box-sizing: border-box; }
 
-    /* progress steps */
-    .prog-dot { width: 28px; height: 28px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; background: #F4F2EF; border: 1.5px solid #E7E8DC; color: #7c7f74; transition: all .3s; }
-    .prog-step--active .prog-dot { background: #eef3cf; border-color: #B2C744; color: #55620f; }
-    .prog-step--completed .prog-dot { background: #C5DC53; border-color: #B2C744; color: #1F1F1F; }
-    .prog-connector { flex: 1; height: 1.5px; background: #E7E8DC; margin: 0 8px; transition: background .4s; }
-    .prog-connector.filled { background: #B2C744; }
+        html, body { height: 100%; margin: 0; }
 
-    /* form steps */
-    .form-step { display: none; }
-    .form-step.active { display: block; animation: fadeIn .3s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .form-step.slide-out { animation: slideOut .25s ease forwards; }
-    @keyframes slideOut { to { opacity: 0; transform: translateX(-30px); } }
-    .form-step.slide-in-back { animation: slideInBack .25s ease forwards; }
-    @keyframes slideInBack { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: #F8F9F3;
+            display: flex;
+        }
 
-    /* password strength */
-    .strength-track { height: 5px; border-radius: 9999px; background: #F4F2EF; overflow: hidden; margin-top: 8px; }
-    .strength-fill  { height: 100%; border-radius: 9999px; transition: width .4s, background .4s; width: 0%; }
-    .req-item.met   { color: #166534; }
-    .req-item.unmet { color: #7c7f74; }
+        /* ── LEFT PANEL ───────────────────────────────────── */
+        .auth-left {
+            width: 44%;
+            background: linear-gradient(155deg, #667eea 0%, #764ba2 45%, #5a3a8a 75%, #3d2668 100%);
+            position: relative; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 36px 44px;
+        }
+        .auth-left::before {
+            content: '';
+            position: absolute; inset: 0; pointer-events: none;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(178,199,68,.25) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(255,255,255,.06) 0%, transparent 40%);
+        }
+        .auth-left-brand {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.5rem; font-weight: 800; color: #fff;
+            letter-spacing: -.02em; position: relative; z-index: 1;
+        }
+        .auth-left-brand span { color: #d4e96b; }
 
-    /* gender pills */
-    .gender-opt input { display: none; }
-    .gender-opt span { display: inline-flex; padding: 8px 16px; border-radius: 8px; font-size: .85rem; font-weight: 500; border: 1px solid #E7E8DC; cursor: pointer; transition: all .2s; color: #494949; background: #fff; }
-    .gender-opt input:checked + span { border-color: #B2C744; color: #55620f; background: #eef3cf; }
-    .gender-opt span:hover { border-color: #d6d8c7; }
+        .auth-left-center { position: relative; z-index: 1; }
 
-    @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
-    .shake { animation: shake .4s ease; }
+        .auth-left-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 2rem; font-weight: 800; color: #fff;
+            line-height: 1.2; margin-bottom: 12px;
+        }
+        .auth-left-sub { font-size: .92rem; color: rgba(255,255,255,.72); line-height: 1.65; }
+
+        .feature-list { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-direction: column; gap: 12px; }
+        .feature-item {
+            display: flex; align-items: flex-start; gap: 12px;
+        }
+        .feature-dot {
+            width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; margin-top: 1px;
+            background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.2);
+            display: flex; align-items: center; justify-content: center; font-size: .85rem;
+        }
+        .feature-text { font-size: .84rem; color: rgba(255,255,255,.8); line-height: 1.5; }
+        .feature-text strong { color: #fff; font-weight: 600; display: block; }
+
+        .auth-left-bottom { position: relative; z-index: 1; }
+        .testimonial {
+            background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15);
+            border-radius: 14px; padding: 16px 18px;
+        }
+        .testimonial-text { font-size: .83rem; color: rgba(255,255,255,.85); line-height: 1.55; font-style: italic; }
+        .testimonial-author { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+        .t-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: linear-gradient(135deg,#d4e96b,#B2C744);
+            display: flex; align-items: center; justify-content: center;
+            font-size: .78rem; font-weight: 800; color: #1F1F1F;
+        }
+        .t-name { font-size: .78rem; font-weight: 600; color: #fff; }
+        .t-role { font-size: .7rem; color: rgba(255,255,255,.55); }
+
+        /* floating blobs */
+        .blob {
+            position: absolute; border-radius: 50%; pointer-events: none;
+            background: rgba(255,255,255,.05);
+        }
+        .blob-1 { width: 260px; height: 260px; top: -80px; right: -80px; }
+        .blob-2 { width: 180px; height: 180px; bottom: 80px; right: -50px; }
+
+        /* ── RIGHT PANEL ──────────────────────────────────── */
+        .auth-right {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 32px 24px; overflow-y: auto;
+        }
+
+        .auth-card {
+            width: 100%; max-width: 440px;
+        }
+
+        .auth-card-header { margin-bottom: 24px; }
+        .auth-card-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.6rem; font-weight: 800; color: #1F1F1F; line-height: 1.2;
+        }
+        .auth-card-sub { font-size: .875rem; color: #7c7f74; margin-top: 4px; }
+
+        /* ── PROGRESS ─────────────────────────────────────── */
+        .progress-strip {
+            display: flex; align-items: center; gap: 0;
+            background: #F4F2EF; border: 1.5px solid #E7E8DC;
+            border-radius: 50px; padding: 4px; margin-bottom: 24px;
+        }
+        .prog-step-btn {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 8px 14px; border-radius: 40px; font-size: .8rem; font-weight: 600;
+            color: #7c7f74; transition: all .3s; cursor: default; user-select: none;
+        }
+        .prog-step-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff; box-shadow: 0 2px 10px rgba(118,75,162,.35);
+        }
+        .prog-step-btn.done {
+            background: rgba(16,185,129,.12); color: #059669;
+        }
+        .prog-num {
+            width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .65rem; font-weight: 800;
+            background: rgba(255,255,255,.25); color: inherit;
+        }
+        .prog-step-btn.done .prog-num { background: #059669; color: #fff; }
+
+        /* ── FORM ELEMENTS ────────────────────────────────── */
+        .f-group { display: flex; flex-direction: column; gap: 4px; }
+        .f-label {
+            font-size: .7rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: .06em; color: #7c7f74;
+        }
+        .f-input-wrap { position: relative; }
+        .f-icon {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            width: 15px; height: 15px; color: #aaa; pointer-events: none;
+        }
+        .f-unit {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            font-size: .75rem; color: #aaa; pointer-events: none;
+        }
+        .f-input {
+            width: 100%; padding: 10px 12px 10px 38px;
+            border: 1.5px solid #E7E8DC; border-radius: 10px;
+            font-size: .9rem; color: #1F1F1F; background: #FAFBF3;
+            outline: none; transition: border-color .15s, box-shadow .15s, background .15s;
+            font-family: 'Inter', sans-serif;
+        }
+        .f-input.no-icon { padding-left: 12px; }
+        .f-input.has-unit { padding-right: 36px; }
+        .f-input:focus { border-color: #764ba2; box-shadow: 0 0 0 3px rgba(118,75,162,.14); background: #fff; }
+        .f-input.err { border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225,29,72,.12); }
+        .f-input.ok  { border-color: #059669; }
+        .f-err  { font-size: .72rem; color: #e11d48; min-height: 16px; }
+
+        /* eye toggle */
+        .eye-btn {
+            position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+            padding: 5px; border-radius: 6px; border: none; background: none;
+            color: #aaa; cursor: pointer; transition: color .15s;
+        }
+        .eye-btn:hover { color: #5b21b6; }
+
+        /* ── STRENGTH ─────────────────────────────────────── */
+        .strength-track { height: 5px; border-radius: 99px; background: #E7E8DC; overflow: hidden; margin-top: 8px; }
+        .strength-fill  { height: 100%; border-radius: 99px; transition: width .4s, background .4s; width: 0%; }
+        .req-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 8px; }
+        .req-item { display: flex; align-items: center; gap: 5px; font-size: .71rem; }
+        .req-item.met   { color: #059669; }
+        .req-item.unmet { color: #aaa; }
+        .req-icon { font-size: .65rem; font-weight: 800; }
+
+        /* ── GENDER PILLS ─────────────────────────────────── */
+        .gender-grid { display: flex; gap: 6px; }
+        .gender-opt input { display: none; }
+        .gender-opt-inner {
+            padding: 8px 16px; border-radius: 8px; font-size: .84rem; font-weight: 500;
+            border: 1.5px solid #E7E8DC; cursor: pointer; transition: all .2s;
+            color: #494949; background: #FAFBF3; white-space: nowrap;
+        }
+        .gender-opt-inner:hover { border-color: #c4b5fd; }
+        .gender-opt input:checked + .gender-opt-inner {
+            border-color: #764ba2;
+            background: linear-gradient(135deg,rgba(102,126,234,.12),rgba(118,75,162,.1));
+            color: #5b21b6;
+        }
+
+        /* ── INFO BOX ─────────────────────────────────────── */
+        .info-box {
+            display: flex; gap: 10px; align-items: flex-start;
+            background: linear-gradient(135deg,rgba(102,126,234,.08),rgba(118,75,162,.05));
+            border: 1.5px solid rgba(118,75,162,.2); border-radius: 10px; padding: 12px 14px;
+            font-size: .82rem; color: #5b21b6; line-height: 1.5;
+        }
+        .info-box svg { flex-shrink: 0; margin-top: 1px; }
+
+        /* ── ERROR BANNER ─────────────────────────────────── */
+        .err-banner {
+            display: none; align-items: flex-start; gap: 10px;
+            background: linear-gradient(135deg,rgba(225,29,72,.08),rgba(190,18,60,.05));
+            border: 1.5px solid rgba(225,29,72,.25); border-radius: 10px; padding: 12px 14px;
+            font-size: .82rem; color: #be123c; line-height: 1.5; margin-bottom: 16px;
+        }
+        .err-banner.show { display: flex; }
+
+        /* ── BUTTONS ──────────────────────────────────────── */
+        .btn-primary {
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            width: 100%; padding: 12px 20px; border-radius: 11px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff; font-size: .9rem; font-weight: 700; border: none;
+            cursor: pointer; transition: all .2s; font-family: 'Inter', sans-serif;
+            box-shadow: 0 4px 14px rgba(118,75,162,.35);
+        }
+        .btn-primary:hover  { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(118,75,162,.4); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+        .btn-secondary {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            width: 100%; padding: 11px 20px; border-radius: 11px;
+            background: #fff; border: 1.5px solid #E7E8DC; color: #494949;
+            font-size: .88rem; font-weight: 600; cursor: pointer; transition: all .15s;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-secondary:hover { border-color: #c4b5fd; color: #5b21b6; }
+
+        .btn-ghost {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            width: 100%; padding: 9px 16px; border-radius: 9px;
+            background: none; border: none; color: #7c7f74;
+            font-size: .84rem; font-weight: 500; cursor: pointer; transition: color .15s;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-ghost:hover { color: #5b21b6; }
+
+        /* ── FORM STEPS ───────────────────────────────────── */
+        .form-step { display: none; }
+        .form-step.active { display: flex; flex-direction: column; gap: 14px; animation: fadeSlide .3s ease; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ── DIVIDER ──────────────────────────────────────── */
+        .divider { display: flex; align-items: center; gap: 10px; color: #aaa; font-size: .78rem; margin: 4px 0; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #E7E8DC; }
+
+        /* login link */
+        .login-link { text-align: center; font-size: .84rem; color: #7c7f74; margin-top: 6px; }
+        .login-link a { color: #5b21b6; font-weight: 600; text-decoration: none; }
+        .login-link a:hover { text-decoration: underline; }
+
+        @keyframes shake {
+            0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)}
+            40%{transform:translateX(6px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)}
+        }
+        .shake { animation: shake .4s ease; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── RESPONSIVE ───────────────────────────────────── */
+        @media (max-width: 768px) {
+            .auth-left { display: none; }
+            .auth-right { padding: 24px 16px; }
+        }
     </style>
 </head>
-<body class="font-inter min-h-screen bg-app text-ink flex flex-col">
+<body>
 
-<!-- HEADER -->
-<header class="relative z-10 h-16 flex items-center justify-between px-4 md:px-8 border-b border-line bg-cream/80 backdrop-blur-xl">
-    <a href="/" class="font-bricolage text-xl text-ink no-underline tracking-tight">Vitalis<span class="text-primary-ink">AI</span></a>
-    <div class="flex items-center gap-2">
-        <a href="/" class="ui-btn-ghost ui-btn-sm no-underline">Acasă</a>
-        <a href="/autentificare" class="ui-btn-secondary ui-btn-sm no-underline">Conectare</a>
+<!-- LEFT PANEL -->
+<div class="auth-left">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="auth-left-brand">Vitalis<span>AI</span></div>
+
+    <div class="auth-left-center">
+        <div class="auth-left-title">Începe<br>călătoria ta<br>spre sănătate</div>
+        <div class="auth-left-sub">Platforma ta inteligentă pentru nutriție,<br>activitate fizică și wellness personalizat.</div>
+
+        <ul class="feature-list">
+            <li class="feature-item">
+                <div class="feature-dot">🥗</div>
+                <div class="feature-text">
+                    <strong>Jurnal nutrițional</strong>
+                    Urmărește caloriile și macronutrienții zilnic
+                </div>
+            </li>
+            <li class="feature-item">
+                <div class="feature-dot">💪</div>
+                <div class="feature-text">
+                    <strong>Activitate fizică</strong>
+                    Logează antrenamentele și monitorizează progresul
+                </div>
+            </li>
+            <li class="feature-item">
+                <div class="feature-dot">🤖</div>
+                <div class="feature-text">
+                    <strong>Asistent AI</strong>
+                    Sfaturi personalizate bazate pe datele tale
+                </div>
+            </li>
+            <li class="feature-item">
+                <div class="feature-dot">📊</div>
+                <div class="feature-text">
+                    <strong>Rapoarte detaliate</strong>
+                    Grafice și statistici clare pentru a rămâne motivat
+                </div>
+            </li>
+        </ul>
     </div>
-</header>
 
-<main class="relative z-10 flex-1 flex items-center justify-center px-4 py-10">
-    <div class="w-full max-w-md" id="authCard">
-        <div class="ui-card p-8">
-
-            <!-- header -->
-            <div class="mb-6">
-                <div class="w-11 h-11 rounded-xl bg-primary border border-primary-dark flex items-center justify-center mb-4">
-                    <svg class="w-5 h-5 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-                </div>
-                <h1 class="font-bricolage text-2xl text-ink tracking-tight">Creează-ți contul</h1>
-                <p class="text-sm text-mid-gray mt-1">Alătură-te comunității VitalisAI</p>
+    <div class="auth-left-bottom">
+        <div class="testimonial">
+            <div class="testimonial-text">
+                „VitalisAI m-a ajutat să slăbesc 8 kg în 3 luni. Jurnalul de nutriție e simplu și eficient!"
             </div>
-
-            <!-- progress steps -->
-            <div class="flex items-center mb-6" aria-label="Progres înregistrare">
-                <div class="prog-step prog-step--active flex flex-col items-center gap-1" id="progStep1">
-                    <div class="prog-dot" id="progDot1">1</div>
-                    <span class="text-xs text-mid-gray font-medium">Date cont</span>
-                </div>
-                <div class="prog-connector mx-2" id="progConnector"></div>
-                <div class="prog-step flex flex-col items-center gap-1" id="progStep2">
-                    <div class="prog-dot" id="progDot2">2</div>
-                    <span class="text-xs text-mid-gray font-medium">Profil fizic</span>
+            <div class="testimonial-author">
+                <div class="t-avatar">MP</div>
+                <div>
+                    <div class="t-name">Maria P.</div>
+                    <div class="t-role">Utilizator activ · Cluj-Napoca</div>
                 </div>
             </div>
-
-            <!-- server error banner -->
-            <div id="formError" class="ui-callout-danger mb-5 hidden">
-                <svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <span id="formErrorMsg"></span>
-            </div>
-
-            <form id="registerForm" novalidate autocomplete="off">
-
-                <!-- STEP 1 -->
-                <div class="form-step active flex flex-col gap-4" id="step1">
-
-                    <!-- Nume -->
-                    <div>
-                        <label for="fullName" class="ui-label">Nume complet</label>
-                        <div class="relative">
-                            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mid-gray pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                            <input type="text" id="fullName" name="fullName" placeholder="Ion Popescu" autocomplete="name" required aria-describedby="fullName-error" class="ui-input pl-10">
-                        </div>
-                        <p class="text-xs text-danger mt-1.5 hidden" id="fullName-error" role="alert"></p>
-                    </div>
-
-                    <!-- Email -->
-                    <div>
-                        <label for="email" class="ui-label">Adresă de email</label>
-                        <div class="relative">
-                            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mid-gray pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                            <input type="email" id="email" name="email" placeholder="nume@exemplu.ro" autocomplete="email" required aria-describedby="email-error" class="ui-input pl-10">
-                        </div>
-                        <p class="text-xs text-danger mt-1.5 hidden" id="email-error" role="alert"></p>
-                    </div>
-
-                    <!-- Parolă -->
-                    <div>
-                        <label for="password" class="ui-label">Parolă</label>
-                        <div class="relative">
-                            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mid-gray pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                            <input type="password" id="password" name="password" placeholder="Minim 8 caractere" autocomplete="new-password" required class="ui-input pl-10 pr-10">
-                            <button type="button" id="togglePassword" aria-label="Afișează/Ascunde parola" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-mid-gray hover:text-ink hover:bg-muddywhite transition-colors">
-                                <svg id="eyeIcon1" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                            </button>
-                        </div>
-                        <p class="text-xs text-danger mt-1.5 hidden" id="password-error" role="alert"></p>
-                        <!-- strength -->
-                        <div id="strengthBox" hidden class="mt-2 space-y-2">
-                            <div class="strength-track"><div class="strength-fill" id="strengthFill"></div></div>
-                            <span class="text-xs font-medium" id="strengthText"></span>
-                            <ul class="list-none p-0 m-0 space-y-1 text-xs" id="reqList">
-                                <li class="req-item unmet" id="req-length"><span class="req-icon">✕</span> Minim 8 caractere</li>
-                                <li class="req-item unmet" id="req-upper"><span class="req-icon">✕</span> O literă mare (A–Z)</li>
-                                <li class="req-item unmet" id="req-number"><span class="req-icon">✕</span> O cifră (0–9)</li>
-                                <li class="req-item unmet" id="req-special"><span class="req-icon">✕</span> Caracter special (!@#$…)</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Confirmare -->
-                    <div>
-                        <label for="confirmPassword" class="ui-label">Confirmă parola</label>
-                        <div class="relative">
-                            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mid-gray pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repetă parola" autocomplete="new-password" required class="ui-input pl-10 pr-10">
-                            <button type="button" id="toggleConfirm" aria-label="Afișează/Ascunde confirmarea" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-mid-gray hover:text-ink hover:bg-muddywhite transition-colors">
-                                <svg id="eyeIcon2" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                            </button>
-                        </div>
-                        <p class="text-xs text-danger mt-1.5 hidden" id="confirmPassword-error" role="alert"></p>
-                    </div>
-
-                    <button type="button" id="nextBtn" class="ui-btn-primary w-full mt-1">
-                        Continuă
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                    </button>
-                </div>
-                <!-- /STEP 1 -->
-
-                <!-- STEP 2 -->
-                <div class="form-step flex flex-col gap-4" id="step2">
-
-                    <div class="ui-callout-info">
-                        <svg class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                        <span>Aceste date personalizează planul tău. Sunt <strong>opționale</strong>, le poți completa oricând din profil.</span>
-                    </div>
-
-                    <!-- Înălțime + Greutate -->
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="height" class="ui-label">Înălțime</label>
-                            <div class="relative">
-                                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mid-gray pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                                <input type="number" id="height" name="height" placeholder="175" min="100" max="250" step="1" class="ui-input pl-10 pr-10">
-                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-mid-gray pointer-events-none">cm</span>
-                            </div>
-                            <p class="text-xs text-danger mt-1.5 hidden" id="height-error" role="alert"></p>
-                        </div>
-                        <div>
-                            <label for="weight" class="ui-label">Greutate</label>
-                            <div class="relative">
-                                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mid-gray pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>
-                                <input type="number" id="weight" name="weight" placeholder="70" min="30" max="300" step="0.1" class="ui-input pl-10 pr-10">
-                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-mid-gray pointer-events-none">kg</span>
-                            </div>
-                            <p class="text-xs text-danger mt-1.5 hidden" id="weight-error" role="alert"></p>
-                        </div>
-                    </div>
-
-                    <!-- Vârstă -->
-                    <div>
-                        <label for="age" class="ui-label">Vârstă <span class="text-mid-gray font-normal">(opțional)</span></label>
-                        <div class="relative">
-                            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mid-gray pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                            <input type="number" id="age" name="age" placeholder="25" min="10" max="120" step="1" class="ui-input pl-10 pr-10">
-                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-mid-gray pointer-events-none">ani</span>
-                        </div>
-                        <p class="text-xs text-danger mt-1.5 hidden" id="age-error" role="alert"></p>
-                    </div>
-
-                    <!-- Gen -->
-                    <div>
-                        <label class="ui-label">Gen <span class="text-mid-gray font-normal">(opțional)</span></label>
-                        <div class="flex gap-2" role="radiogroup" aria-label="Selectează genul">
-                            <label class="gender-opt"><input type="radio" name="gender" value="masculin"><span>Masculin</span></label>
-                            <label class="gender-opt"><input type="radio" name="gender" value="feminin"><span>Feminin</span></label>
-                            <label class="gender-opt"><input type="radio" name="gender" value="altul"><span>Altul</span></label>
-                        </div>
-                    </div>
-
-                    <button type="submit" id="submitBtn" class="ui-btn-primary w-full mt-1">
-                        <span id="submitLabel">Creează cont</span>
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                    </button>
-                    <button type="button" id="skipBtn" class="ui-btn-secondary w-full">Completez mai târziu</button>
-                    <button type="button" id="backBtn" class="ui-btn-ghost ui-btn-sm w-full">← Înapoi</button>
-                </div>
-                <!-- /STEP 2 -->
-
-            </form>
-
-            <p class="mt-6 pt-5 border-t border-line text-center text-sm text-mid-gray">
-                Ai deja un cont?
-                <a href="/autentificare" class="text-primary-ink font-medium hover:underline no-underline ml-1">Conectează-te</a>
-            </p>
         </div>
     </div>
-</main>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="auth-right">
+    <div class="auth-card" id="authCard">
+
+        <div class="auth-card-header">
+            <div class="auth-card-title">Creează-ți contul</div>
+            <div class="auth-card-sub">Alătură-te comunității VitalisAI — gratuit</div>
+        </div>
+
+        <!-- progress strip -->
+        <div class="progress-strip">
+            <div class="prog-step-btn active" id="progBtn1">
+                <div class="prog-num" id="progNum1">1</div>
+                Date cont
+            </div>
+            <div class="prog-step-btn" id="progBtn2">
+                <div class="prog-num" id="progNum2">2</div>
+                Profil fizic
+            </div>
+        </div>
+
+        <!-- error banner -->
+        <div class="err-banner" id="formError">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="formErrorMsg"></span>
+        </div>
+
+        <form id="registerForm" novalidate autocomplete="off">
+
+            <!-- ── STEP 1 ─────────────────────────────────── -->
+            <div class="form-step active" id="step1">
+
+                <div class="f-group">
+                    <label class="f-label" for="fullName">Nume complet</label>
+                    <div class="f-input-wrap">
+                        <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <input type="text" id="fullName" name="fullName" placeholder="Ion Popescu" autocomplete="name" required class="f-input">
+                    </div>
+                    <div class="f-err" id="err-fullName"></div>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-label" for="email">Adresă de email</label>
+                    <div class="f-input-wrap">
+                        <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        <input type="email" id="email" name="email" placeholder="nume@exemplu.ro" autocomplete="email" required class="f-input">
+                    </div>
+                    <div class="f-err" id="err-email"></div>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-label" for="password">Parolă</label>
+                    <div class="f-input-wrap">
+                        <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <input type="password" id="password" name="password" placeholder="Minim 8 caractere" autocomplete="new-password" required class="f-input" style="padding-right:38px">
+                        <button type="button" class="eye-btn" id="togglePassword" aria-label="Arată/Ascunde parola">
+                            <svg id="eyeIcon1" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                    <div id="strengthBox" style="display:none">
+                        <div class="strength-track"><div class="strength-fill" id="strengthFill"></div></div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+                            <span style="font-size:.72rem;font-weight:700" id="strengthText"></span>
+                        </div>
+                        <div class="req-grid" id="reqList">
+                            <div class="req-item unmet" id="req-length"><span class="req-icon">✕</span> Min. 8 caractere</div>
+                            <div class="req-item unmet" id="req-upper"><span class="req-icon">✕</span> O literă mare</div>
+                            <div class="req-item unmet" id="req-number"><span class="req-icon">✕</span> O cifră</div>
+                            <div class="req-item unmet" id="req-special"><span class="req-icon">✕</span> Caracter special</div>
+                        </div>
+                    </div>
+                    <div class="f-err" id="err-password"></div>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-label" for="confirmPassword">Confirmă parola</label>
+                    <div class="f-input-wrap">
+                        <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repetă parola" autocomplete="new-password" required class="f-input" style="padding-right:38px">
+                        <button type="button" class="eye-btn" id="toggleConfirm" aria-label="Arată/Ascunde confirmare">
+                            <svg id="eyeIcon2" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                    <div class="f-err" id="err-confirmPassword"></div>
+                </div>
+
+                <button type="button" id="nextBtn" class="btn-primary" style="margin-top:4px">
+                    Continuă
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+
+                <div class="divider">sau</div>
+
+                <div class="login-link">
+                    Ai deja un cont?
+                    <a href="/autentificare">Conectează-te</a>
+                </div>
+            </div>
+            <!-- /STEP 1 -->
+
+            <!-- ── STEP 2 ─────────────────────────────────── -->
+            <div class="form-step" id="step2">
+
+                <div class="info-box">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>Aceste date personalizează planul tău. Sunt <strong>opționale</strong> — le poți completa oricând din profil.</span>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                    <div class="f-group">
+                        <label class="f-label" for="height">Înălțime</label>
+                        <div class="f-input-wrap">
+                            <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            <input type="number" id="height" name="height" placeholder="175" min="100" max="250" step="1" class="f-input has-unit">
+                            <span class="f-unit">cm</span>
+                        </div>
+                        <div class="f-err" id="err-height"></div>
+                    </div>
+                    <div class="f-group">
+                        <label class="f-label" for="weight">Greutate</label>
+                        <div class="f-input-wrap">
+                            <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 14 8 14s8-8.75 8-14a8 8 0 0 0-8-8z"/></svg>
+                            <input type="number" id="weight" name="weight" placeholder="70" min="30" max="300" step="0.1" class="f-input has-unit">
+                            <span class="f-unit">kg</span>
+                        </div>
+                        <div class="f-err" id="err-weight"></div>
+                    </div>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-label" for="age">Vârstă <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#aaa">(opțional)</span></label>
+                    <div class="f-input-wrap">
+                        <svg class="f-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <input type="number" id="age" name="age" placeholder="25" min="10" max="120" step="1" class="f-input has-unit">
+                        <span class="f-unit">ani</span>
+                    </div>
+                    <div class="f-err" id="err-age"></div>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-label">Gen <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#aaa">(opțional)</span></label>
+                    <div class="gender-grid">
+                        <label class="gender-opt"><input type="radio" name="gender" value="masculin"><div class="gender-opt-inner">Masculin</div></label>
+                        <label class="gender-opt"><input type="radio" name="gender" value="feminin"><div class="gender-opt-inner">Feminin</div></label>
+                        <label class="gender-opt"><input type="radio" name="gender" value="altul"><div class="gender-opt-inner">Altul</div></label>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-primary" style="margin-top:4px">
+                    <span id="submitLabel">Creează cont</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+
+                <button type="button" id="skipBtn" class="btn-secondary">
+                    Completez mai târziu
+                </button>
+
+                <button type="button" id="backBtn" class="btn-ghost">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                    Înapoi la date cont
+                </button>
+            </div>
+            <!-- /STEP 2 -->
+
+        </form>
+    </div>
+</div>
 
 <script>
 const RULES = {
-    name:    { minLen: 3 },
-    email:   { regex: /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/ },
+    name:     { minLen: 3 },
+    email:    { regex: /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/ },
     password: { minLen: 8, upper: /[A-Z]/, number: /[0-9]/, special: /[^A-Za-z0-9]/ },
-    height: { min: 100, max: 250 },
-    weight: { min: 30,  max: 300  },
-    age:    { min: 10,  max: 120  },
+    height:   { min: 100, max: 250 },
+    weight:   { min: 30,  max: 300 },
+    age:      { min: 10,  max: 120 },
 };
 const el = id => document.getElementById(id);
 
-/* ── field feedback (light) ── */
-function setErr(id, errId, msg) {
-    const i = el(id); i.classList.add('input-error'); i.classList.remove('input-ok');
-    const e = el(errId); if (e) { e.textContent = msg; e.classList.remove('hidden'); }
+/* ── field state ─────────────────────────────────────────── */
+function setErr(inputId, errId, msg) {
+    const i = el(inputId); if (i) { i.classList.add('err'); i.classList.remove('ok'); }
+    const e = el(errId);   if (e) { e.textContent = msg; }
 }
-function setOk(id, errId) {
-    const i = el(id); i.classList.add('input-ok'); i.classList.remove('input-error');
-    const e = el(errId); if (e) { e.textContent = ''; e.classList.add('hidden'); }
+function setOk(inputId, errId) {
+    const i = el(inputId); if (i) { i.classList.add('ok');  i.classList.remove('err'); }
+    const e = el(errId);   if (e) { e.textContent = ''; }
 }
-function clearF(id, errId) {
-    const i = el(id); i.classList.remove('input-error', 'input-ok');
-    const e = el(errId); if (e) { e.textContent = ''; e.classList.add('hidden'); }
+function clrF(inputId, errId) {
+    const i = el(inputId); if (i) { i.classList.remove('err','ok'); }
+    const e = el(errId);   if (e) { e.textContent = ''; }
 }
-function showFormError(msg) {
-    const box = el('formError');
+function showBanner(msg) {
     el('formErrorMsg').textContent = msg;
-    box.classList.toggle('hidden', !msg);
+    el('formError').classList.toggle('show', !!msg);
 }
 
-/* ── password strength ── */
-function getPasswordScore(val) {
+/* ── password strength ───────────────────────────────────── */
+function pwScore(val) {
     const c = {
         length:  val.length >= RULES.password.minLen,
         upper:   RULES.password.upper.test(val),
         number:  RULES.password.number.test(val),
         special: RULES.password.special.test(val),
     };
-    return { score: Object.values(c).filter(Boolean).length, criteria: c };
+    return { score: Object.values(c).filter(Boolean).length, c };
 }
-function updateStrengthUI(val) {
-    const box = el('strengthBox'), fill = el('strengthFill'), text = el('strengthText');
-    if (!val) { box.hidden = true; return; }
-    box.hidden = false;
-    const { score, criteria } = getPasswordScore(val);
-    const widthMap = ['0%','25%','50%','75%','100%'];
-    const colorMap = ['','#ef4444','#f59e0b','#f59e0b','#16a34a'];
-    const labelMap = ['','Slabă','Medie','Bună','Puternică'];
-    fill.style.width = widthMap[score];
-    fill.style.background = colorMap[score] || 'transparent';
-    text.textContent = labelMap[score] || '';
-    text.style.color = colorMap[score] || 'transparent';
-    updateReqItem('req-length',  criteria.length);
-    updateReqItem('req-upper',   criteria.upper);
-    updateReqItem('req-number',  criteria.number);
-    updateReqItem('req-special', criteria.special);
+function updateStrength(val) {
+    const box = el('strengthBox');
+    if (!val) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    const { score, c } = pwScore(val);
+    const w = ['0%','25%','50%','75%','100%'][score];
+    const bg = ['','#ef4444','#f59e0b','#f59e0b','#059669'][score];
+    const lbl = ['','Slabă','Medie','Bună','Puternică'][score];
+    const fill = el('strengthFill');
+    fill.style.width = w; fill.style.background = bg;
+    el('strengthText').textContent = lbl;
+    el('strengthText').style.color = bg;
+    reqMark('req-length',  c.length);
+    reqMark('req-upper',   c.upper);
+    reqMark('req-number',  c.number);
+    reqMark('req-special', c.special);
 }
-function updateReqItem(id, met) {
-    const item = el(id); const icon = item.querySelector('.req-icon');
+function reqMark(id, met) {
+    const item = el(id), icon = item.querySelector('.req-icon');
     item.classList.toggle('met', met); item.classList.toggle('unmet', !met);
     icon.textContent = met ? '✓' : '✕';
 }
 
-/* ── validators ── */
+/* ── validators ──────────────────────────────────────────── */
 function validateName() {
     const v = el('fullName').value.trim();
-    if (!v) { setErr('fullName','fullName-error','Completează numele.'); return false; }
-    if (v.length < RULES.name.minLen) { setErr('fullName','fullName-error','Minim 3 caractere.'); return false; }
-    setOk('fullName','fullName-error'); return true;
+    if (!v)                    { setErr('fullName','err-fullName','Completează numele.'); return false; }
+    if (v.length < 3)          { setErr('fullName','err-fullName','Minim 3 caractere.'); return false; }
+    setOk('fullName','err-fullName'); return true;
 }
 function validateEmail() {
     const v = el('email').value.trim();
-    if (!v) { setErr('email','email-error','Completează adresa de email.'); return false; }
-    if (!RULES.email.regex.test(v)) { setErr('email','email-error','Format invalid (ex: nume@domeniu.ro).'); return false; }
-    setOk('email','email-error'); return true;
+    if (!v)                              { setErr('email','err-email','Completează adresa de email.'); return false; }
+    if (!RULES.email.regex.test(v))      { setErr('email','err-email','Format invalid (ex: nume@domeniu.ro).'); return false; }
+    setOk('email','err-email'); return true;
 }
 function validatePassword() {
     const v = el('password').value;
-    if (!v) { setErr('password','password-error','Completează parola.'); return false; }
-    const { criteria } = getPasswordScore(v);
-    if (!criteria.length) { setErr('password','password-error','Parola trebuie să aibă minim 8 caractere.'); return false; }
-    if (!criteria.upper)  { setErr('password','password-error','Adaugă cel puțin o literă mare (A–Z).'); return false; }
-    if (!criteria.number) { setErr('password','password-error','Adaugă cel puțin o cifră (0–9).'); return false; }
-    setOk('password','password-error'); return true;
+    if (!v) { setErr('password','err-password','Completează parola.'); return false; }
+    const { c } = pwScore(v);
+    if (!c.length)  { setErr('password','err-password','Parola trebuie să aibă minim 8 caractere.'); return false; }
+    if (!c.upper)   { setErr('password','err-password','Adaugă cel puțin o literă mare (A–Z).'); return false; }
+    if (!c.number)  { setErr('password','err-password','Adaugă cel puțin o cifră (0–9).'); return false; }
+    setOk('password','err-password'); return true;
 }
 function validateConfirm() {
     const pw = el('password').value, cpw = el('confirmPassword').value;
-    if (!cpw) { setErr('confirmPassword','confirmPassword-error','Confirmă parola.'); return false; }
-    if (pw !== cpw) { setErr('confirmPassword','confirmPassword-error','Parolele nu coincid.'); return false; }
-    setOk('confirmPassword','confirmPassword-error'); return true;
+    if (!cpw)     { setErr('confirmPassword','err-confirmPassword','Confirmă parola.'); return false; }
+    if (pw !== cpw){ setErr('confirmPassword','err-confirmPassword','Parolele nu coincid.'); return false; }
+    setOk('confirmPassword','err-confirmPassword'); return true;
 }
-function validateOptionalNumber(fieldId, errorId, rule, label) {
-    const v = el(fieldId).value.trim();
-    if (v === '') { clearF(fieldId, errorId); return true; }
+function validateOpt(fId, eId, rule, lbl) {
+    const v = el(fId).value.trim();
+    if (v === '') { clrF(fId, eId); return true; }
     const n = parseFloat(v);
     if (isNaN(n) || n < rule.min || n > rule.max) {
-        setErr(fieldId, errorId, `${label} trebuie să fie între ${rule.min} și ${rule.max}.`);
-        return false;
+        setErr(fId, eId, `${lbl} trebuie să fie între ${rule.min} și ${rule.max}.`); return false;
     }
-    setOk(fieldId, errorId); return true;
+    setOk(fId, eId); return true;
 }
 
-/* ── step navigation ── */
-function goToStep2() {
-    const valid = [validateName(), validateEmail(), validatePassword(), validateConfirm()].every(Boolean);
-    if (!valid) { shakeCard(); return; }
-    showFormError('');
-    const s1 = el('step1'), s2 = el('step2');
-    s1.classList.add('slide-out');
-    s1.addEventListener('animationend', function handler() {
-        s1.classList.remove('active','slide-out');
-        s2.classList.add('active');
-        s1.removeEventListener('animationend', handler);
-    }, { once: true });
-    el('progStep1').classList.add('prog-step--completed');
-    el('progStep1').classList.remove('prog-step--active');
-    el('progDot1').textContent = '✓';
-    el('progStep2').classList.add('prog-step--active');
-    el('progConnector').classList.add('filled');
+/* ── navigation ──────────────────────────────────────────── */
+function goStep2() {
+    const ok = [validateName(), validateEmail(), validatePassword(), validateConfirm()].every(Boolean);
+    if (!ok) { shake(); return; }
+    showBanner('');
+    el('step1').classList.remove('active');
+    el('step2').classList.add('active');
+    el('progBtn1').className = 'prog-step-btn done';
+    el('progNum1').textContent = '✓';
+    el('progBtn2').classList.add('active');
 }
-function goToStep1() {
-    const s1 = el('step1'), s2 = el('step2');
-    s2.classList.remove('active');
-    s1.classList.add('active','slide-in-back');
-    s1.addEventListener('animationend', () => s1.classList.remove('slide-in-back'), { once: true });
-    el('progStep1').classList.add('prog-step--active');
-    el('progStep1').classList.remove('prog-step--completed');
-    el('progDot1').textContent = '1';
-    el('progStep2').classList.remove('prog-step--active');
-    el('progConnector').classList.remove('filled');
+function goStep1() {
+    el('step2').classList.remove('active');
+    el('step1').classList.add('active');
+    el('progBtn1').className = 'prog-step-btn active';
+    el('progNum1').textContent = '1';
+    el('progBtn2').classList.remove('active');
 }
 
-/* ── submit ── */
+/* ── submit ──────────────────────────────────────────────── */
 async function submitForm() {
-    const hOk = validateOptionalNumber('height','height-error',RULES.height,'Înălțimea');
-    const wOk = validateOptionalNumber('weight','weight-error',RULES.weight,'Greutatea');
-    const aOk = validateOptionalNumber('age','age-error',RULES.age,'Vârsta');
-    if (!hOk || !wOk || !aOk) { shakeCard(); return; }
+    const hOk = validateOpt('height','err-height',RULES.height,'Înălțimea');
+    const wOk = validateOpt('weight','err-weight',RULES.weight,'Greutatea');
+    const aOk = validateOpt('age',   'err-age',   RULES.age,   'Vârsta');
+    if (!hOk || !wOk || !aOk) { shake(); return; }
     const gender = document.querySelector('input[name="gender"]:checked');
     await trimiteLaServer({
         height: el('height').value || null,
@@ -379,10 +631,12 @@ async function submitForm() {
         gender: gender ? gender.value : null,
     });
 }
+
 async function trimiteLaServer(dateOptionale = {}) {
-    const btn = el('submitBtn'), label = el('submitLabel');
-    const original = label.textContent;
-    btn.disabled = true; label.textContent = 'Se creează contul…';
+    const btn   = el('submitBtn');
+    const label = el('submitLabel');
+    btn.disabled = true;
+    label.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation:spin .7s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Se creează contul…';
     try {
         const resp = await fetch('/api/auth/register', {
             method: 'POST',
@@ -396,57 +650,62 @@ async function trimiteLaServer(dateOptionale = {}) {
         });
         const data = await resp.json();
         if (!resp.ok) {
-            const msg = data.eroare || (data.erori && data.erori[0] && data.erori[0].msg) || 'Eroare la înregistrare.';
-            goToStep1(); showFormError(msg); shakeCard();
-            btn.disabled = false; label.textContent = original;
+            const msg = data.eroare || (data.erori?.[0]?.msg) || 'Eroare la înregistrare.';
+            goStep1(); showBanner(msg); shake();
+            btn.disabled = false;
+            label.innerHTML = 'Creează cont';
             return;
         }
         localStorage.setItem('vitalis_token', data.token);
         localStorage.setItem('vitalis_user', JSON.stringify(data.utilizator));
-        window.location.href = '/panou';
+        // success flash
+        btn.style.background = 'linear-gradient(135deg,#059669,#047857)';
+        label.innerHTML = '✓ Cont creat cu succes!';
+        setTimeout(() => { window.location.href = '/panou'; }, 700);
     } catch {
-        goToStep1(); showFormError('Eroare de rețea. Încearcă din nou.');
-        btn.disabled = false; label.textContent = original;
+        goStep1(); showBanner('Eroare de rețea. Încearcă din nou.'); shake();
+        btn.disabled = false;
+        label.innerHTML = 'Creează cont';
     }
 }
-function shakeCard() {
-    const card = el('authCard');
-    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+
+function shake() {
+    const c = el('authCard');
+    c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
 }
 
-/* ── password toggles ── */
-function setupToggle(btnId, inputId, iconId) {
-    el(btnId).addEventListener('click', function () {
-        const input = el(inputId);
-        const hidden = input.type === 'password';
-        input.type = hidden ? 'text' : 'password';
+/* ── eye toggles ─────────────────────────────────────────── */
+function setupEye(btnId, inputId, iconId) {
+    el(btnId).addEventListener('click', () => {
+        const inp = el(inputId);
+        const hidden = inp.type === 'password';
+        inp.type = hidden ? 'text' : 'password';
         el(iconId).innerHTML = hidden
             ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
             : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
     });
 }
-setupToggle('togglePassword', 'password', 'eyeIcon1');
-setupToggle('toggleConfirm',  'confirmPassword', 'eyeIcon2');
+setupEye('togglePassword', 'password', 'eyeIcon1');
+setupEye('toggleConfirm',  'confirmPassword', 'eyeIcon2');
 
-/* ── live validation ── */
+/* ── live events ─────────────────────────────────────────── */
 el('password').addEventListener('input', function () {
-    updateStrengthUI(this.value);
+    updateStrength(this.value);
     if (el('confirmPassword').value) validateConfirm();
-    showFormError('');
+    showBanner('');
 });
 el('fullName').addEventListener('blur', validateName);
 el('email').addEventListener('blur', validateEmail);
 el('password').addEventListener('blur', validatePassword);
 el('confirmPassword').addEventListener('blur', validateConfirm);
-el('height').addEventListener('blur', () => validateOptionalNumber('height','height-error',RULES.height,'Înălțimea'));
-el('weight').addEventListener('blur', () => validateOptionalNumber('weight','weight-error',RULES.weight,'Greutatea'));
-el('age').addEventListener('blur', () => validateOptionalNumber('age','age-error',RULES.age,'Vârsta'));
+el('height').addEventListener('blur', () => validateOpt('height','err-height',RULES.height,'Înălțimea'));
+el('weight').addEventListener('blur', () => validateOpt('weight','err-weight',RULES.weight,'Greutatea'));
+el('age').addEventListener('blur',    () => validateOpt('age',   'err-age',   RULES.age,   'Vârsta'));
 
-el('nextBtn').addEventListener('click', goToStep2);
-el('backBtn').addEventListener('click', goToStep1);
+el('nextBtn').addEventListener('click', goStep2);
+el('backBtn').addEventListener('click', goStep1);
 el('skipBtn').addEventListener('click', () => trimiteLaServer());
-el('registerForm').addEventListener('submit', function (e) { e.preventDefault(); submitForm(); });
+el('registerForm').addEventListener('submit', e => { e.preventDefault(); submitForm(); });
 </script>
-
 </body>
 </html>

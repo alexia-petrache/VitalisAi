@@ -3,3 +3,7 @@ node_modules/
 .env.local
 .DS_Store
 Thumbs.db
+
+# Personal / local files
+*.pdf
+.claude/settings.local.json

@@ -8,263 +8,535 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/tailwind.css"/>
+    <script src="/js/shared.js"></script>
     <style>
-        .ring-fill { fill: none; stroke: #B2C744; stroke-width: 3; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset .6s ease; }
-        .ring-track { fill: none; stroke: #E7E8DC; stroke-width: 3; }
-        .bmi-scale-bar { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #3b82f6 0%, #22c55e 25%, #f59e0b 50%, #ef4444 75%); position: relative; }
-        .bmi-marker { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 12px; height: 12px; border-radius: 50%; background: #1F1F1F; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: left .4s ease; }
-        .act-panel { display: none; }
+        /* ── RESET ────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        /* ── HERO ─────────────────────────────────────────── */
+        .profile-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 42%, #B2C744 100%);
+            border-radius: 20px; padding: 28px 32px; margin-bottom: 24px;
+            position: relative; overflow: hidden;
+        }
+        .profile-hero::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at 80% 50%, rgba(255,255,255,.08) 0%, transparent 60%);
+        }
+        .hero-avatar-ring {
+            width: 72px; height: 72px; border-radius: 50%;
+            background: rgba(255,255,255,.2); border: 3px solid rgba(255,255,255,.5);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.6rem; font-weight: 800; color: #fff;
+            flex-shrink: 0; position: relative;
+        }
+        .hero-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.5rem; font-weight: 800; color: #fff; line-height: 1.2; }
+        .hero-email { font-size: .85rem; color: rgba(255,255,255,.7); margin-top: 2px; }
+        .hero-pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3);
+            color: #fff; padding: 4px 12px; border-radius: 20px; font-size: .75rem; font-weight: 600;
+        }
+        /* completion ring în hero */
+        .completion-ring-wrap { position: relative; width: 68px; height: 68px; flex-shrink: 0; }
+        .completion-ring-wrap svg { transform: rotate(-90deg); }
+        .ring-track { fill: none; stroke: rgba(255,255,255,.2); stroke-width: 4; }
+        .ring-fill  { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .7s ease; }
+        .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .ring-pct  { font-size: .9rem; font-weight: 800; color: #fff; line-height: 1; }
+        .ring-lbl  { font-size: .55rem; font-weight: 600; color: rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: .04em; }
+
+        /* ── CARDS ────────────────────────────────────────── */
+        .pf-card {
+            background: #fff; border: 1.5px solid #E7E8DC;
+            border-radius: 16px; padding: 22px;
+            transition: box-shadow .2s;
+        }
+        .pf-card:hover { box-shadow: 0 4px 18px rgba(118,75,162,.09); }
+        .pf-card-title {
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: .95rem; font-weight: 700; color: #1F1F1F; margin-bottom: 16px;
+        }
+        .pf-card-icon {
+            width: 30px; height: 30px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center; font-size: .85rem; flex-shrink: 0;
+        }
+
+        /* ── BMI ──────────────────────────────────────────── */
+        .bmi-big { font-family: 'Bricolage Grotesque', sans-serif; font-size: 2.8rem; font-weight: 800; line-height: 1; }
+        .bmi-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 4px 12px; border-radius: 20px; font-size: .75rem; font-weight: 700; margin-top: 4px;
+        }
+        .bmi-scale { height: 8px; border-radius: 99px; background: linear-gradient(90deg,#3b82f6 0%,#22c55e 28%,#f59e0b 56%,#ef4444 84%); position: relative; margin: 14px 0 6px; }
+        .bmi-needle { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 14px; height: 14px; border-radius: 50%; background: #1F1F1F; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.3); transition: left .5s ease; }
+        .bmi-labels { display: flex; justify-content: space-between; font-size: .65rem; color: #7c7f74; font-weight: 500; }
+
+        /* stat mini row */
+        .stat-mini-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+        .stat-mini {
+            background: #FAFBF3; border: 1.5px solid #E7E8DC;
+            border-radius: 10px; padding: 10px 12px;
+        }
+        .stat-mini-label { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #7c7f74; }
+        .stat-mini-val   { font-size: 1.05rem; font-weight: 800; color: #1F1F1F; margin-top: 2px; }
+        .stat-mini-sub   { font-size: .65rem; color: #7c7f74; margin-top: 1px; }
+
+        /* ── CHECKLIST ────────────────────────────────────── */
+        .chk-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: 10px; font-size: .84rem;
+            transition: background .15s;
+        }
+        .chk-item.done { background: linear-gradient(135deg,rgba(5,150,105,.06),rgba(5,150,105,.03)); }
+        .chk-item.done .chk-dot { background: linear-gradient(135deg,#10b981,#059669); color: #fff; }
+        .chk-item.pending .chk-dot { background: #F4F2EF; border: 1.5px solid #E7E8DC; color: #7c7f74; }
+        .chk-dot {
+            width: 22px; height: 22px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .65rem; font-weight: 800; flex-shrink: 0;
+        }
+        .chk-text-done    { font-weight: 600; color: #1F1F1F; }
+        .chk-text-pending { color: #7c7f74; }
+
+        /* ── FORM LABELS / INPUTS ──────────────────────────── */
+        .f-label {
+            display: block; font-size: .7rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: .06em; color: #7c7f74; margin-bottom: 5px;
+        }
+        .f-input {
+            width: 100%; padding: 9px 12px; border: 1.5px solid #E7E8DC;
+            border-radius: 10px; font-size: .9rem; color: #1F1F1F; background: #FAFBF3;
+            outline: none; transition: border-color .15s, box-shadow .15s; font-family: 'Inter', sans-serif;
+        }
+        .f-input:focus { border-color: #764ba2; box-shadow: 0 0 0 3px rgba(118,75,162,.14); background: #fff; }
+        .f-input.err   { border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225,29,72,.12); }
+        .f-err { font-size: .72rem; color: #e11d48; margin-top: 4px; display: none; }
+        .f-err.show { display: block; }
+
+        /* ── ACTIVITY DROPDOWN ─────────────────────────────── */
         .act-dropdown.open .act-panel { display: block; }
         .act-dropdown.open .act-chevron { transform: rotate(180deg); }
         .act-chevron { transition: transform .2s; }
+        .act-panel { display: none; }
+        .act-trigger {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; width: 100%; padding: 9px 12px; border: 1.5px solid #E7E8DC;
+            border-radius: 10px; background: #FAFBF3; cursor: pointer; transition: all .15s;
+            font-family: 'Inter', sans-serif;
+        }
+        .act-trigger:hover { border-color: #c4b5fd; }
+        .act-trigger.open  { border-color: #764ba2; box-shadow: 0 0 0 3px rgba(118,75,162,.14); background: #fff; }
+        .act-trigger-placeholder { font-size: .875rem; color: #7c7f74; }
+        .act-trigger-val         { font-size: .875rem; color: #1F1F1F; font-weight: 500; }
+        .act-menu {
+            position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 30;
+            background: #fff; border: 1.5px solid #E7E8DC; border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,.12); padding: 6px; overflow: hidden;
+        }
+        .act-opt {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border-radius: 8px; cursor: pointer; transition: background .13s;
+        }
+        .act-opt:hover { background: rgba(102,126,234,.06); }
+        .act-opt.selected { background: linear-gradient(135deg,rgba(102,126,234,.12),rgba(118,75,162,.1)); }
+        .act-opt.selected .act-opt-name { color: #5b21b6; font-weight: 600; }
+        .act-opt-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: .95rem; flex-shrink: 0; }
+        .act-opt-name { font-size: .85rem; font-weight: 500; color: #1F1F1F; }
+        .act-opt-sub  { font-size: .72rem; color: #7c7f74; margin-top: 1px; }
+        .act-bars { display: flex; gap: 2px; flex-shrink: 0; }
+        .act-bar  { width: 4px; border-radius: 2px; }
+
+        /* ── GOAL OPTIONS ──────────────────────────────────── */
         .goal-opt input { display: none; }
-        .goal-opt.selected .goal-opt-inner { border-color: #B2C744; background: #eef3cf; color: #55620f; }
-        #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; padding: .75rem 1.25rem; border-radius: .625rem; font-size: .875rem; font-weight: 500; background: #1F1F1F; color: #fff; opacity: 0; pointer-events: none; transform: translateY(.5rem); transition: all .25s; box-shadow: 0 10px 30px rgba(31,31,31,.2); }
-        #toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
-        #toast.success { background: #166534; }
-        #toast.error   { background: #991b1b; }
+        .goal-opt-inner {
+            display: flex; align-items: center; gap: 10px;
+            padding: 11px 14px; border-radius: 12px; border: 1.5px solid #E7E8DC;
+            background: #FAFBF3; cursor: pointer; transition: all .15s;
+        }
+        .goal-opt-inner:hover { border-color: #c4b5fd; }
+        .goal-opt.selected .goal-opt-inner {
+            border-color: #764ba2;
+            background: linear-gradient(135deg,rgba(102,126,234,.1),rgba(118,75,162,.08));
+        }
+        .goal-opt.selected .goal-icon-box { background: linear-gradient(135deg,#667eea,#764ba2); }
+        .goal-opt.selected .goal-icon-box svg { stroke: #fff; }
+        .goal-opt.selected .goal-name { color: #5b21b6; font-weight: 700; }
+        .goal-icon-box {
+            width: 34px; height: 34px; border-radius: 9px;
+            background: #F4F2EF; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            transition: background .15s;
+        }
+        .goal-name { font-size: .85rem; font-weight: 500; color: #1F1F1F; flex: 1; }
+        .goal-desc { font-size: .72rem; color: #7c7f74; margin-top: 1px; }
+
+        /* ── BMI PREVIEW ───────────────────────────────────── */
+        .bmi-preview {
+            display: none; align-items: center; gap: 8px;
+            background: linear-gradient(135deg,rgba(102,126,234,.1),rgba(118,75,162,.07));
+            border: 1.5px solid rgba(118,75,162,.25); border-radius: 10px;
+            padding: 10px 14px; font-size: .85rem; color: #5b21b6; margin-bottom: 16px;
+        }
+        .bmi-preview.show { display: flex; }
+
+        /* ── SAVE BTN ──────────────────────────────────────── */
+        .save-btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 11px 24px; border-radius: 11px;
+            background: linear-gradient(135deg,#667eea,#764ba2);
+            color: #fff; font-size: .9rem; font-weight: 700; border: none;
+            cursor: pointer; transition: all .2s;
+            box-shadow: 0 4px 14px rgba(118,75,162,.35);
+            font-family: 'Inter', sans-serif;
+        }
+        .save-btn:hover  { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(118,75,162,.4); }
+        .save-btn:active { transform: translateY(0); }
+        .save-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+        .reset-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 11px 20px; border-radius: 11px;
+            background: #fff; border: 1.5px solid #E7E8DC; color: #494949;
+            font-size: .9rem; font-weight: 600; cursor: pointer; transition: all .15s;
+            font-family: 'Inter', sans-serif;
+        }
+        .reset-btn:hover { border-color: #764ba2; color: #5b21b6; }
+
+        /* ── TOAST ─────────────────────────────────────────── */
+        #toast {
+            position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999;
+            padding: .75rem 1.25rem; border-radius: .75rem; font-size: .875rem; font-weight: 600;
+            background: #1F1F1F; color: #fff; opacity: 0; pointer-events: none;
+            transform: translateY(.5rem); transition: all .25s; box-shadow: 0 10px 30px rgba(0,0,0,.2);
+            display: flex; align-items: center; gap: 8px; min-width: 220px;
+        }
+        #toast.show    { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        #toast.success { background: linear-gradient(135deg,#059669,#047857); }
+        #toast.error   { background: linear-gradient(135deg,#e11d48,#be123c); }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
-    <script src="/js/shared.js"></script>
 </head>
 <body class="font-inter bg-app text-ink min-h-screen">
 
-<!-- TOPNAV (shared) -->
 <div id="vNav"></div>
 
 <main class="max-w-5xl mx-auto px-4 md:px-6 py-7">
 
-    <!-- Profile hero -->
-    <div class="ui-card p-6 mb-6 flex items-center gap-6">
-        <div class="relative shrink-0">
-            <div id="heroAvatar" class="w-16 h-16 rounded-full bg-primary text-ink font-bricolage text-xl flex items-center justify-center">—</div>
-        </div>
-        <div class="flex-1 min-w-0">
-            <div id="heroName" class="text-xl font-bricolage text-ink truncate">…</div>
-            <div id="heroEmail" class="text-sm text-mid-gray truncate">…</div>
-            <div class="flex items-center gap-2 mt-1.5 text-xs text-mid-gray">
-                <span id="roleBadge" class="ui-badge-neutral">—</span>
-                <span>·</span>
-                <span>Membru din <span id="memberSince">—</span></span>
+    <!-- ── HERO ───────────────────────────────────────────── -->
+    <div class="profile-hero">
+        <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;position:relative;z-index:1">
+
+            <!-- avatar -->
+            <div class="hero-avatar-ring" id="heroAvatar">—</div>
+
+            <!-- info -->
+            <div style="flex:1;min-width:0">
+                <div class="hero-name" id="heroName">…</div>
+                <div class="hero-email" id="heroEmail">…</div>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap">
+                    <span class="hero-pill" id="roleBadge">—</span>
+                    <span style="color:rgba(255,255,255,.45);font-size:.75rem">·</span>
+                    <span style="font-size:.75rem;color:rgba(255,255,255,.65)">Membru din <span id="memberSince">—</span></span>
+                </div>
             </div>
-        </div>
-        <div class="shrink-0 flex flex-col items-center gap-1">
-            <div class="relative w-16 h-16">
-                <svg viewBox="0 0 56 56" class="w-16 h-16 -rotate-90">
-                    <circle cx="28" cy="28" r="24" class="ring-track"/>
-                    <circle cx="28" cy="28" r="24" class="ring-fill" id="ringFill" style="--pct:0"/>
-                </svg>
-                <span id="ringPct" class="absolute inset-0 flex items-center justify-center text-xs font-semibold text-ink" style="transform:none">0%</span>
+
+            <!-- completion ring -->
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+                <div class="completion-ring-wrap">
+                    <svg viewBox="0 0 68 68" width="68" height="68">
+                        <circle cx="34" cy="34" r="29" class="ring-track"/>
+                        <circle cx="34" cy="34" r="29" class="ring-fill" id="ringFill"
+                            style="stroke-dasharray:182.2;stroke-dashoffset:182.2"/>
+                    </svg>
+                    <div class="ring-center">
+                        <span class="ring-pct" id="ringPct">0%</span>
+                        <span class="ring-lbl">Profil</span>
+                    </div>
+                </div>
             </div>
-            <span class="text-xs text-mid-gray">Profil completat</span>
         </div>
     </div>
 
-    <!-- Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- ── GRID ───────────────────────────────────────────── -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-        <!-- Left column -->
-        <div class="md:col-span-1 flex flex-col gap-6">
+        <!-- ── COLOANA STÂNGĂ ──────────────────────────────── -->
+        <div class="flex flex-col gap-5 md:col-span-1">
 
             <!-- BMI card -->
-            <div class="ui-card p-5">
-                <div class="flex items-center gap-2 text-sm font-semibold text-ink mb-4">
-                    <svg class="w-4 h-4 text-primary-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <div class="pf-card">
+                <div class="pf-card-title">
+                    <div class="pf-card-icon" style="background:linear-gradient(135deg,#ede9fe,#c4b5fd)">📊</div>
                     Indice de masă corporală
                 </div>
-                <div class="flex items-baseline gap-1 mb-1">
-                    <span id="bmiVal" class="font-bricolage text-3xl text-ink">—</span>
-                    <span class="text-xs text-mid-gray">kg/m²</span>
+                <div class="bmi-big" id="bmiVal">—</div>
+                <div style="font-size:.72rem;color:#7c7f74;margin-top:2px">kg/m²</div>
+                <div class="bmi-badge" id="bmiBadge">Date insuficiente</div>
+                <div class="bmi-scale">
+                    <span class="bmi-needle" id="bmiMarker" style="left:0%"></span>
                 </div>
-                <div class="mb-3">
-                    <span id="bmiBadge" class="ui-badge-neutral"></span>
-                </div>
-                <div class="bmi-scale-bar mb-1">
-                    <span class="bmi-marker" id="bmiMarker" style="left:0%"></span>
-                </div>
-                <div class="flex justify-between text-xs text-mid-gray mt-1">
+                <div class="bmi-labels">
                     <span>Sub</span><span>Normal</span><span>Supra</span><span>Obez</span>
+                </div>
+                <!-- mini stats -->
+                <div class="stat-mini-row" id="statMiniRow">
+                    <div class="stat-mini">
+                        <div class="stat-mini-label">Greutate</div>
+                        <div class="stat-mini-val" id="smWeight">—</div>
+                        <div class="stat-mini-sub">kg</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-label">Înălțime</div>
+                        <div class="stat-mini-val" id="smHeight">—</div>
+                        <div class="stat-mini-sub">cm</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-label">Vârstă</div>
+                        <div class="stat-mini-val" id="smAge">—</div>
+                        <div class="stat-mini-sub">ani</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-label">Gen</div>
+                        <div class="stat-mini-val" id="smGender">—</div>
+                        <div class="stat-mini-sub" id="smGoal">—</div>
+                    </div>
                 </div>
             </div>
 
             <!-- Checklist card -->
-            <div class="ui-card p-5">
-                <div class="flex items-center gap-2 text-sm font-semibold text-ink mb-4">
-                    <svg class="w-4 h-4 text-primary-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <div class="pf-card">
+                <div class="pf-card-title">
+                    <div class="pf-card-icon" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0)">✅</div>
                     Completare profil
                 </div>
-                <div class="flex flex-col gap-2" id="checklist">
-                    <div class="flex items-center gap-2 text-sm text-primary-ink"><span class="w-4 text-center font-bold">✓</span> Cont creat</div>
-                    <div class="flex items-center gap-2 text-sm text-mid-gray" id="chk-height"><span class="w-4 text-center">○</span> Înălțime adăugată</div>
-                    <div class="flex items-center gap-2 text-sm text-mid-gray" id="chk-weight"><span class="w-4 text-center">○</span> Greutate adăugată</div>
-                    <div class="flex items-center gap-2 text-sm text-mid-gray" id="chk-goal"><span class="w-4 text-center">○</span> Obiectiv setat</div>
-                    <div class="flex items-center gap-2 text-sm text-mid-gray" id="chk-activity"><span class="w-4 text-center">○</span> Nivel activitate completat</div>
+                <div style="display:flex;flex-direction:column;gap:4px">
+                    <div class="chk-item done">
+                        <div class="chk-dot">✓</div>
+                        <span class="chk-text-done">Cont creat</span>
+                    </div>
+                    <div class="chk-item pending" id="chk-height">
+                        <div class="chk-dot">○</div>
+                        <span class="chk-text-pending">Înălțime adăugată</span>
+                    </div>
+                    <div class="chk-item pending" id="chk-weight">
+                        <div class="chk-dot">○</div>
+                        <span class="chk-text-pending">Greutate adăugată</span>
+                    </div>
+                    <div class="chk-item pending" id="chk-goal">
+                        <div class="chk-dot">○</div>
+                        <span class="chk-text-pending">Obiectiv setat</span>
+                    </div>
+                    <div class="chk-item pending" id="chk-activity">
+                        <div class="chk-dot">○</div>
+                        <span class="chk-text-pending">Nivel activitate completat</span>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Right column (form) -->
+        <!-- ── COLOANA DREAPTĂ (form) ───────────────────────── -->
         <div class="md:col-span-2">
-            <div class="ui-card p-6">
-                <div class="flex items-center gap-2 text-sm font-semibold text-ink mb-6">
-                    <svg class="w-4 h-4 text-primary-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <div class="pf-card">
+                <div class="pf-card-title" style="margin-bottom:20px">
+                    <div class="pf-card-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </div>
                     Editează profilul fizic
                 </div>
 
                 <form id="profileForm" novalidate>
-                    <div class="grid grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label class="ui-label" for="fHeight">Înălțime (cm)</label>
-                            <input type="number" id="fHeight" name="height" placeholder="ex: 170" min="100" max="250" step="0.1" class="ui-input">
-                            <span class="text-xs text-danger hidden" id="err-height"></span>
-                        </div>
-                        <div>
-                            <label class="ui-label" for="fWeight">Greutate (kg)</label>
-                            <input type="number" id="fWeight" name="weight" placeholder="ex: 70" min="30" max="300" step="0.1" class="ui-input">
-                            <span class="text-xs text-danger hidden" id="err-weight"></span>
+
+                    <!-- date fizice -->
+                    <div style="background:linear-gradient(135deg,rgba(102,126,234,.06),rgba(118,75,162,.04));border:1.5px solid rgba(118,75,162,.12);border-radius:12px;padding:16px;margin-bottom:16px">
+                        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#5b21b6;margin-bottom:12px">Date fizice</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                            <div>
+                                <label class="f-label" for="fHeight">Înălțime (cm)</label>
+                                <input type="number" id="fHeight" placeholder="ex: 170" min="100" max="250" step="0.1" class="f-input">
+                                <div class="f-err" id="err-height"></div>
+                            </div>
+                            <div>
+                                <label class="f-label" for="fWeight">Greutate (kg)</label>
+                                <input type="number" id="fWeight" placeholder="ex: 70" min="30" max="300" step="0.1" class="f-input">
+                                <div class="f-err" id="err-weight"></div>
+                            </div>
+                            <div>
+                                <label class="f-label" for="fAge">Vârstă (ani)</label>
+                                <input type="number" id="fAge" placeholder="ex: 25" min="10" max="120" class="f-input">
+                                <div class="f-err" id="err-age"></div>
+                            </div>
+                            <div>
+                                <label class="f-label" for="fGender">Gen</label>
+                                <select id="fGender" class="f-input">
+                                    <option value="">Selectează</option>
+                                    <option value="masculin">Masculin</option>
+                                    <option value="feminin">Feminin</option>
+                                    <option value="altul">Altul / Prefer să nu spun</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label class="ui-label" for="fAge">Vârstă (ani)</label>
-                            <input type="number" id="fAge" name="age" placeholder="ex: 25" min="10" max="120" class="ui-input">
-                            <span class="text-xs text-danger hidden" id="err-age"></span>
-                        </div>
-                        <div>
-                            <label class="ui-label" for="fGender">Gen</label>
-                            <select id="fGender" name="gender" data-ui class="ui-input">
-                                <option value="">Selectează</option>
-                                <option value="masculin">Masculin</option>
-                                <option value="feminin">Feminin</option>
-                                <option value="altul">Altul / Prefer să nu spun</option>
-                            </select>
-                        </div>
+                    <!-- BMI preview inline -->
+                    <div class="bmi-preview" id="bmiPreview">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        <span>IMC calculat: <strong id="bmiCalc">—</strong></span>
+                        <span id="bmiCalcCat" style="font-size:.78rem;opacity:.8"></span>
                     </div>
 
-                    <!-- Activity dropdown -->
-                    <div class="mb-4">
-                        <label class="ui-label">Nivel de activitate fizică</label>
-                        <div class="act-dropdown relative" id="actDropdown">
-                            <button type="button" id="actTrigger" class="ui-select-trigger">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="w-5 h-5 text-mid-gray shrink-0" id="actTriggerIcon">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                    </span>
-                                    <span id="actTriggerText" class="ui-select-placeholder truncate">Selectează nivelul de activitate</span>
+                    <!-- nivel activitate -->
+                    <div style="margin-bottom:16px">
+                        <label class="f-label">Nivel de activitate fizică</label>
+                        <div class="act-dropdown" id="actDropdown" style="position:relative">
+                            <button type="button" id="actTrigger" class="act-trigger">
+                                <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                                    <span id="actTriggerEmoji" style="font-size:1rem">🔍</span>
+                                    <span id="actTriggerText" class="act-trigger-placeholder truncate">Selectează nivelul de activitate</span>
                                 </div>
-                                <svg class="act-chevron chev h-4 w-4 text-mid-gray shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                <svg class="act-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c7f74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                             </button>
-                            <div class="act-panel absolute top-full left-0 right-0 z-20 mt-1.5 bg-white border border-line rounded-md shadow-md overflow-hidden p-1" id="actPanel">
-                                <div id="activityOpts">
-                                    <label class="act-opt flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-primary-soft rounded-md transition-colors" data-val="sedentar">
-                                        <input type="radio" name="activity_level" value="sedentar" class="hidden">
-                                        <span class="w-5 h-5 text-mid-gray shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9V7a2 2 0 0 0-2-2h-6l-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4"/><circle cx="17" cy="17" r="3"/><path d="M17 14v3l2 1"/></svg></span>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="text-sm font-medium text-ink">Sedentar</div>
-                                            <div class="text-xs text-mid-gray">Birou, mișcare minimă zilnică</div>
-                                        </div>
-                                        <div class="flex gap-0.5">
-                                            <span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-line"></span><span class="w-1.5 h-4 rounded-sm bg-line"></span><span class="w-1.5 h-4 rounded-sm bg-line"></span><span class="w-1.5 h-4 rounded-sm bg-line"></span>
-                                        </div>
-                                    </label>
-                                    <label class="act-opt flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-primary-soft rounded-md transition-colors" data-val="usor_activ">
-                                        <input type="radio" name="activity_level" value="usor_activ" class="hidden">
-                                        <span class="w-5 h-5 text-mid-gray shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><path d="M9 20l1.5-6L9 11l3 2 3-2-1.5 3L15 20"/><path d="M7 14l2-3M17 14l-2-3"/></svg></span>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="text-sm font-medium text-ink">Ușor activ</div>
-                                            <div class="text-xs text-mid-gray">1–2 antrenamente pe săptămână</div>
-                                        </div>
-                                        <div class="flex gap-0.5">
-                                            <span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-line"></span><span class="w-1.5 h-4 rounded-sm bg-line"></span><span class="w-1.5 h-4 rounded-sm bg-line"></span>
-                                        </div>
-                                    </label>
-                                    <label class="act-opt flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-primary-soft rounded-md transition-colors" data-val="moderat">
-                                        <input type="radio" name="activity_level" value="moderat" class="hidden">
-                                        <span class="w-5 h-5 text-mid-gray shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg></span>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="text-sm font-medium text-ink">Moderat</div>
-                                            <div class="text-xs text-mid-gray">3–4 antrenamente pe săptămână</div>
-                                        </div>
-                                        <div class="flex gap-0.5">
-                                            <span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-line"></span><span class="w-1.5 h-4 rounded-sm bg-line"></span>
-                                        </div>
-                                    </label>
-                                    <label class="act-opt flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-primary-soft rounded-md transition-colors" data-val="activ">
-                                        <input type="radio" name="activity_level" value="activ" class="hidden">
-                                        <span class="w-5 h-5 text-mid-gray shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="text-sm font-medium text-ink">Activ</div>
-                                            <div class="text-xs text-mid-gray">5+ antrenamente pe săptămână</div>
-                                        </div>
-                                        <div class="flex gap-0.5">
-                                            <span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-line"></span>
-                                        </div>
-                                    </label>
-                                    <label class="act-opt flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-primary-soft rounded-md transition-colors" data-val="foarte_activ">
-                                        <input type="radio" name="activity_level" value="foarte_activ" class="hidden">
-                                        <span class="w-5 h-5 text-mid-gray shrink-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="text-sm font-medium text-ink">Foarte activ</div>
-                                            <div class="text-xs text-mid-gray">Antrenament zilnic intens</div>
-                                        </div>
-                                        <div class="flex gap-0.5">
-                                            <span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span><span class="w-1.5 h-4 rounded-sm bg-primary-dark"></span>
-                                        </div>
-                                    </label>
+                            <div class="act-menu act-panel" id="actPanel">
+                                <div class="act-opt" data-val="sedentar">
+                                    <div class="act-opt-icon" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe)">🪑</div>
+                                    <div style="flex:1;min-width:0">
+                                        <div class="act-opt-name">Sedentar</div>
+                                        <div class="act-opt-sub">Birou, mișcare minimă zilnică</div>
+                                    </div>
+                                    <div class="act-bars">
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#E7E8DC"></div>
+                                        <div class="act-bar" style="height:14px;background:#E7E8DC"></div>
+                                        <div class="act-bar" style="height:14px;background:#E7E8DC"></div>
+                                        <div class="act-bar" style="height:14px;background:#E7E8DC"></div>
+                                    </div>
+                                </div>
+                                <div class="act-opt" data-val="usor_activ">
+                                    <div class="act-opt-icon" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0)">🚶</div>
+                                    <div style="flex:1;min-width:0">
+                                        <div class="act-opt-name">Ușor activ</div>
+                                        <div class="act-opt-sub">1–2 antrenamente pe săptămână</div>
+                                    </div>
+                                    <div class="act-bars">
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#E7E8DC"></div>
+                                        <div class="act-bar" style="height:14px;background:#E7E8DC"></div>
+                                        <div class="act-bar" style="height:14px;background:#E7E8DC"></div>
+                                    </div>
+                                </div>
+                                <div class="act-opt" data-val="moderat">
+                                    <div class="act-opt-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">🏃</div>
+                                    <div style="flex:1;min-width:0">
+                                        <div class="act-opt-name">Moderat</div>
+                                        <div class="act-opt-sub">3–4 antrenamente pe săptămână</div>
+                                    </div>
+                                    <div class="act-bars">
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#E7E8DC"></div>
+                                        <div class="act-bar" style="height:14px;background:#E7E8DC"></div>
+                                    </div>
+                                </div>
+                                <div class="act-opt" data-val="activ">
+                                    <div class="act-opt-icon" style="background:linear-gradient(135deg,#ffedd5,#fed7aa)">💪</div>
+                                    <div style="flex:1;min-width:0">
+                                        <div class="act-opt-name">Activ</div>
+                                        <div class="act-opt-sub">5+ antrenamente pe săptămână</div>
+                                    </div>
+                                    <div class="act-bars">
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#E7E8DC"></div>
+                                    </div>
+                                </div>
+                                <div class="act-opt" data-val="foarte_activ">
+                                    <div class="act-opt-icon" style="background:linear-gradient(135deg,#ffe4e6,#fecdd3)">⚡</div>
+                                    <div style="flex:1;min-width:0">
+                                        <div class="act-opt-name">Foarte activ</div>
+                                        <div class="act-opt-sub">Antrenament zilnic intens</div>
+                                    </div>
+                                    <div class="act-bars">
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                        <div class="act-bar" style="height:14px;background:#764ba2"></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Goal options -->
-                    <div class="mb-4">
-                        <label class="ui-label">Obiectiv principal</label>
-                        <div class="grid grid-cols-2 gap-2" id="goalOptions">
+                    <!-- obiectiv -->
+                    <div style="margin-bottom:20px">
+                        <label class="f-label">Obiectiv principal</label>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="goalOptions">
                             <label class="goal-opt cursor-pointer" data-val="slabire">
                                 <input type="radio" name="goal" value="slabire">
-                                <div class="goal-opt-inner flex items-center gap-2 px-3 py-2.5 rounded-md border border-line text-sm text-dark-gray transition-colors">
-                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-                                    <span>Slăbire</span>
+                                <div class="goal-opt-inner">
+                                    <div class="goal-icon-box">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c7f74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                                    </div>
+                                    <div>
+                                        <div class="goal-name">Slăbire</div>
+                                        <div class="goal-desc">Deficit caloric</div>
+                                    </div>
                                 </div>
                             </label>
                             <label class="goal-opt cursor-pointer" data-val="mentinere">
                                 <input type="radio" name="goal" value="mentinere">
-                                <div class="goal-opt-inner flex items-center gap-2 px-3 py-2.5 rounded-md border border-line text-sm text-dark-gray transition-colors">
-                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                                    <span>Menținere</span>
+                                <div class="goal-opt-inner">
+                                    <div class="goal-icon-box">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c7f74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                    </div>
+                                    <div>
+                                        <div class="goal-name">Menținere</div>
+                                        <div class="goal-desc">Echilibru caloric</div>
+                                    </div>
                                 </div>
                             </label>
                             <label class="goal-opt cursor-pointer" data-val="masa_musculara">
                                 <input type="radio" name="goal" value="masa_musculara">
-                                <div class="goal-opt-inner flex items-center gap-2 px-3 py-2.5 rounded-md border border-line text-sm text-dark-gray transition-colors">
-                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
-                                    <span>Masă musculară</span>
+                                <div class="goal-opt-inner">
+                                    <div class="goal-icon-box">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c7f74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                                    </div>
+                                    <div>
+                                        <div class="goal-name">Masă musculară</div>
+                                        <div class="goal-desc">Surplus caloric</div>
+                                    </div>
                                 </div>
                             </label>
                             <label class="goal-opt cursor-pointer" data-val="sanatate_generala">
                                 <input type="radio" name="goal" value="sanatate_generala">
-                                <div class="goal-opt-inner flex items-center gap-2 px-3 py-2.5 rounded-md border border-line text-sm text-dark-gray transition-colors">
-                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                                    <span>Sănătate generală</span>
+                                <div class="goal-opt-inner">
+                                    <div class="goal-icon-box">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c7f74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                    </div>
+                                    <div>
+                                        <div class="goal-name">Sănătate generală</div>
+                                        <div class="goal-desc">Stil de viață sănătos</div>
+                                    </div>
                                 </div>
                             </label>
                         </div>
                     </div>
 
-                    <!-- BMI preview -->
-                    <div id="bmiPreview" class="hidden items-center gap-2 ui-callout-info mb-4 text-sm">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                        IMC calculat: <strong id="bmiCalc">—</strong>
-                        <span id="bmiCalcCat"></span>
-                    </div>
-
-                    <div class="flex gap-3 mt-2">
-                        <button type="submit" id="saveBtn" class="ui-btn-primary">
+                    <div style="display:flex;gap:10px;align-items:center">
+                        <button type="submit" id="saveBtn" class="save-btn">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             Salvează modificările
                         </button>
-                        <button type="button" id="resetBtn" class="ui-btn-secondary">Renunță</button>
+                        <button type="button" id="resetBtn" class="reset-btn">
+                            Renunță
+                        </button>
                     </div>
+
                 </form>
             </div>
         </div>
@@ -280,6 +552,11 @@ renderTopnav('profile');
 const TOKEN = localStorage.getItem('vitalis_token');
 let profilInitial = {};
 
+const GENDER_LABELS = { masculin: 'Masculin', feminin: 'Feminin', altul: 'Altul' };
+const GOAL_LABELS   = { slabire: 'Slăbire', mentinere: 'Menținere', masa_musculara: 'Masă musculară', sanatate_generala: 'Sănătate' };
+const ACT_LABELS    = { sedentar: 'Sedentar', usor_activ: 'Ușor activ', moderat: 'Moderat', activ: 'Activ', foarte_activ: 'Foarte activ' };
+const ACT_EMOJI     = { sedentar: '🪑', usor_activ: '🚶', moderat: '🏃', activ: '💪', foarte_activ: '⚡' };
+
 (async () => {
     try {
         const r = await fetch('/api/user/profile', { headers: { Authorization: 'Bearer ' + TOKEN } });
@@ -292,19 +569,25 @@ let profilInitial = {};
     }
 })();
 
-function calcBmi(h, w) { return (h && w) ? +(w / ((h/100)**2)).toFixed(1) : null; }
+function calcBmi(h, w) { return (h && w) ? +(w / ((h / 100) ** 2)).toFixed(1) : null; }
 
 function renderPage(u) {
     u.bmi = u.bmi ?? calcBmi(u.height_cm, u.weight_kg);
-    const initials = (u.full_name || '').split(' ').map(p => p[0]).join('').toUpperCase().slice(0,2) || '?';
+    const initials = (u.full_name || '').split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2) || '?';
     document.getElementById('heroAvatar').textContent  = initials;
     document.getElementById('heroName').textContent    = u.full_name || '—';
     document.getElementById('heroEmail').textContent   = u.email || '—';
     document.getElementById('memberSince').textContent = u.created_at
-        ? new Date(u.created_at).toLocaleDateString('ro-RO', { year:'numeric', month:'long' }) : '—';
-
+        ? new Date(u.created_at).toLocaleDateString('ro-RO', { year: 'numeric', month: 'long' }) : '—';
     const roleMap = { USER:'Utilizator', ADMIN:'Administrator', NUTRITIONIST:'Nutriționist', DOCTOR:'Doctor', MODERATOR:'Moderator' };
     document.getElementById('roleBadge').textContent = roleMap[u.role] || u.role || '—';
+
+    /* mini stats */
+    document.getElementById('smWeight').textContent = u.weight_kg ?? '—';
+    document.getElementById('smHeight').textContent = u.height_cm ?? '—';
+    document.getElementById('smAge').textContent    = u.age       ?? '—';
+    document.getElementById('smGender').textContent = GENDER_LABELS[u.gender] || '—';
+    document.getElementById('smGoal').textContent   = GOAL_LABELS[u.goal]   || 'Nesetat';
 
     renderBmi(u.bmi);
     renderCompletion(u);
@@ -312,62 +595,66 @@ function renderPage(u) {
 }
 
 function bmiInfo(bmi) {
-    if (!bmi) return { label:'—', pct:0 };
-    if (bmi < 18.5) return { label:'Subponderal',   pct: Math.min((bmi/18.5)*25, 24) };
-    if (bmi < 25)   return { label:'Normal',        pct: 25 + ((bmi-18.5)/(25-18.5))*25 };
-    if (bmi < 30)   return { label:'Supraponderal', pct: 50 + ((bmi-25)/5)*25 };
-    return               { label:'Obezitate',     pct: Math.min(75 + ((bmi-30)/10)*25, 98) };
+    if (!bmi) return { label: '—', pct: 0, color: '#7c7f74', bg: '#F4F2EF' };
+    if (bmi < 18.5) return { label: 'Subponderal',   pct: Math.min((bmi/18.5)*25, 24),              color: '#1e5f8a', bg: '#dbeafe' };
+    if (bmi < 25)   return { label: 'Normal',        pct: 25 + ((bmi-18.5)/(25-18.5))*25,          color: '#059669', bg: '#dcfce7' };
+    if (bmi < 30)   return { label: 'Supraponderal', pct: 50 + ((bmi-25)/5)*25,                     color: '#d97706', bg: '#fef3c7' };
+    return               { label: 'Obezitate',     pct: Math.min(75 + ((bmi-30)/10)*25, 98),      color: '#e11d48', bg: '#fee2e2' };
 }
 
 function renderBmi(bmi) {
-    const { label, pct } = bmiInfo(bmi);
+    const info = bmiInfo(bmi);
     document.getElementById('bmiVal').textContent = bmi ?? '—';
-    document.getElementById('bmiBadge').textContent = bmi ? label : 'Date insuficiente';
-    document.getElementById('bmiMarker').style.left = pct + '%';
+    document.getElementById('bmiVal').style.color = info.color;
+    const badge = document.getElementById('bmiBadge');
+    badge.textContent = bmi ? info.label : 'Date insuficiente';
+    badge.style.background = info.bg;
+    badge.style.color = info.color;
+    document.getElementById('bmiMarker').style.left = info.pct + '%';
 }
 
 function renderCompletion(u) {
     const steps = [
-        { id:'chk-height',   done: !!u.height_cm,      label:'Înălțime adăugată' },
-        { id:'chk-weight',   done: !!u.weight_kg,      label:'Greutate adăugată' },
-        { id:'chk-goal',     done: !!u.goal,           label:'Obiectiv setat' },
-        { id:'chk-activity', done: !!u.activity_level, label:'Nivel activitate completat' },
+        { id: 'chk-height',   done: !!u.height_cm,      label: 'Înălțime adăugată' },
+        { id: 'chk-weight',   done: !!u.weight_kg,      label: 'Greutate adăugată' },
+        { id: 'chk-goal',     done: !!u.goal,           label: 'Obiectiv setat' },
+        { id: 'chk-activity', done: !!u.activity_level, label: 'Nivel activitate completat' },
     ];
     let done = 1;
     steps.forEach(s => {
         const el = document.getElementById(s.id);
         if (!el) return;
+        const dot  = el.querySelector('.chk-dot');
+        const text = el.querySelector('.chk-text-done, .chk-text-pending');
         if (s.done) {
-            el.className = 'flex items-center gap-2 text-sm text-primary-ink';
-            el.innerHTML = `<span class="w-4 text-center font-bold">✓</span> ${s.label}`;
+            el.className = 'chk-item done';
+            if (dot)  { dot.className  = 'chk-dot'; dot.textContent = '✓'; }
+            if (text) { text.className = 'chk-text-done'; text.textContent = s.label; }
             done++;
         } else {
-            el.className = 'flex items-center gap-2 text-sm text-mid-gray';
-            el.innerHTML = `<span class="w-4 text-center">○</span> ${s.label}`;
+            el.className = 'chk-item pending';
+            if (dot)  { dot.className  = 'chk-dot'; dot.textContent = '○'; }
+            if (text) { text.className = 'chk-text-pending'; text.textContent = s.label; }
         }
     });
-    const pct = Math.round((done / 5) * 100);
+    const pct  = Math.round((done / 5) * 100);
+    const circ = 2 * Math.PI * 29;
     document.getElementById('ringPct').textContent = pct + '%';
-    const circ = 2 * Math.PI * 24;
-    const fill = document.getElementById('ringFill');
-    fill.style.strokeDasharray  = circ;
-    fill.style.strokeDashoffset = circ - (circ * pct / 100);
+    document.getElementById('ringFill').style.strokeDashoffset = circ - (circ * pct / 100);
 }
 
 function populateForm(u) {
     document.getElementById('fHeight').value = u.height_cm ?? '';
     document.getElementById('fWeight').value = u.weight_kg ?? '';
     document.getElementById('fAge').value    = u.age       ?? '';
-    const g = document.getElementById('fGender');
-    g.value = u.gender ?? '';
-    g.dispatchEvent(new Event('change', { bubbles: true }));
+    document.getElementById('fGender').value = u.gender    ?? '';
 
-    document.querySelectorAll('.act-opt').forEach(opt => opt.classList.remove('selected'));
-    if (u.activity_level) {
-        const radio = document.querySelector(`input[name="activity_level"][value="${u.activity_level}"]`);
-        if (radio) radio.checked = true;
-    }
+    document.querySelectorAll('.act-opt').forEach(o => o.classList.remove('selected'));
     setActivityTrigger(u.activity_level || null);
+    if (u.activity_level) {
+        const opt = document.querySelector(`.act-opt[data-val="${u.activity_level}"]`);
+        if (opt) opt.classList.add('selected');
+    }
 
     document.querySelectorAll('.goal-opt').forEach(o => o.classList.remove('selected'));
     if (u.goal) {
@@ -377,64 +664,44 @@ function populateForm(u) {
     updateBmiPreview();
 }
 
-function updateBmiPreview() {
-    const h = parseFloat(document.getElementById('fHeight').value);
-    const w = parseFloat(document.getElementById('fWeight').value);
-    const preview = document.getElementById('bmiPreview');
-    if (h >= 100 && h <= 250 && w >= 30 && w <= 300) {
-        const bmi = +(w / ((h/100)**2)).toFixed(1);
-        const { label } = bmiInfo(bmi);
-        document.getElementById('bmiCalc').textContent    = bmi;
-        document.getElementById('bmiCalcCat').textContent = label;
-        preview.classList.remove('hidden');
-        preview.classList.add('flex');
+/* activity dropdown */
+function setActivityTrigger(val) {
+    const text  = document.getElementById('actTriggerText');
+    const emoji = document.getElementById('actTriggerEmoji');
+    if (val && ACT_LABELS[val]) {
+        text.textContent  = ACT_LABELS[val];
+        text.className    = 'act-trigger-val truncate';
+        emoji.textContent = ACT_EMOJI[val] || '🏃';
     } else {
-        preview.classList.add('hidden');
-        preview.classList.remove('flex');
+        text.textContent  = 'Selectează nivelul de activitate';
+        text.className    = 'act-trigger-placeholder truncate';
+        emoji.textContent = '🔍';
     }
 }
-document.getElementById('fHeight').addEventListener('input', updateBmiPreview);
-document.getElementById('fWeight').addEventListener('input', updateBmiPreview);
 
-/* activity dropdown */
 const actDropdown = document.getElementById('actDropdown');
 const actTrigger  = document.getElementById('actTrigger');
-
-const actLabels = { sedentar:'Sedentar', usor_activ:'Ușor activ', moderat:'Moderat', activ:'Activ', foarte_activ:'Foarte activ' };
-const actIcons  = {
-    sedentar:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9V7a2 2 0 0 0-2-2h-6l-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4"/><circle cx="17" cy="17" r="3"/><path d="M17 14v3l2 1"/></svg>`,
-    usor_activ:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><path d="M9 20l1.5-6L9 11l3 2 3-2-1.5 3L15 20"/><path d="M7 14l2-3M17 14l-2-3"/></svg>`,
-    moderat:      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>`,
-    activ:        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
-    foarte_activ: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-};
-
-function setActivityTrigger(val) {
-    const text = document.getElementById('actTriggerText');
-    const icon = document.getElementById('actTriggerIcon');
-    if (val && actLabels[val]) {
-        text.textContent = actLabels[val];
-        text.classList.remove('ui-select-placeholder');
-        text.classList.add('text-ink');
-        icon.innerHTML = actIcons[val];
-    } else {
-        text.textContent = 'Selectează nivelul de activitate';
-        text.classList.add('ui-select-placeholder');
-        text.classList.remove('text-ink');
-        icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+actTrigger.addEventListener('click', () => {
+    actDropdown.classList.toggle('open');
+    actTrigger.classList.toggle('open');
+});
+document.addEventListener('click', e => {
+    if (!actDropdown.contains(e.target)) {
+        actDropdown.classList.remove('open');
+        actTrigger.classList.remove('open');
     }
-}
-
-actTrigger.addEventListener('click', () => actDropdown.classList.toggle('open'));
-document.addEventListener('click', e => { if (!actDropdown.contains(e.target)) actDropdown.classList.remove('open'); });
-
+});
 document.querySelectorAll('.act-opt').forEach(opt => {
     opt.addEventListener('click', () => {
+        document.querySelectorAll('.act-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
         setActivityTrigger(opt.dataset.val);
         actDropdown.classList.remove('open');
+        actTrigger.classList.remove('open');
     });
 });
 
+/* goal options */
 document.querySelectorAll('.goal-opt').forEach(opt => {
     opt.addEventListener('click', () => {
         document.querySelectorAll('.goal-opt').forEach(o => o.classList.remove('selected'));
@@ -442,24 +709,43 @@ document.querySelectorAll('.goal-opt').forEach(opt => {
     });
 });
 
+/* BMI preview live */
+function updateBmiPreview() {
+    const h = parseFloat(document.getElementById('fHeight').value);
+    const w = parseFloat(document.getElementById('fWeight').value);
+    const preview = document.getElementById('bmiPreview');
+    if (h >= 100 && h <= 250 && w >= 30 && w <= 300) {
+        const bmi  = +(w / ((h / 100) ** 2)).toFixed(1);
+        const info = bmiInfo(bmi);
+        document.getElementById('bmiCalc').textContent    = bmi;
+        document.getElementById('bmiCalcCat').textContent = '· ' + info.label;
+        preview.classList.add('show');
+    } else {
+        preview.classList.remove('show');
+    }
+}
+document.getElementById('fHeight').addEventListener('input', updateBmiPreview);
+document.getElementById('fWeight').addEventListener('input', updateBmiPreview);
+
+/* reset */
 document.getElementById('resetBtn').addEventListener('click', () => {
-    populateForm(profilInitial);
-    clearErrors();
+    populateForm(profilInitial); clearErrors();
 });
 
+/* submit */
 document.getElementById('profileForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
-    const saveBtn = document.getElementById('saveBtn');
-    saveBtn.disabled = true;
-    saveBtn.textContent = 'Se salvează…';
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation:spin .7s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Se salvează…';
 
     const body = {
         height:         parseFloat(document.getElementById('fHeight').value) || null,
         weight:         parseFloat(document.getElementById('fWeight').value) || null,
         age:            parseInt(document.getElementById('fAge').value)      || null,
         gender:         document.getElementById('fGender').value             || null,
-        activity_level: document.querySelector('input[name="activity_level"]:checked')?.value || null,
+        activity_level: document.querySelector('.act-opt.selected')?.dataset.val || null,
         goal:           document.querySelector('input[name="goal"]:checked')?.value || null,
     };
 
@@ -475,35 +761,28 @@ document.getElementById('profileForm').addEventListener('submit', async (e) => {
         } else {
             profilInitial = { ...profilInitial, ...body, height_cm: body.height, weight_kg: body.weight };
             renderPage(profilInitial);
-            window.showToast('Profilul a fost salvat cu succes!', 'success');
+            window.showToast('✓ Profil salvat cu succes!', 'success');
         }
     } catch {
         window.showToast('Eroare de rețea. Încearcă din nou.', 'error');
     } finally {
-        saveBtn.disabled = false;
-        saveBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Salvează modificările`;
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Salvează modificările';
     }
 });
 
 function validateForm() {
-    clearErrors();
-    let ok = true;
+    clearErrors(); let ok = true;
     const h = parseFloat(document.getElementById('fHeight').value);
     const w = parseFloat(document.getElementById('fWeight').value);
     const a = parseInt(document.getElementById('fAge').value);
-    if (document.getElementById('fHeight').value && (isNaN(h) || h < 100 || h > 250)) {
-        showErr('err-height', 'Înălțimea trebuie să fie între 100 și 250 cm.'); ok = false;
-    }
-    if (document.getElementById('fWeight').value && (isNaN(w) || w < 30 || w > 300)) {
-        showErr('err-weight', 'Greutatea trebuie să fie între 30 și 300 kg.'); ok = false;
-    }
-    if (document.getElementById('fAge').value && (isNaN(a) || a < 10 || a > 120)) {
-        showErr('err-age', 'Vârsta trebuie să fie între 10 și 120 ani.'); ok = false;
-    }
+    if (document.getElementById('fHeight').value && (isNaN(h) || h < 100 || h > 250)) { showErr('err-height', 'Înălțimea trebuie să fie între 100 și 250 cm.'); ok = false; }
+    if (document.getElementById('fWeight').value && (isNaN(w) || w < 30 || w > 300))  { showErr('err-weight', 'Greutatea trebuie să fie între 30 și 300 kg.');   ok = false; }
+    if (document.getElementById('fAge').value    && (isNaN(a) || a < 10 || a > 120))  { showErr('err-age',    'Vârsta trebuie să fie între 10 și 120 ani.');      ok = false; }
     return ok;
 }
-function showErr(id, msg) { const el = document.getElementById(id); if (el) { el.textContent = msg; el.classList.remove('hidden'); } }
-function clearErrors() { document.querySelectorAll('[id^="err-"]').forEach(el => { el.textContent = ''; el.classList.add('hidden'); }); }
+function showErr(id, msg) { const el = document.getElementById(id); if (el) { el.textContent = msg; el.classList.add('show'); el.previousElementSibling && (el.previousElementSibling.classList.add('err')); } }
+function clearErrors() { document.querySelectorAll('.f-err').forEach(el => { el.textContent = ''; el.classList.remove('show'); }); document.querySelectorAll('.f-input.err').forEach(el => el.classList.remove('err')); }
 </script>
 </body>
 </html>
